@@ -26,19 +26,19 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;object-position:50% 6%;background:#0b1430;border:1px solid var(--edge2);box-shadow:0 0 18px -4px var(--cyan)}
 .brand b{font-weight:800;font-size:15px}
-.brand small{display:block;font:500 10px var(--mono);color:var(--cyan);letter-spacing:.12em}
+.brand small{display:block;font:500 12px var(--mono);color:var(--cyan);letter-spacing:.12em}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:3px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--edge)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:11px;color:var(--sub);text-decoration:none;flex:none;transition:color .2s}
+.tab{position:relative;display:flex;align-items:center;gap:7px;padding:7px 12px;min-height:44px;border-radius:11px;color:var(--sub);text-decoration:none;flex:none;transition:color .2s}
 .tab svg{width:19px;height:19px}
 .tab b{font:900 14px var(--orb);letter-spacing:.06em}
 .tab span{font-size:12.5px;font-weight:600}
-.tab kbd{font:500 10px var(--mono);color:var(--sub);background:none;border:1px solid var(--edge);padding:1px 4px;border-radius:4px;box-shadow:none}
+.tab kbd{font:500 12px var(--mono);color:var(--sub);background:none;border:1px solid var(--edge);padding:1px 4px;border-radius:4px;box-shadow:none}
 .tab:hover{color:var(--ink)}
 .tab[aria-current="page"]{color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px var(--edge2),0 6px 22px -10px var(--c,var(--cyan))}
 .tab[aria-current="page"] svg{color:var(--c,var(--cyan));filter:drop-shadow(0 0 6px var(--c))}
 .tab[aria-current="page"]::after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:2px;border-radius:2px;background:var(--c,var(--cyan));box-shadow:0 0 10px var(--c,var(--cyan))}
-@media (max-width:760px){.tab span,.tab kbd{display:none}.brand b,.brand small{display:none}.tab{padding:7px 10px}}
+@media (max-width:760px){.tab span,.tab kbd{display:none}.brand b,.brand small{display:none}.tab{padding:10px 8px;gap:4px}.navbar .container-xl{flex-wrap:nowrap;gap:8px}.tabs{margin-left:0;flex:1;justify-content:space-between}}
 /* 유리 판 + 모서리 표식 + 마우스를 따라가는 빛 */
 .glass{position:relative;background:var(--glass);border:1px solid var(--edge)!important;border-radius:22px!important;backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);box-shadow:0 30px 80px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);color:var(--ink);isolation:isolate}
 .glass::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s;
@@ -46,49 +46,44 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .glass:hover::before{opacity:1}
 .hud::after{content:"";position:absolute;inset:8px;pointer-events:none;border-radius:16px;opacity:.6;
   background:linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/14px 1.5px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/1.5px 14px,
-  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/14px 1.5px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/1.5px 14px;background-repeat:no-repeat}
+  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/14px 1.5px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/1.5px 14px,
+  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top right/14px 1.5px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top right/1.5px 14px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom left/14px 1.5px,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom left/1.5px 14px;background-repeat:no-repeat}
 .tilt{transform-style:preserve-3d;transition:transform .35s var(--ease)}
 .tilt>*{transform:translateZ(24px)}
 section[hidden]{display:none!important}
-.enter>*{animation:rise .7s var(--ease) both}
-.enter>*:nth-child(2){animation-delay:.06s}.enter>*:nth-child(3){animation-delay:.12s}.enter>*:nth-child(4){animation-delay:.18s}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.enter>*{animation:rise .4s var(--ease) both}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .sec-h{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
 .sec-h .lt{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font:900 24px var(--orb);color:#050814;background:linear-gradient(145deg,#fff 0%,var(--c) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 12px 34px -8px var(--c)}
 .sec-h h2{margin:0;font:900 22px var(--orb);letter-spacing:.06em}
-.sec-h small{display:block;color:var(--sub);font:500 11.5px var(--mono);letter-spacing:.04em;margin-top:3px}
+.sec-h small{display:block;color:var(--sub);font:500 12px var(--mono);letter-spacing:.04em;margin-top:3px}
 /* 캐릭터 무대 */
 .hero{min-height:620px;overflow:hidden;perspective:1000px;display:flex;align-items:flex-end;justify-content:center;--c:var(--cyan)}
 .hero .bg{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%),radial-gradient(70% 50% at 50% 100%,rgba(255,122,47,.16),transparent 70%);z-index:0}
-.hero .bg img{width:100%;height:100%;object-fit:cover;opacity:.9;mask:linear-gradient(180deg,#000 60%,transparent)}
 .hero .stage{position:absolute;left:50%;bottom:30px;width:250px;height:64px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;background:radial-gradient(closest-side,rgba(71,209,255,.6),rgba(71,209,255,.08) 70%,transparent);box-shadow:0 0 70px 14px rgba(71,209,255,.22)}
 .hero .ring{position:absolute;left:50%;bottom:22px;width:310px;height:82px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;border:1.5px dashed rgba(71,209,255,.5);animation:spin 18s linear infinite}
-.hero .ring.r2{width:380px;height:100px;border:1px solid rgba(255,122,47,.35);animation-duration:26s;animation-direction:reverse}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
 .hero .beam{position:absolute;left:50%;bottom:58px;width:240px;height:72%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(71,209,255,.16),transparent 80%);clip-path:polygon(18% 100%,82% 100%,100% 0,0 0);z-index:1;pointer-events:none}
-.hero .char{position:relative;height:570px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);animation:float 7s ease-in-out infinite;z-index:3}
-.hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 6.5s var(--ease) infinite}
-@keyframes sweep{0%{top:-120px}55%,100%{top:105%}}
-@keyframes float{50%{translate:0 -10px}}
+.hero .char{position:relative;height:570px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
+.hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
+@keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:20px;left:22px;z-index:6}
 .hero .name b{display:block;font-weight:800;font-size:24px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.hero .name small{display:block;font:500 10.5px var(--mono);color:var(--cyan);letter-spacing:.14em;margin-top:4px}
+.hero .name small{display:block;font:500 12px var(--mono);color:var(--cyan);letter-spacing:.14em;margin-top:4px}
 .hero .name i{display:block;width:38px;height:3px;background:linear-gradient(90deg,var(--fire),var(--fire2));margin-top:8px;border-radius:2px;box-shadow:0 0 12px var(--fire)}
-.hero .tele{position:absolute;right:20px;top:22px;z-index:6;text-align:right;font:500 10.5px var(--mono);color:var(--sub);line-height:1.8}
+.hero .tele{position:absolute;right:20px;top:22px;z-index:6;text-align:right;font:500 12px var(--mono);color:var(--sub);line-height:1.8}
 .hero .tele b{color:var(--ink);font-weight:500}
 .embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.orbit{position:absolute;inset:0;z-index:5;pointer-events:none}
-.orb{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:#fff;pointer-events:auto;will-change:transform;
-  background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c) 24%,color-mix(in srgb,var(--c) 40%,#000) 72%,#000 100%);box-shadow:0 0 22px -2px var(--c),inset -6px -8px 14px rgba(0,0,0,.45),inset 4px 4px 10px rgba(255,255,255,.25)}
-.orb svg{width:20px;height:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 @media (max-width:991px){.hero{min-height:500px}.hero .char{height:460px}}
 /* 타일 */
 .kpi{padding:18px;display:flex;align-items:center;gap:14px;height:100%;--c:var(--cyan)}
 .kpi .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.01));border:1px solid var(--edge2);box-shadow:0 10px 26px -10px var(--c),inset 0 0 16px -6px var(--c)}
 .kpi .ic svg{width:27px;height:27px;color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 70%,transparent))}
-.kpi .v{font:900 30px var(--orb);letter-spacing:.01em;line-height:1;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--c) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .v{font:900 30px var(--orb);letter-spacing:.01em;line-height:1;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+@supports (color:color-mix(in srgb,red,blue)){.kpi .v{background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--c) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}}
 .kpi .v small{font:500 13px var(--mono);letter-spacing:0;margin-left:3px;-webkit-text-fill-color:var(--sub)}
-.kpi .l{color:var(--sub);font-size:12px;font-weight:600;margin-top:7px}
+.kpi .l{color:var(--sub);font-size:12px;font-weight:600;margin-top:7px;word-break:keep-all}
 @media (max-width:640px){.kpi{padding:14px;gap:10px}.kpi .ic{width:40px;height:40px}.kpi .v{font-size:21px}}
 .dots{display:flex;gap:4px;margin-top:9px}
 .dots b{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.1)}
@@ -101,31 +96,51 @@ section[hidden]{display:none!important}
 .folder:hover .beam,.folder:focus-visible .beam{opacity:1;animation:beam 2.4s linear infinite}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes beam{to{--a:360deg}}
-.folder .lt{font:900 60px var(--orb);line-height:1;background:linear-gradient(180deg,#fff 20%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 20px color-mix(in srgb,var(--c) 70%,transparent))}
+.folder .lt{font:900 60px var(--orb);line-height:1;background:linear-gradient(180deg,#fff 20%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;transition:filter .3s}
+.folder:hover .lt,.folder:focus-visible .lt{filter:drop-shadow(0 6px 20px color-mix(in srgb,var(--c) 70%,transparent))}
 .folder .ic{position:absolute;right:16px;top:16px;opacity:.9}
-.folder .ic svg{width:30px;height:30px;color:var(--c);filter:drop-shadow(0 0 8px var(--c))}
-.folder .nm{font-weight:700;margin-top:8px;color:#d4dcf7;font-size:13px}
-.folder .ct{position:absolute;right:18px;bottom:16px;font:900 20px var(--orb);color:var(--c);text-shadow:0 0 14px var(--c)}
+.folder .ic svg{width:30px;height:30px;color:var(--c)}
+.folder:hover .ic svg,.folder:focus-visible .ic svg{filter:drop-shadow(0 0 8px var(--c))}
+.folder .nm{font-weight:700;margin-top:8px;color:#d4dcf7;font-size:14px}
+.folder .ds{font-size:12px;color:var(--sub);margin-top:3px;word-break:keep-all;padding-right:56px}
+.folder .ct{position:absolute;right:18px;bottom:16px;font:900 20px var(--orb);color:var(--c);text-align:right;line-height:1.1}
+.folder .ct small{display:block;font:600 12px system-ui,sans-serif;color:var(--sub);letter-spacing:0}
+.folder .ct.wait{font:600 12px system-ui,sans-serif;color:var(--sub);display:flex;align-items:center;gap:4px}
+.folder .ct.wait svg{width:16px;height:16px}
 .folder .ct svg{width:22px;height:22px}
 .folder:hover{color:var(--ink)}
+/* 자동 작업 상황판 */
+.jobs{padding:6px 18px 8px}
+.jobs h3{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;font-weight:700;color:#d4dcf7}
+.jobs h3 svg{width:18px;height:18px;color:var(--cyan)}
+.jobs a{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:14px;text-decoration:none;border-top:1px solid var(--edge)}
+.jobs a:hover{color:#fff;background:rgba(255,255,255,.03)}
+.jobs a svg{width:18px;height:18px;color:var(--sub);flex:none}
+.jobs .st{font-size:12px;font-weight:700;color:var(--sub)}
+.jobs .st.bad{color:var(--bad)}.status .st.run{color:var(--run)}
+.jobs .st.bad::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;animation:pulse2 1.4s ease-in-out infinite}
+@keyframes pulse2{50%{opacity:.25}}
+.jobs time{margin-left:auto;font:500 12px var(--mono);color:var(--sub);white-space:nowrap}
+.lead-s{font-size:16px;color:var(--ink);margin:-6px 0 16px;word-break:keep-all}
+.lead-s b{color:var(--fire2);font-weight:800}
 /* 차트 */
 .chart{height:360px;width:100%}
 .chart.sm{height:300px}
-.card-foot{color:var(--sub);font-size:11.5px;padding:0 18px 14px}
+.card-foot{color:var(--sub);font-size:12px;word-break:keep-all;padding:0 18px 14px}
 .c-h{display:flex;align-items:center;gap:8px;padding:14px 18px 0;color:#d4dcf7;font-weight:700;font-size:14px}
 .c-h svg{width:18px;height:18px;color:var(--c,var(--cyan))}
 /* A 채팅 */
 .chat{display:flex;flex-direction:column;height:min(72vh,760px)}
 .log{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
-.log:empty::before{content:"";margin:auto;width:120px;height:120px;border-radius:50%;border:1px solid var(--edge2);background:radial-gradient(circle,rgba(178,140,255,.25),transparent 60%);box-shadow:0 0 60px -10px var(--vio);animation:pulse 3s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.08);opacity:.7}}
+.hints{margin:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.hints p{width:100%;text-align:center;color:var(--sub);margin:0 0 4px;font-size:13px}
 .msg{max-width:86%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word;line-height:1.6;animation:rise .4s var(--ease) both}
 .msg.u{align-self:flex-end;background:linear-gradient(145deg,#2b3f97,#18245a);border:1px solid #3b5bdb;border-bottom-right-radius:6px}
 .msg.a{align-self:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--edge);border-bottom-left-radius:6px}
 .msg.a:empty::after,.msg.a span:empty::after{content:"▍";color:var(--vio);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .msg.e{align-self:center;background:rgba(255,84,104,.12);border:1px solid rgba(255,84,104,.4);color:#ffc2ca}
-.msg .meta{display:block;color:var(--sub);font:500 10.5px var(--mono);margin-top:7px}
+.msg .meta{display:block;color:var(--sub);font:500 12px var(--mono);margin-top:7px}
 .bar{display:flex;gap:8px;padding:12px;border-top:1px solid var(--edge)}
 .bar textarea{flex:1;min-height:46px;max-height:180px;resize:vertical;background:rgba(0,0,0,.25)}
 .ibtn{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--ink);flex:none;transition:transform .2s var(--ease),border-color .2s}
@@ -138,13 +153,13 @@ section[hidden]{display:none!important}
 .form-control,.form-select{background-color:rgba(0,0,0,.28);border-color:var(--edge)}
 /* R */
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{border:1px solid var(--edge);background:rgba(255,255,255,.03);color:#d4dcf7;border-radius:999px;padding:6px 13px;font-weight:700;font-size:12.5px;text-decoration:none;transition:all .2s var(--ease)}
+.chip{min-height:40px;border:1px solid var(--edge);background:rgba(255,255,255,.03);color:#d4dcf7;border-radius:999px;padding:6px 13px;font-weight:700;font-size:12.5px;text-decoration:none;transition:all .2s var(--ease)}
 .chip:hover{border-color:var(--edge2)}
 .chip[aria-pressed="true"]{background:var(--c,var(--cyan));color:#050814;border-color:transparent;box-shadow:0 6px 20px -8px var(--c,var(--cyan))}
 .ref{display:block;padding:15px 17px;color:var(--ink);text-decoration:none;height:100%}
 .ref b{display:block;font-size:14.5px}
-.ref p{color:var(--sub);font-size:12.5px;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ref i{font:500 10.5px var(--mono);font-style:normal;color:var(--c,var(--cyan));letter-spacing:.02em}
+.ref p{color:var(--sub);font-size:12.5px;word-break:keep-all;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ref i{font:500 12px var(--mono);font-style:normal;color:var(--c,var(--cyan));letter-spacing:.02em}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thumbs a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:1px solid var(--edge);background:#0b1020}
 .thumbs img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),filter .5s;filter:saturate(.85)}
@@ -155,7 +170,8 @@ section[hidden]{display:none!important}
 .deck span{font-size:13.5px;font-weight:600;line-height:1.35}
 /* 독(가까이 가면 커짐) */
 .dock{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;padding:14px 14px 16px;min-height:86px}
-.dock a{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.01));border:1px solid var(--edge);transition:transform .18s var(--ease),border-color .2s;transform-origin:50% 100%;transform:scale(var(--s,1))}
+.dock a{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.01));border:1px solid var(--edge);transition:transform .18s var(--ease),border-color .2s}
+.dock a:hover,.dock a:focus-visible{transform:translateY(-3px)}
 .dock a:hover{border-color:var(--cyan);box-shadow:0 0 22px -6px var(--cyan)}
 .dock svg{width:23px;height:23px}
 /* I · 레이더 */
@@ -165,13 +181,14 @@ section[hidden]{display:none!important}
 .radar::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(90,169,255,.55),transparent 70deg);animation:rot 3s linear infinite}
 .radar svg{position:absolute;inset:0;margin:auto;width:44px;height:44px;color:var(--run);filter:drop-shadow(0 0 12px var(--run))}
 @keyframes rot{to{rotate:360deg}}
-.empty p{color:var(--sub);margin:22px auto 0;max-width:540px}
+.empty p{color:var(--sub);margin:22px auto 0;max-width:540px;word-break:keep-all}
 iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 /* 단축키 도움 */
-.keys{position:fixed;right:16px;bottom:16px;z-index:30;font:500 11px var(--mono);color:var(--sub);background:rgba(6,10,24,.7);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px)}
+.keys{position:fixed;right:16px;top:72px;z-index:30;font:500 12px var(--mono);color:var(--sub);background:rgba(6,10,24,.7);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px)}
 .keys kbd{font:inherit;color:var(--ink);border:1px solid var(--edge2);border-radius:4px;padding:0 4px;background:none;box-shadow:none}
+.keys[hidden]{display:none}
 @media (hover:none),(max-width:760px){.keys{display:none}}
-@media (max-width:640px){.hero{min-height:500px}.hero .char{height:390px}.hero .name b{font-size:20px}.hero .name small,.hero .tele{font-size:9px}.hero .ring{width:240px}.hero .ring.r2{width:290px}}
+@media (max-width:640px){.hero{min-height:500px}.hero .char{height:390px}.hero .name b{font-size:20px}.hero .name small{font-size:12px}.hero .tele{font-size:12px}.hero .tele .geo{display:none}.hero .ring{width:240px}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -200,22 +217,21 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
       <div class="glass hero hud" id="hero">
         <div class="bg" id="hero-bg"></div>
         <canvas class="embers" id="embers"></canvas>
-        <div class="name"><b>권유진</b><small>INCHEON FIRE · INSTRUCTOR</small><i></i></div>
-        <div class="tele"><b id="clock">--:--:--</b> KST<br>37.45N 126.70E<br><span id="sys">SYS · ONLINE</span></div>
-        <div class="ring"></div><div class="ring r2"></div><div class="stage"></div><div class="beam"></div>
+        <div class="name"><b>권유진</b><small>INCHEON FIRE<br>INSTRUCTOR</small><i></i></div>
+        <div class="tele"><b id="clock">--:--:--</b> KST<br><span class="geo">37.45N 126.70E<br></span><span id="sys">DEPLOY · ···</span></div>
+        <div class="ring"></div><div class="stage"></div><div class="beam"></div>
         <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
         <div class="sweep"></div>
-        <div class="orbit" id="orbs"></div>
       </div>
     </div>
     <div class="col-lg-8">
       <div class="row row-cards">
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#F" style="--c:var(--fire)" title="F · Fire Data — 인천 · 전국 화재 통계"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg></div><div class="lt">F</div><div class="nm">Fire Data</div><div class="ct">48</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI — API 크레딧으로 대화"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></svg></div><div class="lt">A</div><div class="nm">Claude Agent AI</div><div class="ct"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /><path d="M15 9h.01" /></svg></div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#R" style="--c:var(--ok)" title="R · Reference — eh 자료실"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" /></svg></div><div class="lt">R</div><div class="nm">Reference</div><div class="ct" id="h-r">·</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard — 현장지휘관 대시보드"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></svg></div><div class="lt">I</div><div class="nm">ICTC DashBoard</div><div class="ct" id="h-i">·</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#P" style="--c:var(--fire2)" title="P · Presentation — 교안"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></div><div class="lt">P</div><div class="nm">Presentation</div><div class="ct" id="h-p">·</div></a></div>
-        <div class="col-6 col-md-4"><div class="glass kpi tilt" id="kpi-deploy" title="test0 마지막 배포"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></div><div><div class="v" id="k-deploy">·</div><div class="dots" id="d-deploy"></div></div></div></div>
+        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#F" style="--c:var(--fire)" title="F · Fire Data — 인천 · 전국 화재 통계"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg></div><div class="lt">F</div><div class="nm">Fire Data</div><div class="ds">인천 · 전국 화재 통계</div><div class="ct">48<small>대형화재</small></div></a></div>
+        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI — API 크레딧으로 대화"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></svg></div><div class="lt">A</div><div class="nm">Claude Agent AI</div><div class="ds">내 API 크레딧으로 대화</div><div class="ct wait" id="h-a"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /><path d="M15 9h.01" /></svg>키 필요</div></a></div>
+        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#R" style="--c:var(--ok)" title="R · Reference — eh 자료실"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" /></svg></div><div class="lt">R</div><div class="nm">Reference</div><div class="ds">eh 자료실 링크 · 그림</div><div class="ct" id="h-r">·</div></a></div>
+        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard — 현장지휘관 대시보드"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></svg></div><div class="lt">I</div><div class="nm">ICTC DashBoard</div><div class="ds">현장지휘관 대시보드</div><div class="ct wait" id="h-i">·</div></a></div>
+        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#P" style="--c:var(--fire2)" title="P · Presentation — 교안"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></div><div class="lt">P</div><div class="nm">Presentation</div><div class="ds">교안 목록 · 발표</div><div class="ct" id="h-p">·</div></a></div>
+        <div class="col-6 col-md-4"><div class="glass kpi" id="kpi-deploy" title="test0 마지막 배포"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></div><div><div class="v" id="k-deploy" style="font-size:20px">·</div><div class="l" id="l-deploy">교안 사이트 배포</div><div class="dots" id="d-deploy"></div></div></div></div>
         <div class="col-12"><div class="glass"><div class="dock">
           <a href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener" title="교안 목록" aria-label="교안 목록"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></svg></a>
           <a href="https://kwonyujin119.github.io/test0/editor.html" target="_blank" rel="noopener" title="교안 편집기" aria-label="교안 편집기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415" /><path d="M16 5l3 3" /></svg></a>
@@ -226,6 +242,7 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
           <a href="https://github.com/kwonyujin119/test0" target="_blank" rel="noopener" title="GitHub test0" aria-label="GitHub test0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg></a>
           <a href="https://github.com/kwonyujin119/map" target="_blank" rel="noopener" title="GitHub map" aria-label="GitHub map"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></a>
         </div></div></div>
+        <div class="col-12"><div class="glass jobs hud" id="status"><h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></svg>자동 작업</h3><div id="st-list"><a>불러오는 중…</a></div></div></div>
       </div>
     </div>
   </div>
@@ -233,14 +250,15 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 
 <section id="F" hidden style="--c:var(--fire)">
   <div class="sec-h"><div class="lt">F</div><div><h2>Fire Data</h2><small>인천 2020–2025 · 전국 2016–2025</small></div></div>
+  <p class="lead-s">인천 화재 7,859건 가운데 <b>대형화재 48건(0.6%)</b>이 재산피해의 <b>63%</b>를 냈습니다.</p>
   <div class="row row-cards">
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--fire)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg></div><div><div class="v">7,859<small>건</small></div><div class="l">인천 6년 화재</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--bad)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 21l18 0" /><path d="M5 21v-14l8 -4v18" /><path d="M19 21v-10l-6 -4" /><path d="M9 9l0 .01" /><path d="M9 12l0 .01" /><path d="M9 15l0 .01" /><path d="M9 18l0 .01" /></svg></div><div><div class="v">48<small>건</small></div><div class="l">인천 대형화재 (0.6%)</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--fire2)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6l3.245 11.358a.85 .85 0 0 0 1.624 .035l3.131 -9.393l3.131 9.393a.85 .85 0 0 0 1.624 -.035l3.245 -11.358" /><path d="M21 10h-18" /><path d="M21 14h-18" /></svg></div><div><div class="v">63<small>%</small></div><div class="l">대형화재가 낸 재산피해</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--cyan)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></svg></div><div><div class="v">38,341<small>건</small></div><div class="l">전국 2025 화재 (확정 전)</div></div></div></div>
-    <div class="col-lg-7"><div class="glass"><div class="c-h" style="--c:var(--fire)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" /></svg>인천 소방서별 화재 건수 (3D)</div><div class="chart" id="f-st"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 145쪽 · 검단은 2023년부터</div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--fire)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg></div><div><div class="v">7,859<small>건</small></div><div class="l">인천 6년 화재</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--bad)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 21l18 0" /><path d="M5 21v-14l8 -4v18" /><path d="M19 21v-10l-6 -4" /><path d="M9 9l0 .01" /><path d="M9 12l0 .01" /><path d="M9 15l0 .01" /><path d="M9 18l0 .01" /></svg></div><div><div class="v">48<small>건</small></div><div class="l">인천 대형화재 (0.6%)</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--fire2)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6l3.245 11.358a.85 .85 0 0 0 1.624 .035l3.131 -9.393l3.131 9.393a.85 .85 0 0 0 1.624 -.035l3.245 -11.358" /><path d="M21 10h-18" /><path d="M21 14h-18" /></svg></div><div><div class="v">63<small>%</small></div><div class="l">대형화재가 낸 재산피해</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--cyan)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></svg></div><div><div class="v">38,341<small>건</small></div><div class="l">전국 2025 화재 (확정 전)</div></div></div></div>
+    <div class="col-lg-7"><div class="glass"><div class="c-h" style="--c:var(--fire)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" /></svg>인천 소방서별 · 연도별 화재 건수</div><div class="chart" id="f-st"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 145쪽 · 검단은 2023년부터</div></div></div>
     <div class="col-lg-5"><div class="glass"><div class="c-h" style="--c:var(--fire2)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3" /><path d="M6 4l0 2" /><path d="M6 11l0 9" /><path d="M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3" /><path d="M12 4l0 10" /><path d="M12 19l0 1" /><path d="M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4" /><path d="M18 4l0 1" /><path d="M18 11l0 9" /></svg>인천 연도별 건수 · 피해액</div><div class="chart" id="f-yr"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 143쪽</div></div></div>
-    <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--bad)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 21l18 0" /><path d="M5 21v-14l8 -4v18" /><path d="M19 21v-10l-6 -4" /><path d="M9 9l0 .01" /><path d="M9 12l0 .01" /><path d="M9 15l0 .01" /><path d="M9 18l0 .01" /></svg>인천 대형화재 48건 (원 크기 = 피해액)</div><div class="chart" id="f-big"></div><div class="card-foot">자료: 「화재와 인천」 2025년판 81~82쪽, 2026년판 79~80쪽</div></div></div>
+    <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--bad)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 21l18 0" /><path d="M5 21v-14l8 -4v18" /><path d="M19 21v-10l-6 -4" /><path d="M9 9l0 .01" /><path d="M9 12l0 .01" /><path d="M9 15l0 .01" /><path d="M9 18l0 .01" /></svg>인천 대형화재 48건 (원 크기 = 피해액 · 세로축 로그)</div><div class="chart" id="f-big"></div><div class="card-foot">자료: 「화재와 인천」 2025년판 81~82쪽, 2026년판 79~80쪽</div></div></div>
     <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--cyan)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9" /><path d="M5 21v-7" /></svg>전국 10년 화재 · 사망 · 부상</div><div class="chart" id="f-nat"></div><div class="card-foot">자료: 소방청 발표 인용 보도 · 통계연보 요약(교안 002). 2025년(흐린 막대)은 확정 전 값 — nfds.go.kr 로 대조 필요</div></div></div>
   </div>
 </section>
@@ -282,10 +300,10 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 <section id="P" hidden style="--c:var(--fire2)">
   <div class="sec-h"><div class="lt">P</div><div><h2>Presentation</h2><small>kwonyujin119.github.io/test0</small></div></div>
   <div class="row row-cards">
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--fire)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></div><div><div class="v" id="k-decks">·</div><div class="l">교안</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--cyan)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></svg></div><div><div class="v" id="k-docs">·</div><div class="l">문서</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="glass kpi tilt" style="--c:var(--vio)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg></div><div><div class="v" id="k-week">·</div><div class="l">7일 커밋</div></div></div></div>
-    <div class="col-6 col-lg-3"><a class="glass kpi tilt" style="--c:var(--ok);text-decoration:none" href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg></div><div><div class="v" style="font-size:22px">test0</div><div class="l">교안 목록</div></div></a></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--fire)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></div><div><div class="v" id="k-decks">·</div><div class="l">교안</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--cyan)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></svg></div><div><div class="v" id="k-docs">·</div><div class="l">문서</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--vio)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg></div><div><div class="v" id="k-week">·</div><div class="l">7일 커밋</div></div></div></div>
+    <div class="col-6 col-lg-3"><a class="glass kpi" style="--c:var(--ok);text-decoration:none" href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg></div><div><div class="v" style="font-size:22px">test0</div><div class="l">교안 목록</div></div></a></div>
     <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--vio)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg>14일 커밋 (날짜 × 시간대, 3D)</div><div class="chart sm" id="c-commits"></div></div></div>
     <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--fire)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg>번호대별 교안 (3D)</div><div class="chart sm" id="c-decks"></div></div></div>
   </div>
@@ -296,7 +314,7 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 </div>
 
 <script>
-const ICONS = {"circle-check": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M9 12l2 2l4 -4\" /></svg>", "loader-2": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 3a9 9 0 1 0 9 9\" /></svg>", "alert-triangle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 9v4\" /><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /><path d=\"M12 16h.01\" /></svg>", "rocket": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3\" /><path d=\"M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3\" /><path d=\"M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /></svg>", "sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" /></svg>", "chess-knight": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8\" /><path d=\"M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1\" /></svg>", "chart-candle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M6 4l0 2\" /><path d=\"M6 11l0 9\" /><path d=\"M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M12 4l0 10\" /><path d=\"M12 19l0 1\" /><path d=\"M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M18 4l0 1\" /><path d=\"M18 11l0 9\" /></svg>", "book": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" /></svg>", "notebook": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18\" /><path d=\"M13 8l2 0\" /><path d=\"M13 12l2 0\" /></svg>", "robot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4\" /><path d=\"M12 2v2\" /><path d=\"M9 12v9\" /><path d=\"M15 12v9\" /><path d=\"M5 16l4 -2\" /><path d=\"M15 14l4 2\" /><path d=\"M9 18h6\" /><path d=\"M10 8v.01\" /><path d=\"M14 8v.01\" /></svg>", "send": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" /></svg>", "player-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10\" /></svg>", "gauge": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M13.41 10.59l2.59 -2.59\" /><path d=\"M7 12a5 5 0 0 1 5 -5\" /></svg>"};
+const ICONS = {"circle-check": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M9 12l2 2l4 -4\" /></svg>", "loader-2": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 3a9 9 0 1 0 9 9\" /></svg>", "alert-triangle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 9v4\" /><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /><path d=\"M12 16h.01\" /></svg>", "rocket": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3\" /><path d=\"M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3\" /><path d=\"M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /></svg>", "sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" /></svg>", "chess-knight": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8\" /><path d=\"M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1\" /></svg>", "chart-candle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M6 4l0 2\" /><path d=\"M6 11l0 9\" /><path d=\"M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M12 4l0 10\" /><path d=\"M12 19l0 1\" /><path d=\"M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M18 4l0 1\" /><path d=\"M18 11l0 9\" /></svg>", "book": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" /></svg>", "notebook": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18\" /><path d=\"M13 8l2 0\" /><path d=\"M13 12l2 0\" /></svg>", "robot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4\" /><path d=\"M12 2v2\" /><path d=\"M9 12v9\" /><path d=\"M15 12v9\" /><path d=\"M5 16l4 -2\" /><path d=\"M15 14l4 2\" /><path d=\"M9 18h6\" /><path d=\"M10 8v.01\" /><path d=\"M14 8v.01\" /></svg>", "send": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M10 14l11 -11\" /><path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" /></svg>", "player-stop": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10\" /></svg>", "gauge": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /><path d=\"M13.41 10.59l2.59 -2.59\" /><path d=\"M7 12a5 5 0 0 1 5 -5\" /></svg>", "clock": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /><path d=\"M12 7v5l3 3\" /></svg>", "git-commit": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\" /><path d=\"M12 3l0 6\" /><path d=\"M12 15l0 6\" /></svg>", "key": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\" /><path d=\"M15 9h.01\" /></svg>"};
 const OWNER = "kwonyujin119", REPO = "test0";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const SITE = `https://${OWNER}.github.io/${REPO}`, EH = `https://${OWNER}.github.io/eh`;
@@ -349,26 +367,31 @@ const state = r => !r ? "none" : r.s !== "completed" ? "run" : r.c === "success"
 const COLOR = {ok: "var(--ok)", bad: "var(--bad)", run: "var(--run)", none: "var(--sub)"};
 const STATE_KO = {ok: "성공", run: "진행 중", bad: "실패", none: "기록 없음"};
 
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
 function renderHome(d){
-  $("h-p").innerHTML = d.decks ? d.decks.length : errIc(d.errors.decks);
+  $("h-p").innerHTML = d.decks ? `${d.decks.length}<small>교안</small>` : errIc(d.errors.decks);
   const latest = {};
   for(const r of d.runs || []){ if(/probe/i.test(r.name)) continue; if(!latest[r.name] || new Date(r.at) > new Date(latest[r.name].at)) latest[r.name] = r; }
   const dep = latest["Deploy to GitHub Pages"];
   if(dep){
     const s = state(dep);
     $("kpi-deploy").style.setProperty("--c", COLOR[s]);
-    $("k-deploy").innerHTML = ICONS[s === "ok" ? "circle-check" : s === "run" ? "loader-2" : "alert-triangle"];
-    $("k-deploy").querySelector("svg").style.cssText = `width:34px;height:34px;color:${COLOR[s]}`;
+    $("k-deploy").textContent = STATE_KO[s];
+    $("l-deploy").textContent = `교안 사이트 배포 · ${ago(dep.at)}`;
+    $("sys").textContent = `DEPLOY · ${STATE_KO[s]} ${ago(dep.at)}`;
     $("kpi-deploy").title = `test0 마지막 배포: ${STATE_KO[s]} · ${new Date(dep.at).toLocaleString("ko-KR")}`;
     $("d-deploy").innerHTML = (d.runs || []).filter(r => r.name === dep.name).slice(0, 6).map(r => `<b class="on" style="--c:${COLOR[state(r)]}"></b>`).join("");
   } else $("k-deploy").innerHTML = errIc(d.errors.runs || "기록 없음");
   const iconFor = n => /deploy/i.test(n) ? "rocket" : /morning/i.test(n) ? "sun" : /strategy/i.test(n) ? "chess-knight" : /market/i.test(n) ? "chart-candle" : /study/i.test(n) ? "book" : /guestbook/i.test(n) ? "notebook" : "robot";
-  $("orbs").innerHTML = d.runs ? Object.values(latest).sort((a, b) => a.name.localeCompare(b.name)).map((r, i) => { const s = state(r); return `<a class="orb" href="${esc(r.url)}" target="_blank" rel="noopener" style="--c:${COLOR[s]}" title="${esc(r.name)} · ${STATE_KO[s]} · ${new Date(r.at).toLocaleString("ko-KR")}" aria-label="${esc(r.name)}">${ICONS[iconFor(r.name)]}</a>`; }).join("") : errIc(d.errors.runs);
+  const rows = Object.values(latest).sort((a, b) => (state(b) === "bad") - (state(a) === "bad") || new Date(b.at) - new Date(a.at));
+  const week = d.commits ? d.commits.filter(t => Date.now() - new Date(t) < 7 * 864e5).length : null;
+  $("st-list").innerHTML = (d.runs ? rows.map(r => { const s = state(r); return `<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICONS[iconFor(r.name)]}<span>${esc(r.name)}</span><span class="st ${s}">${STATE_KO[s]}</span><time datetime="${esc(r.at)}" title="${new Date(r.at).toLocaleString("ko-KR")}">${ago(r.at)}</time></a>`; }).join("") : `<a>${errIc(d.errors.runs)} 작업 기록을 못 받았습니다</a>`)
+    + (week != null ? `<a href="https://github.com/kwonyujin119/test0/commits/main" target="_blank" rel="noopener">${ICONS["git-commit"]}<span>test0 커밋 (7일)</span><time>${week}회</time></a>` : "");
 }
 
 const Z3 = {type: "value", name: "", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}};
-const A3 = (data, show = true, color = "#8b95b5") => ({type: "category", data, name: "", axisLabel: {show, color, fontSize: 10, interval: 0}, axisLine: {lineStyle: {color: "#33406b"}}});
-const G3 = (bw, bd, bh, dist) => ({boxWidth: bw, boxDepth: bd, boxHeight: bh, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}}, viewControl: {alpha: 22, beta: 30, distance: dist, autoRotate: !reduce, autoRotateSpeed: 4, autoRotateAfterStill: 5}, light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 30}, ambient: {intensity: .35}}});
+const A3 = (data, show = true, color = "#8b95b5") => ({type: "category", data, name: "", axisLabel: {show, color, fontSize: 12, interval: 0}, axisLine: {lineStyle: {color: "#33406b"}}});
+const G3 = (bw, bd, bh, dist) => ({boxWidth: bw, boxDepth: bd, boxHeight: bh, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}}, viewControl: {alpha: 22, beta: 30, distance: dist, autoRotate: false}, light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 30}, ambient: {intensity: .35}}});
 
 // ── P ──
 async function renderP(d){
@@ -401,15 +424,16 @@ async function renderP(d){
 
 // ── F ──
 async function renderF(){
-  const [fd] = await Promise.all([j("data/fire.json"), needCharts()]);
+  const [fd] = await Promise.all([j("data/fire.json"), need("vendor/echarts-6.1.0.min.js")]);
   const X = fd.incheon, N = fd.national, Y = X.Y;
   const order = X.ST.map((s, i) => [s, Y.reduce((a, y) => a + (X.C[y][i] || 0), 0)]).sort((a, b) => b[1] - a[1]).map(v => v[0]);
   const data = []; let mx = 0;
   Y.forEach((y, yi) => X.ST.forEach((s, si) => { const v = X.C[y][si]; if(v == null) return; mx = Math.max(mx, v); data.push([order.indexOf(s), yi, v]); }));
-  chart("f-st").setOption({tooltip: {formatter: p => `${order[p.value[0]]} · ${Y[p.value[1]]}년 · ${p.value[2]}건`},
-    visualMap: {show: false, min: 40, max: mx, inRange: {color: ["#3a1606", "#a33b0c", "#ff7a2f", "#ffb36b", "#ffe8c2"]}},
-    xAxis3D: A3(order, true, "#cdd5f5"), yAxis3D: A3(Y), zAxis3D: {...Z3, axisLabel: {color: "#8b95b5", fontSize: 9}}, grid3D: {...G3(210, 80, 70, 250), viewControl: {alpha: 20, beta: 38, distance: 250, autoRotate: !reduce, autoRotateSpeed: 4, autoRotateAfterStill: 5}},
-    series: [{type: "bar3D", data, shading: "realistic", bevelSize: .3, barSize: 9, realisticMaterial: {roughness: .4, metalness: .1}}]});
+  chart("f-st").setOption({tooltip: {formatter: p => `${order[p.value[1]]} · ${Y[p.value[0]]}년 · ${p.value[2]}건`},
+    grid: {left: 64, right: 16, top: 12, bottom: 64},
+    xAxis: {type: "category", data: Y, ...AX, splitArea: {show: false}}, yAxis: {type: "category", data: order, inverse: true, ...AX, axisLabel: {color: "#cdd5f5", fontSize: 12}},
+    visualMap: {min: 0, max: mx, calculable: false, orient: "horizontal", left: "center", bottom: 8, itemHeight: 140, itemWidth: 10, textStyle: {color: "#8b95b5", fontSize: 12}, inRange: {color: ["#1a0b06", "#5a200a", "#a33b0c", "#ff7a2f", "#ff9a52"]}},
+    series: [{type: "heatmap", data: data.map(([si, yi, v]) => [yi, si, v]), label: {show: true, fontSize: 12, color: "#fff", textShadowColor: "rgba(0,0,0,.6)", textShadowBlur: 3}, itemStyle: {borderColor: "rgba(3,4,10,.9)", borderWidth: 2, borderRadius: 4}, emphasis: {itemStyle: {borderColor: "#fff", borderWidth: 1}}}]});
   const grad = (a, b) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: a}, {offset: 1, color: b}]);
   const yAx = (name, extra) => ({type: "value", name, ...AX, nameTextStyle: {color: "#8b95b5"}, ...extra});
   chart("f-yr").setOption({tooltip: {trigger: "axis"}, legend: {top: 6, textStyle: {color: "#cdd5f5"}}, grid: {left: 48, right: 52, top: 44, bottom: 30},
@@ -418,13 +442,13 @@ async function renderF(){
       {name: "재산피해", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 9, data: X.TD.map(v => Math.round(v / 1e5)), lineStyle: {width: 3, color: "#47d1ff"}, itemStyle: {color: "#47d1ff"}, areaStyle: {color: "rgba(71,209,255,.12)"}}]});
   const CC = {"전기": "#ffd43b", "미상": "#8b95b5", "부주의": "#ff7a2f", "화학": "#b28cff", "기계": "#47d1ff", "기타": "#3ee08f"}, cats = Object.keys(CC);
   chart("f-big").setOption({tooltip: {formatter: p => `${esc(p.data.f.d)} ${esc(p.data.f.p)}<br>${esc(p.data.f.c)} · ${esc(p.data.f.s)} · ${fmt(+(p.data.f.m / 100).toFixed(1))}억 원`},
-    legend: {top: 6, textStyle: {color: "#cdd5f5"}, data: cats}, grid: {left: 56, right: 20, top: 44, bottom: 30},
-    xAxis: {type: "time", ...AX, splitLine: {show: false}}, yAxis: yAx("억 원", {type: "log", axisLabel: {color: "#8b95b5", formatter: v => v / 100}}),
+    legend: {top: 6, type: "scroll", textStyle: {color: "#cdd5f5", fontSize: 12}, data: cats}, grid: {left: 56, right: 20, top: 64, bottom: 30},
+    xAxis: {type: "time", ...AX, splitLine: {show: false}}, yAxis: yAx("억 원(로그)", {type: "log", axisLabel: {color: "#8b95b5", formatter: v => v / 100}}),
     series: cats.map(c => ({name: c, type: "scatter", itemStyle: {color: CC[c], opacity: .85, shadowBlur: 14, shadowColor: CC[c]},
       data: X.F.filter(f => f.c === c).map(f => ({value: [f.d.replace(/\./g, "-"), Math.max(f.m, 10)], f, symbolSize: 6 + Math.sqrt(f.m) / 3.6}))}))});
   chart("f-nat").setOption({tooltip: {trigger: "axis"}, legend: {top: 6, textStyle: {color: "#cdd5f5"}}, grid: {left: 56, right: 44, top: 44, bottom: 30},
     xAxis: {type: "category", data: N.Y, ...AX}, yAxis: [yAx("건", {min: 0}), yAx("명", {min: 0, splitLine: {show: false}})],
-    series: [{name: "화재 건수", type: "bar", data: N.C.map((v, i) => i === N.C.length - 1 ? {value: v, itemStyle: {opacity: .5}} : v), barWidth: "52%", itemStyle: {borderRadius: [8, 8, 0, 0], color: grad("#7fdcff", "#1f4e99")}},
+    series: [{name: "화재 건수", type: "bar", data: N.C.map((v, i) => i === N.C.length - 1 ? {value: v, itemStyle: {opacity: .5, borderType: "dashed", borderColor: "#7fdcff", borderWidth: 1}, label: {show: true, position: "top", formatter: "확정 전", color: "#8b95b5", fontSize: 12}} : v), barWidth: "52%", itemStyle: {borderRadius: [8, 8, 0, 0], color: grad("#7fdcff", "#1f4e99")}},
       {name: "사망", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 9, data: N.D, lineStyle: {width: 3, color: "#ff5468"}, itemStyle: {color: "#ff5468"}},
       {name: "부상", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 7, data: N.I, lineStyle: {width: 2, color: "#ffb36b", type: "dashed"}, itemStyle: {color: "#ffb36b"}}]});
 }
@@ -432,7 +456,7 @@ async function renderF(){
 // ── A: 내 API 키로 Claude 와 대화(키는 이 브라우저 localStorage 에만) ──
 const MODEL_LIST = [["claude-opus-5-6", "Opus 5.6"], ["claude-sonnet-5-6", "Sonnet 5.6"], ["claude-haiku-5-5", "Haiku 5.5"]];
 let chatApi = null, chat = null, chatKey = "", busy = null;
-function addMsg(kind, text){ const d = document.createElement("div"); d.className = "msg " + kind; const t = document.createElement("span"); t.textContent = text; d.append(t); $("a-log").append(d); $("a-log").scrollTop = 1e9; return d; }
+function addMsg(kind, text){ $("a-log").querySelector(".hints")?.remove(); const d = document.createElement("div"); d.className = "msg " + kind; const t = document.createElement("span"); t.textContent = text; d.append(t); $("a-log").append(d); $("a-log").scrollTop = 1e9; return d; }
 function initA(){
   if(initA.done) return; initA.done = true;
   $("a-model").innerHTML = MODEL_LIST.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
@@ -440,7 +464,10 @@ function initA(){
   $("a-model").value = localStorage.getItem("map-claude-model") || "claude-opus-5-6";
   $("a-model").onchange = () => localStorage.setItem("map-claude-model", $("a-model").value);
   $("a-forget").onclick = () => { localStorage.removeItem("map-claude-key"); $("a-key").value = ""; chat = null; addMsg("e", "키를 지웠습니다."); };
-  $("a-new").onclick = () => { chat?.reset(); $("a-log").innerHTML = ""; };
+  const HINTS = ["이 교안 도입 문장 다듬어 줘", "인천 화재 통계 해석 도와줘", "현장지휘 훈련 계획 표 만들어 줘"];
+  const hints = () => { $("a-log").innerHTML = `<div class="hints"><p>무엇이든 물어보세요. 예시를 누르면 입력칸에 들어갑니다.</p>${HINTS.map(h => `<button class="chip" type="button">${esc(h)}</button>`).join("")}</div>`; $("a-log").querySelectorAll(".hints .chip").forEach(b => b.onclick = () => { $("a-in").value = b.textContent; $("a-in").focus(); }); };
+  hints();
+  $("a-new").onclick = () => { chat?.reset(); hints(); };
   $("a-in").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); $("a-form").requestSubmit(); } });
   $("a-form").onsubmit = async e => {
     e.preventDefault();
@@ -493,7 +520,7 @@ function more(){
 
 // ── I: 교관 PC 의 파일을 i/index.html 로 올리면 여기 그대로 보인다 ──
 let iOk = null;
-async function checkI(){ if(iOk === null){ try{ iOk = (await fetch("i/index.html", {method: "HEAD"})).ok; }catch(e){ iOk = false; } } $("h-i").innerHTML = ICONS[iOk ? "circle-check" : "alert-triangle"]; return iOk; }
+async function checkI(){ if(iOk === null){ try{ iOk = (await fetch("i/index.html", {method: "HEAD"})).ok; }catch(e){ iOk = false; } } $("h-i").innerHTML = iOk ? ICONS["circle-check"] + "열림" : ICONS.clock + "준비 중"; return iOk; }
 async function renderI(){
   const ok = await checkI();
   $("i-body").innerHTML = ok ? `<iframe class="full" src="i/index.html" title="현장지휘관 대시보드"></iframe><div class="text-end mt-2"><a class="chip" href="i/index.html" target="_blank" rel="noopener">새 창으로</a></div>`
@@ -513,13 +540,12 @@ function show(){
   if(sec === "R" && !done.R) done.R = renderR();
   if(sec === "I" && !done.I) done.I = renderI();
   if(sec === "P" && D && !done.P) done.P = renderP(D).catch(fail("P"));
-  if(sec === "home"){ ember(); orbitLoop(); }
+  bgLive = sec === "home"; if(sec === "home") ember();
   const cur = $(sec), first = cur.querySelector(".row");
   if(first){ first.classList.remove("enter"); void first.offsetWidth; first.classList.add("enter"); }
-  scramble(cur.querySelector(".sec-h h2"));
   requestAnimationFrame(() => Object.values(charts).forEach(c => c.resize()));
 }
-addEventListener("hashchange", () => document.startViewTransition && !reduce ? document.startViewTransition(show) : show());
+addEventListener("hashchange", () => { if(document.startViewTransition && !reduce){ const t = document.startViewTransition(show); t.ready.catch(() => {}); t.finished.catch(() => {}); } else show(); });
 
 // ── 3D 기울이기 · 불티 ──
 function tilt(el, max){
@@ -527,7 +553,7 @@ function tilt(el, max){
   el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`; });
   el.addEventListener("pointerleave", () => { el.style.transform = ""; });
 }
-document.querySelectorAll(".tilt").forEach(el => tilt(el, 12));
+document.querySelectorAll(".folder.tilt").forEach(el => tilt(el, 12));
 if(!reduce){ const hero = $("hero"), ch = $("char");
   hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; ch.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 8}deg) translateZ(20px)`; });
   hero.addEventListener("pointerleave", () => { ch.style.transform = ""; }); }
@@ -545,15 +571,21 @@ const ember = (() => {
     requestAnimationFrame(tick);
   }
   document.addEventListener("visibilitychange", () => ember());
-  return () => { if(reduce || running || !cv.offsetParent) return; size(); if(!P.length) for(let i = 0; i < 36; i++){ const p = spawn(); p.y = Math.random() * H; P.push(p); } running = true; tick(); };
+  return () => { if(reduce || running || !cv.offsetParent) return; size(); if(!P.length) for(let i = 0; i < 20; i++){ const p = spawn(); p.y = Math.random() * H; P.push(p); } running = true; tick(); };
 })();
 
 // ── 2100 · 우주 · 소방 연출 ──
+let bgLive = true;
 // 우주 배경: 성운 + 별 3겹 + 아래쪽 행성(도시 불빛 · 주황 대기)을 WebGL 한 장으로 그린다(그림 파일 없음)
 (() => {
   const cv = $("space"), gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "low-power"});
   if(!gl) return;
-  const fs = `precision mediump float;uniform vec2 R;uniform float T;uniform vec2 M;
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T;uniform vec2 M;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
@@ -577,72 +609,44 @@ c*=1.-.3*dot(uv*.8,uv*.8);gl_FragColor=vec4(c,1.);}`;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uM = gl.getUniformLocation(pr, "M");
-  const scale = Math.min(devicePixelRatio, 2) * (innerWidth < 700 ? .45 : .55);
-  const size = () => { cv.width = Math.round(innerWidth * scale); cv.height = Math.round(innerHeight * scale); gl.viewport(0, 0, cv.width, cv.height); };
+  const scale = Math.min(devicePixelRatio, 2) * (innerWidth < 700 ? .45 : .55), t0 = performance.now();
+  let mx = 0, my = 0, tx = 0, ty = 0, last = 0, still = false;
+  const draw = now => { mx += (tx - mx) * .04; my += (ty - my) * .04; gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, ((now - t0) / 1000) % 600); gl.uniform2f(uM, mx, my); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const size = () => { cv.width = Math.round(innerWidth * scale); cv.height = Math.round(innerHeight * scale); gl.viewport(0, 0, cv.width, cv.height); still = false; if(reduce) draw(t0 + 4000); };
   size(); addEventListener("resize", size);
-  let mx = 0, my = 0, tx = 0, ty = 0, last = 0;
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = -(e.clientY / innerHeight * 2 - 1); }, {passive: true});
-  const t0 = performance.now();
-  const draw = now => { mx += (tx - mx) * .04; my += (ty - my) * .04; gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, (now - t0) / 1000); gl.uniform2f(uM, mx, my); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   if(reduce){ draw(t0 + 4000); return; }
-  (function loop(now){ requestAnimationFrame(loop); if(document.hidden || now - last < 33) return; last = now; draw(now); })(t0);
+  (function loop(now){ requestAnimationFrame(loop); if(document.hidden || now - last < (innerWidth < 700 ? 50 : 33)) return; if(!bgLive){ if(still) return; still = true; } else still = false; last = now; draw(now); })(t0);
 })();
 
-// 캐릭터 둘레를 도는 자동 작업 구슬(앞뒤 깊이)
-const orbitLoop = (() => {
-  let running = false;
-  function tick(now){
-    const hero = $("hero"), box = $("orbs");
-    if(!hero.offsetParent || document.hidden){ running = false; return; }
-    const w = hero.clientWidth, hgt = hero.clientHeight, list = box.children, n = list.length;
-    const R = Math.min(w * .43, 200), r = R * .22, cy = hgt * .6, t = reduce ? 0 : now / 1000 * .22;
-    for(let i = 0; i < n; i++){
-      const a = t + i * Math.PI * 2 / n, z = Math.sin(a), k = (z + 1) / 2;
-      const el = list[i]; el.style.transform = `translate(${w / 2 + Math.cos(a) * R}px,${cy + z * r}px) scale(${.72 + .34 * k})`;
-      el.style.zIndex = z > 0 ? 6 : 2; el.style.opacity = .5 + .5 * k; el.style.filter = z > 0 ? "" : "blur(.6px)";
-    }
-    if(!reduce) requestAnimationFrame(tick); else running = false;
-  }
-  return () => { if(!running){ running = true; requestAnimationFrame(tick); } };
-})();
 
 // 유리 판: 마우스를 따라가는 빛 · 모서리 표식 · 테두리 빔
 document.querySelectorAll(".glass.kpi,.glass.chat,.glass.folder").forEach(el => el.classList.add("hud"));
 document.querySelectorAll(".folder").forEach(el => el.insertAdjacentHTML("afterbegin", '<span class="beam" aria-hidden="true"></span>'));
 document.addEventListener("pointermove", e => { const g = e.target.closest && e.target.closest(".glass"); if(!g) return; const r = g.getBoundingClientRect(); g.style.setProperty("--mx", e.clientX - r.left + "px"); g.style.setProperty("--my", e.clientY - r.top + "px"); }, {passive: true});
 
-// 독: 마우스가 가까운 아이콘일수록 크게
-document.querySelectorAll(".dock").forEach(dock => {
-  if(reduce || matchMedia("(hover: none)").matches) return;
-  const items = [...dock.querySelectorAll("a")];
-  dock.addEventListener("pointermove", e => items.forEach(a => { const r = a.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); a.style.setProperty("--s", 1 + .42 * Math.max(0, 1 - d / 120)); }));
-  dock.addEventListener("pointerleave", () => items.forEach(a => a.style.removeProperty("--s")));
-});
 
-// 제목 글자 흩어졌다 모이기
-function scramble(el){
-  if(reduce || !el) return;
-  const fin = el.dataset.t || el.textContent; el.dataset.t = fin;
-  const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>", len = fin.length; let f = 0;
-  clearInterval(el._sc); el._sc = setInterval(() => { f++; el.textContent = [...fin].map((ch, i) => ch === " " || i < f / 1.6 ? ch : pool[Math.random() * pool.length | 0]).join(""); if(f / 1.6 >= len){ clearInterval(el._sc); el.textContent = fin; } }, 28);
-}
 
 // 시계(KST)
 const tickClock = () => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", {hour12: false, timeZone: "Asia/Seoul"}); };
 tickClock(); setInterval(tickClock, 1000);
 
 // 단축키 H F A R I P
-document.body.insertAdjacentHTML("beforeend", '<div class="keys" aria-hidden="true"><kbd>H</kbd> <kbd>F</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>I</kbd> <kbd>P</kbd> 이동</div>');
+document.body.insertAdjacentHTML("beforeend", '<div class="keys" id="keys" hidden aria-hidden="true"><kbd>H</kbd> <kbd>F</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>I</kbd> <kbd>P</kbd> 이동 · <kbd>?</kbd> 도움</div>');
+if(!localStorage.getItem("map-keys-seen")){ localStorage.setItem("map-keys-seen", "1"); $("keys").hidden = false; setTimeout(() => $("keys").hidden = true, reduce ? 6000 : 4000); }
 addEventListener("keydown", e => {
-  if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
-  const k = e.key.toUpperCase(); if(k === "H") location.hash = "#home"; else if("FARIP".includes(k) && k.length === 1) location.hash = "#" + k;
+  if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.keyCode === 229 || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  const c = e.code;
+  if(c === "Slash" && e.shiftKey){ $("keys").hidden = !$("keys").hidden; return; }
+  if(c === "KeyH") location.hash = "#home"; else if(/^Key[FARIP]$/.test(c)) location.hash = "#" + c.slice(3);
 });
 
 // 시작: 화면을 먼저 그리고, 데이터는 나중에 채운다
 show();
-fetch(`${EH}/data/references.json`).then(r => r.json()).then(d => { $("h-r").textContent = d.items.length; }).catch(() => {});
+fetch(`${EH}/data/references.json`).then(r => r.json()).then(d => { $("h-r").innerHTML = `${d.items.length}<small>링크</small>`; }).catch(() => {});
 checkI();
-load(false).then(d => { D = d; renderHome(d); orbitLoop(); if(!$("P").hidden && !done.P) done.P = renderP(d); });
+if(localStorage.getItem("map-claude-key")) $("h-a").innerHTML = ICONS.key + "키 저장됨";
+load(false).then(d => { D = d; renderHome(d); if(!$("P").hidden && !done.P) done.P = renderP(d); });
 </script>
 </body>
 </html>
