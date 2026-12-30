@@ -807,7 +807,7 @@ const homeCloud = iconCloud($("cloud"), [
   ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
   ...MIX
 ]);
-// 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(28초 주기)
+// 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기: 가스 모임 4초 → 화재 8초(10초쯤 번쩍) → 걷힘 2초)
 const flashover = (() => {
   const cv = $("fo"), gl = cv && cv.getContext("webgl", {antialias: false, premultipliedAlpha: false, powerPreference: "low-power"});
   if(!gl) return () => {};
@@ -815,16 +815,16 @@ const flashover = (() => {
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.07;a*=.5;}return v;}
-void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,p=fract(T/28.);
-float lay=mix(.74,.4,smoothstep(.0,.82,p))+.25*smoothstep(.86,1.,p);
+void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,t=mod(T,14.);
+float amt=smoothstep(0.,4.,t)*(1.-smoothstep(12.,14.,t)),lay=mix(.92,.42,smoothstep(0.,4.,t))+.4*smoothstep(12.,14.,t);
 vec2 q=vec2(uv.x*2.6*ar+T*.07,uv.y*3.);float w=fbm(q+fbm(q*1.6-vec2(T*.12,T*.05)));
 float y=uv.y+(w-.5)*.2,gas=smoothstep(lay-.06,lay+.2,y);
-vec3 c=vec3(.42,.11,.03)*gas*(.6+.9*w);
-float roll=smoothstep(.28,.8,p)*(1.-smoothstep(.86,.95,p));
+gas*=amt;vec3 c=vec3(.42,.11,.03)*gas*(.6+.9*w);
+float roll=smoothstep(3.6,4.4,t)*(1.-smoothstep(11.6,12.4,t));
 float fl=pow(fbm(vec2(uv.x*5.*ar-T*.55,uv.y*3.5+T*.25)),2.6)*gas*roll*3.6;
 c+=mix(vec3(1.,.3,.04),vec3(1.,.78,.38),clamp(fl,0.,1.))*fl;
 c+=vec3(1.,.45,.1)*exp(-abs(y-lay)*22.)*1.1*roll;
-float f=smoothstep(.82,.86,p)*(1.-smoothstep(.86,.99,p));
+float f=smoothstep(9.6,10.2,t)*(1.-smoothstep(10.2,12.,t));
 c+=vec3(1.,.48,.14)*f*(.6+.6*w)*(.35+.65*uv.y)*1.;
 float mid=1.-.3*exp(-pow((uv.x-.5)*ar*2.4,2.))*smoothstep(.95,.3,uv.y);
 c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.35,0.,.93);gl_FragColor=vec4(c/max(a,.001)*min(a,1.),a);}`;
