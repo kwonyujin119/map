@@ -42,3 +42,5 @@
 
 - 앱 아이콘(`assets/app/`): ChatGPT 웹으로 만든 유리 불꽃 그림
 - V. Fire 캐릭터(`assets/kyj-fire.webp`): ChatGPT 웹으로 만든 방화복 그림의 배경을 오려 낸 것
+- V. Fire 배경(`assets/bg/fire-wide.webp` · `fire-tall.webp`): ChatGPT 웹으로 만든 화염 그림, 움직임은 코드(WebGL)
+- V. Cyber 캐릭터(`assets/47ai.webp`): SACHIL:47 앱의 47 AI 전신 그림(test0 `assets/47ai/47ai-v1-turnout.webp`), 배경은 코드로 그림

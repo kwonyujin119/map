@@ -78,6 +78,18 @@ section[hidden]{display:none!important}
 /* 배경 그림(eh 4-282 orbit · 4-283 bay, AI 생성 · 자체 제작) */
 #orbit-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;background:url(assets/bg/orbit.webp) center bottom/cover no-repeat}
 html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
+/* V. Fire 홈 배경: 실제 화재가 난 실내(그림). 가로 화면 · 세로 화면 그림을 따로 쓴다 */
+#fire-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:#0a0302}
+html[data-ver="fire"][data-sec="home"] #fire-bg{opacity:1}
+html[data-ver] .hero .fo{display:none}
+/* V. Cyber: 47 AI + 사이버펑크 가상공간(코드로 그림) */
+#cyber-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:#05010f}
+html[data-ver="cyber"][data-sec="home"] #cyber-bg{opacity:1}
+html[data-ver="cyber"] #home .hero{background:rgba(8,2,24,.18)}
+html[data-ver="cyber"] .hero .char{filter:drop-shadow(0 0 18px rgba(0,240,255,.55)) drop-shadow(0 0 42px rgba(255,40,200,.35))}
+html[data-ver="cyber"] .hero .stage{background:radial-gradient(closest-side,rgba(0,240,255,.75),rgba(255,40,200,.18) 70%,transparent);box-shadow:0 0 80px 18px rgba(0,230,255,.35)}
+html[data-ver="cyber"] #home .hero .char{height:min(560px,calc(100dvh - 140px),100vw)}
+html[data-ver="cyber"] .hero .ring{border-color:rgba(255,60,210,.55)}
 #home .hero .bg{background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%)}
 /* 떠 있는 홈 버튼: 한 번 누르면 폴더 5개가 부채꼴로 펼쳐지고, 한 번 더 누르면 홈. 끌어서 옮김(위치 기억) */
 .fab{position:fixed;right:24px;bottom:24px;z-index:200;width:60px;height:60px;touch-action:none}
@@ -321,7 +333,7 @@ canvas.think{display:block;width:72px;height:28px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><canvas id="fire-bg" aria-hidden="true"></canvas><canvas id="cyber-bg" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
 <div class="page">
 <div class="lockdlg" id="lockdlg" role="dialog" aria-modal="true" aria-labelledby="lock-t" hidden>
   <form class="glass" id="lock-form" autocomplete="off">
@@ -351,7 +363,7 @@ canvas.think{display:block;width:72px;height:28px}
     <canvas class="fo" id="fo" aria-hidden="true"></canvas>
     <canvas class="embers" id="embers"></canvas>
     <canvas class="aura" id="aura" aria-hidden="true"></canvas>
-    <img class="char" id="char" src="assets/kyj.webp" data-fire="assets/kyj-fire.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
+    <img class="char" id="char" src="assets/kyj.webp" data-fire="assets/kyj-fire.webp" data-cyber="assets/47ai.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
     <div id="cloud" role="navigation" aria-label="바로 가기"></div>
     <div class="sweep"></div>
   </div>
@@ -730,7 +742,7 @@ c*=1.-.25*dot(uv*.8,uv*.8);gl_FragColor=vec4(c,1.);}`;
   size(); addEventListener("resize", size); addEventListener("bgredraw", () => { still = false; if(reduce) draw(t0 + 4000); });
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = -(e.clientY / innerHeight * 2 - 1); }, {passive: true});
   if(reduce){ draw(t0 + 4000); return; }
-  (function loop(now){ requestAnimationFrame(loop); if(document.hidden || now - last < (matchMedia("(hover: none)").matches ? 66 : 40)) return; if(!bgLive && tint.every((v, i) => Math.abs(v - tintTo[i]) < .01)){ if(still) return; still = true; } else still = false; last = now; draw(now); })(t0);
+  (function loop(now){ requestAnimationFrame(loop); if(document.documentElement.dataset.ver && bgLive) return; if(document.hidden || now - last < (matchMedia("(hover: none)").matches ? 66 : 40)) return; if(!bgLive && tint.every((v, i) => Math.abs(v - tintTo[i]) < .01)){ if(still) return; still = true; } else still = false; last = now; draw(now); })(t0);
 })();
 
 
@@ -894,8 +906,13 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const draw = now => { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, (now - t0) / 1000); gl.uniform4f(U.B, ...box); gl.uniform1i(U.M, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const tick = now => { if(root.dataset.ver !== "fire" || document.hidden || !hero.offsetParent){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; draw(now); };
   const start = () => { if(root.dataset.ver !== "fire") return; if(!gl && !init()) return; place(); upload(); if(reduce){ draw(t0 + 2500); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
-  const set = (v, say) => { if(v === "fire"){ root.dataset.ver = "fire"; if(FIRE_SRC && img.getAttribute("src") !== FIRE_SRC) img.src = FIRE_SRC; } else { delete root.dataset.ver; if(img.getAttribute("src") !== SPACE_SRC) img.src = SPACE_SRC; }
-    try{ localStorage.setItem(KEY, v); }catch(_){} if(say) toast(v === "fire" ? "V. Fire" : "V. Space"); if(img.complete) start(); };
+  // 판 순서: V. Space → V. Fire → V. Cyber (오른쪽→왼쪽으로 끌면 다음 판, 왼쪽→오른쪽은 앞 판)
+  const VERS = ["space", "fire", "cyber"], NAME = {space: "V. Space", fire: "V. Fire", cyber: "V. Cyber"}, SRC = {space: SPACE_SRC, fire: FIRE_SRC || SPACE_SRC, cyber: img.dataset.cyber || SPACE_SRC};
+  const cur = () => VERS.includes(root.dataset.ver) ? root.dataset.ver : "space";
+  const set = (v, say) => { if(!VERS.includes(v)) v = "space"; if(v === cur() && say) return; if(v === "space") delete root.dataset.ver; else root.dataset.ver = v;
+    if(img.getAttribute("src") !== SRC[v]) img.src = SRC[v];
+    try{ localStorage.setItem(KEY, v); }catch(_){} if(say) toast(NAME[v]); if(v === "space") requestAnimationFrame(() => $("fo")?._go?.()); if(img.complete) start(); };
+  const step = d => set(VERS[Math.max(0, Math.min(VERS.length - 1, VERS.indexOf(cur()) + d))], true);
   img.addEventListener("load", () => { if(gl){ place(); upload(); } start(); });
   addEventListener("resize", () => { if(gl && root.dataset.ver === "fire"){ place(); } });
   document.addEventListener("visibilitychange", start); addEventListener("hashchange", () => setTimeout(start, 400));
@@ -904,11 +921,128 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   hero.addEventListener("pointerdown", e => { sw = {x: e.clientX, y: e.clientY, t: performance.now()}; }, true);
   const up = e => { if(!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
     const need = Math.max(90, hero.clientWidth * .3);
-    if(dt < 1600 && Math.abs(dx) > need && Math.abs(dy) < Math.abs(dx) * .6){ if(dx < 0 && root.dataset.ver !== "fire") set("fire", true); else if(dx > 0 && root.dataset.ver === "fire") set("space", true); } };
+    if(dt < 1600 && Math.abs(dx) > need && Math.abs(dy) < Math.abs(dx) * .6){ step(dx < 0 ? 1 : -1); } };
   hero.addEventListener("pointerup", up, true); hero.addEventListener("pointercancel", () => sw = null, true);
-  addEventListener("keydown", e => { if(e.target.closest?.("input,textarea") || !hero.offsetParent) return; if(e.key === "ArrowLeft" && !e.altKey) set("fire", true); else if(e.key === "ArrowRight" && !e.altKey) set("space", true); });
+  addEventListener("keydown", e => { if(e.target.closest?.("input,textarea") || !hero.offsetParent) return; if(e.key === "ArrowLeft" && !e.altKey) step(1); else if(e.key === "ArrowRight" && !e.altKey) step(-1); });
   let saved = "space"; try{ saved = localStorage.getItem(KEY) || "space"; }catch(_){}
-  set(saved === "fire" ? "fire" : "space", false);
+  set(saved, false);
+})();
+
+// V. Fire 홈 배경: 화염 그림(가로 · 세로)을 WebGL 로 움직인다 — 밝은 불길만 위로 일렁이며 흔들리고(열 아지랑이),
+// 깜박이고, 아래에서 새 불꽃 혀가 솟는다. 그림이 없으면 코드로 만든 불길만 그린다.
+(() => {
+  const root = document.documentElement, cv = $("fire-bg"); if(!cv) return;
+  let gl = null, U = {}, tex = null, hasImg = 0, imgAR = 1, run = false, lt = 0, cur = "", t0 = performance.now();
+  const FS = `precision mediump float;uniform sampler2D I;uniform vec2 R;uniform float T,H,A;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return v;}
+vec3 ramp(float x){vec3 c=mix(vec3(.05,.0,.0),vec3(.7,.08,0.),smoothstep(.0,.35,x));c=mix(c,vec3(1.,.45,.05),smoothstep(.3,.65,x));return mix(c,vec3(1.,.9,.55),smoothstep(.65,1.,x));}
+void main(){vec2 p=gl_FragCoord.xy/R;float ra=R.x/R.y;
+ // 화면을 덮도록(cover) 그림 좌표 계산
+ vec2 uv=p;if(ra>A){uv.y=(p.y-.5)*A/ra+.5;}else{uv.x=(p.x-.5)*ra/A+.5;}
+ vec2 q=vec2(p.x*ra,p.y);
+ float fl=fb(q*vec2(3.,2.2)-vec2(0.,T*.9)),fl2=fb(q*vec2(7.,5.)-vec2(T*.15,T*2.1));
+ vec3 col=vec3(0.);
+ if(H>.5){vec3 base=texture2D(I,vec2(uv.x,1.-uv.y)).rgb;float lum=dot(base,vec3(.3,.55,.15));
+  // 밝은 곳(불길)일수록 크게 일렁임: 아래에서 위로 흐르는 휘어짐
+  vec2 d=vec2(fl-.5,fl2-.5)*vec2(.018,.03)*(.25+smoothstep(.15,.7,lum)*1.6);
+  vec3 c=texture2D(I,vec2(uv.x+d.x,1.-(uv.y+d.y-.004))).rgb;
+  float flick=.9+.18*fb(vec2(T*2.3,p.x*2.))+.08*sin(T*11.+p.x*7.);
+  col=c*mix(1.,flick,smoothstep(.1,.6,lum));}
+ // 아래에서 솟는 불꽃 혀(그림 위에 더함, 가운데는 낮게)
+ float mid=1.-.55*smoothstep(.35,.0,abs(p.x-.5));
+ float hgt=(.18+.32*fb(vec2(q.x*1.7,T*.35)))*mid;
+ float tongue=smoothstep(hgt,0.,p.y)*smoothstep(.25,.85,fl*.8+fl2*.45);
+ col+=ramp(tongue)*tongue*(H>.5?.55:1.1);
+ // 불티
+ vec2 g=q*vec2(26.,18.)+vec2(0.,-T*3.2);vec2 id=floor(g);float e=h(id);vec2 f=fract(g)-.5+vec2(sin(T*2.+e*30.)*.25,0.);
+ col+=vec3(1.,.6,.2)*smoothstep(.07,.0,length(f))*step(.965,e)*(1.-p.y*.6);
+ // 위쪽은 어둡게(연기)
+ col*=1.-.45*smoothstep(.55,1.,p.y)*fb(q*2.+vec2(0.,-T*.12));
+ gl_FragColor=vec4(col,1.);}`;
+  const init = () => { gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "low-power"}); if(!gl) return false;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr, gl.LINK_STATUS)){ gl = null; return false; }
+    gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["I", "R", "T", "H", "A"].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 3, 2, 255])); return true; };
+  // 가로 화면이면 가로 그림, 세로 화면이면 세로 그림
+  const pick = () => { const f = innerWidth >= innerHeight ? "assets/bg/fire-wide.webp" : "assets/bg/fire-tall.webp"; if(f === cur) return; cur = f; hasImg = 0;
+    const im = new Image(); im.decoding = "async"; im.onload = () => { if(cur !== f || !gl) return; gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); imgAR = im.naturalWidth / im.naturalHeight; hasImg = 1; }; im.src = f; };
+  const size = () => { const k = Math.min(devicePixelRatio, 1.5) * .7; cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); };
+  const draw = now => { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, (now - t0) / 1000); gl.uniform1f(U.H, hasImg); gl.uniform1f(U.A, imgAR); gl.uniform1i(U.I, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const on = () => root.dataset.ver === "fire" && root.dataset.sec === "home" && !document.hidden;
+  const tick = now => { if(!on()){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; draw(now); };
+  const start = () => { if(!on()) return; if(!gl){ if(!init()) return; size(); } pick(); if(reduce){ draw(t0 + 3000); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
+  new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]});
+  document.addEventListener("visibilitychange", start); addEventListener("resize", () => { if(gl){ size(); pick(); if(reduce) draw(t0 + 3000); } });
+  start();
+})();
+
+// V. Cyber 홈 배경: 사이버펑크 가상공간 — 멀리 네온 빌딩 숲, 위로 흐르는 데이터 비, 앞으로 흘러오는 원근 격자 바닥,
+// 지평선 빛, 떠다니는 데이터 조각, 주사선과 가끔 지직거림(글리치). 그림 파일 없이 WebGL 한 장으로 그린다.
+(() => {
+  const root = document.documentElement, cv = $("cyber-bg"); if(!cv) return;
+  let gl = null, U = {}, run = false, lt = 0, t0 = performance.now();
+  const FS = `precision mediump float;uniform vec2 R;uniform float T;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float h1(float x){return fract(sin(x*91.7)*43758.5453);}
+void main(){vec2 p=gl_FragCoord.xy/R;float ra=R.x/R.y;vec2 q=vec2((p.x-.5)*ra,p.y);
+ float hz=.36;vec3 cy=vec3(0.,.95,1.),mg=vec3(1.,.16,.78),pu=vec3(.45,.1,1.);
+ // 글리치: 가끔 가로 띠가 밀림
+ float gt=floor(T*6.);float gl=step(.93,h1(gt))*step(.85,h(vec2(floor(p.y*40.),gt)));q.x+=gl*.04*(h1(gt+3.)-.5);
+ vec3 col=mix(vec3(.02,.0,.07),vec3(.12,.02,.22),smoothstep(1.,hz,p.y));
+ if(p.y>hz){
+  // 빌딩 숲(두 겹)
+  for(int k=0;k<2;k++){float fk=float(k);float sc=fk<.5?14.:26.;float x=q.x*sc+fk*7.3;float id=floor(x);float bh=hz+(.08+.32*h1(id+fk*13.))*(fk<.5?1.:.6);
+   if(p.y<bh){float f=fract(x);vec3 b=mix(vec3(.03,.01,.09),vec3(.06,.02,.14),fk);
+    // 창문 불빛
+    vec2 w=vec2(f*6.,(p.y-hz)*sc*9.);vec2 wi=floor(w);float on=step(.72,h(wi+id*3.1+fk))*step(.15,fract(w.x))*step(.25,fract(w.y));
+    vec3 wc=h(wi+id)>.5?cy:mg;b+=wc*on*(.55+.45*sin(T*2.+h(wi)*30.))*(fk<.5?.9:.4);
+    b+=mix(cy,mg,h1(id))*smoothstep(.04,0.,abs(f-.5)-.46)*.5; // 건물 테두리 빛
+    col=mix(col,b,fk<.5?1.:.85);}}
+  // 데이터 비(위에서 아래로 흐르는 빛 줄)
+  float cx=floor(q.x*60.);float sp=.3+h1(cx)*.9;float yy=fract(p.y*1.5+T*sp*.25+h1(cx+7.));
+  float rain=smoothstep(.0,.25,yy)*smoothstep(.27,.25,yy)*step(.82,h1(cx+.5));
+  col+=mix(cy,pu,h1(cx))*rain*.35*smoothstep(hz,1.,p.y);
+  // 지평선 빛
+  col+=mix(mg,cy,.4)*exp(-(p.y-hz)*28.)*.9;
+ }else{
+  // 원근 격자 바닥(앞으로 흘러옴)
+  float d=hz-p.y;float z=.12/max(d,.002);float gx=q.x*z*2.2;float gz=z+T*1.6;
+  float wx=clamp(.012*z,.01,.2),wz=clamp(.02*z,.02,.35);
+  float lx=smoothstep(.5-wx,.5,abs(fract(gx)-.5));float lz=smoothstep(.5-wz,.5,abs(fract(gz)-.5));
+  float fade=smoothstep(0.,.25,d)*.8+.2;lz*=smoothstep(.0,.05,d);vec3 gc=mix(mg,cy,smoothstep(0.,.3,d));
+  col=vec3(.02,.0,.06)+gc*max(lx,lz)*fade*.85;
+  col+=mix(mg,cy,.4)*exp(-d*30.)*.9; // 바닥 쪽 지평선 빛
+  col+=cy*exp(-pow(q.x*2.,2.))*exp(-d*6.)*.12; // 가운데 반사
+ }
+ // 떠다니는 데이터 조각
+ vec2 g=q*vec2(14.,10.)+vec2(0.,-T*.35);vec2 id=floor(g);vec2 f=fract(g);float e=h(id);
+ float sq=step(abs(f.x-.5),.08)*step(abs(f.y-.5),.08)*step(.975,e);col+=mix(cy,mg,h(id+1.))*sq*(.6+.4*sin(T*3.+e*40.));
+ // 주사선 · 가장자리 어둡게 · 글리치 색 번짐
+ col*=.88+.12*sin(gl_FragCoord.y*1.6);col*=1.-.35*length((p-.5)*vec2(1.,1.2));col+=gl*vec3(.25,0.,.3);
+ gl_FragColor=vec4(col,1.);}`;
+  const init = () => { gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "low-power"}); if(!gl) return false;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}")); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr, gl.LINK_STATUS)){ gl = null; return false; }
+    gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    U.R = gl.getUniformLocation(pr, "R"); U.T = gl.getUniformLocation(pr, "T"); return true; };
+  const size = () => { const k = Math.min(devicePixelRatio, 1.5) * .75; cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); };
+  const draw = now => { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const on = () => root.dataset.ver === "cyber" && root.dataset.sec === "home" && !document.hidden;
+  const tick = now => { if(!on()){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; draw(now); };
+  const start = () => { if(!on()) return; if(!gl){ if(!init()) return; size(); } if(reduce){ draw(t0 + 3000); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
+  new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]});
+  document.addEventListener("visibilitychange", start); addEventListener("resize", () => { if(gl){ size(); if(reduce) draw(t0 + 3000); } });
+  start();
 })();
 
 // 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기: 가스 모임 4초 → 화재 8초(10초쯤 번쩍) → 걷힘 2초)
