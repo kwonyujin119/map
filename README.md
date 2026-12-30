@@ -42,5 +42,6 @@
 
 - 앱 아이콘(`assets/app/`): ChatGPT 웹으로 만든 유리 불꽃 그림
 - V. Fire 캐릭터(`assets/kyj-fire.webp`): ChatGPT 웹으로 만든 방화복 그림의 배경을 오려 낸 것
-- V. Fire 배경(`assets/bg/fire-wide.webp` · `fire-tall.webp`): ChatGPT 웹으로 만든 화염 그림, 움직임은 코드(WebGL)
+- V. Fire 배경: 불길을 매 순간 계산하는 유체 시뮬레이션(WebGL2 — 부력 · 소용돌이 · 연소 · 가스층). 주기와 세기는 매번 무작위. 불꽃 결은 `assets/bg/fire-wide.webp`(ChatGPT 웹 그림)에서 가져오고, WebGL2 를 못 쓰는 기기는 그림을 흘리는 예전 방식으로 보인다
 - V. Cyber 캐릭터(`assets/47ai.webp`): SACHIL:47 앱의 47 AI 전신 그림(test0 `assets/47ai/47ai-v1-turnout.webp`), 배경은 코드로 그림
+- 자비스: 홈의 빛 구체(또는 홈 버튼 메뉴의 마이크)를 누르면 아이콘이 뭉쳐 자비스가 되고 15초 동안 한국어 음성을 듣는다. 음성 인식은 브라우저 기능(크롬은 구글 서버에서 처리)이며 이 페이지는 소리 · 글을 저장하지 않는다
