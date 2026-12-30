@@ -41,3 +41,4 @@
 - DPV 아이콘: `assets/sym/dpv.webp` — test0 앱 아이콘(app/icons/icon-192.png)
 
 - 앱 아이콘(`assets/app/`): 대시보드 캐릭터 그림을 잘라 만든 것
+- V. Fire 캐릭터(`assets/kyj-fire.webp`): ChatGPT 웹으로 만든 방화복 그림의 배경을 오려 낸 것
