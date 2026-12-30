@@ -40,5 +40,5 @@
 - 기관 심벌: `assets/sym/`(인천소방본부 · 지휘역량강화센터 · 인천소방학교 IFA — eh 자료실 심벌 4 · 5 · 6번, 기관 상징물 원형 그대로 · 교육 참고용 / 47 플랫폼 — SACHIL:47 앱 아이콘)
 - DPV 아이콘: `assets/sym/dpv.webp` — test0 앱 아이콘(app/icons/icon-192.png)
 
-- 앱 아이콘(`assets/app/`): 대시보드 캐릭터 그림을 잘라 만든 것
+- 앱 아이콘(`assets/app/`): ChatGPT 웹으로 만든 유리 불꽃 그림
 - V. Fire 캐릭터(`assets/kyj-fire.webp`): ChatGPT 웹으로 만든 방화복 그림의 배경을 오려 낸 것
