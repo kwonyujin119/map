@@ -202,7 +202,10 @@ html[data-lock] .cloud .ci,html[data-lock] .fab-menu > a{filter:grayscale(.85) b
 .thumbs a:hover img{transform:scale(1.07);filter:none}
 /* P */
 .deck{display:flex;gap:12px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none;height:100%;--c:var(--fire2)}
-.deck .n{min-width:54px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 13px var(--orb);color:#050814;background:linear-gradient(145deg,#fff,var(--fire2));padding:0 6px}
+.deck .n{min-width:54px;height:40px;border-radius:12px;display:grid;place-items:center;font:900 13px var(--orb);color:#050814;background:linear-gradient(145deg,#fff,var(--c));padding:0 6px;box-shadow:0 0 16px -4px var(--c)}
+.deck{border-left:3px solid var(--c)!important}
+.band-h{display:flex;align-items:baseline;gap:8px;margin:14px 0 -2px;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.band-h b{font:900 15px var(--orb);color:var(--c)}.band-h small{color:var(--sub);font-size:12px}
 .deck span{font-size:13.5px;font-weight:600;line-height:1.35}
 /* 독(가까이 가면 커짐) */
 .dock{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;padding:14px 14px 16px;min-height:86px}
@@ -392,8 +395,6 @@ canvas.think{display:block;width:72px;height:28px}
     <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--cyan)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></svg></div><div><div class="v" id="k-docs">·</div><div class="l">문서</div></div></div></div>
     <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--vio)"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg></div><div><div class="v" id="k-week">·</div><div class="l">7일 커밋</div></div></div></div>
     <div class="col-6 col-lg-3"><a class="glass kpi" style="--c:var(--ok);text-decoration:none" href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></svg></div><div><div class="v" style="font-size:22px">test0</div><div class="l">교안 목록</div></div></a></div>
-    <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--vio)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg>14일 커밋 (날짜 × 시간대, 3D)</div><div class="chart sm" id="c-commits"></div></div></div>
-    <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--fire)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg>번호대별 교안 (3D)</div><div class="chart sm" id="c-decks"></div></div></div>
   </div>
   <div class="row row-cards mt-1" id="p-list"></div>
 </section>
@@ -415,7 +416,6 @@ const fmt = n => n == null ? "—" : n.toLocaleString("ko-KR");
 // 필요할 때만 스크립트를 불러온다(첫 화면을 가볍게)
 const loaded = {};
 const need = src => loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.append(s); }));
-const needCharts = () => need("vendor/echarts-6.1.0.min.js").then(() => need("vendor/echarts-gl-2.1.0.min.js"));
 const charts = {};
 const chart = id => charts[id] || (charts[id] = echarts.init($(id), null, {renderer: "canvas"}));
 addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
@@ -477,36 +477,23 @@ function renderHome(d){
     + (week != null ? `<a href="https://github.com/kwonyujin119/test0/commits/main" target="_blank" rel="noopener">${ICONS["git-commit"]}<span>test0 커밋 (7일)</span><time>${week}회</time></a>` : "");
 }
 
-const Z3 = {type: "value", name: "", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}};
-const A3 = (data, show = true, color = "#8b95b5") => ({type: "category", data, name: "", axisLabel: {show, color, fontSize: 12, interval: 0}, axisLine: {lineStyle: {color: "#33406b"}}});
-const G3 = (bw, bd, bh, dist) => ({boxWidth: bw, boxDepth: bd, boxHeight: bh, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}}, viewControl: {alpha: 22, beta: 30, distance: dist, autoRotate: false}, light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 30}, ambient: {intensity: .35}}});
 
 // ── P ──
+// 교안 번호대별 색(번호대마다 고정 — 교안이 늘어도 색이 바뀌지 않는다)
+const BAND_C = {0: "#47d1ff", 100: "#ff7a2f", 200: "#ffd43b", 300: "#3ee08f", 400: "#5aa9ff", 500: "#b28cff", 600: "#ff6bb5", 700: "#2fe0d0", 800: "#c8f25a", 900: "#ff5468", 1000: "#ffb36b", 2000: "#e6ecff"};
 async function renderP(d){
   if(d.decks) countUp($("k-decks"), d.decks.length); else $("k-decks").innerHTML = errIc(d.errors.decks);
   if(typeof d.docs === "number") countUp($("k-docs"), d.docs); else $("k-docs").innerHTML = errIc(d.errors.docs);
   if(d.commits) countUp($("k-week"), d.commits.filter(t => Date.now() - new Date(t) < 7 * 864e5).length); else $("k-week").innerHTML = errIc(d.errors.commits);
-  if(d.decks) $("p-list").innerHTML = [...d.decks].sort((a, b) => deckNo(b) - deckNo(a)).map((n, i) => { const no = deckNo(n), t = n.replace(/^\d+[A-Za-z0-9-]*\.\s?/, ""); return `<div class="col-md-6 col-xl-4"><a class="glass deck${i < 3 ? " shine has-sb" : ""}" href="${SITE}/present.html?deck=${encodeURIComponent(n)}" target="_blank" rel="noopener"><div class="n">${no >= 0 ? no : "·"}</div><span>${esc(t || n)}</span>${i < 3 ? '<span class="sb" aria-hidden="true"></span>' : ""}</a></div>`; }).join("");
-  await needCharts();
-  if(d.commits){
-    const day0 = new Date(); day0.setHours(0, 0, 0, 0);
-    const days = Array.from({length: 14}, (_, i) => { const x = new Date(day0); x.setDate(x.getDate() - 13 + i); return x; });
-    const slots = ["0", "3", "6", "9", "12", "15", "18", "21"], grid = {};
-    for(const c of d.commits){ const t = new Date(c), dd = new Date(t); dd.setHours(0, 0, 0, 0); const xi = days.findIndex(x => x.getTime() === dd.getTime()); if(xi < 0) continue; const k = xi + "," + Math.floor(t.getHours() / 3); grid[k] = (grid[k] || 0) + 1; }
-    const data = []; let mx = 1;
-    for(const k in grid){ const [x, y] = k.split(",").map(Number); mx = Math.max(mx, grid[k]); data.push([x, y, grid[k]]); }
-    chart("c-commits").setOption({tooltip: {formatter: p => `${days[p.value[0]].toLocaleDateString("ko-KR")} ${slots[p.value[1]]}시~ · ${p.value[2]}회`},
-      visualMap: {show: false, min: 0, max: mx, inRange: {color: ["#1b2a5a", "#3b5bdb", "#47d1ff", "#ffb36b", "#ff7a2f"]}},
-      xAxis3D: A3(days.map(x => x.getDate())), yAxis3D: A3(slots), zAxis3D: Z3, grid3D: G3(200, 90, 70, 250),
-      series: [{type: "bar3D", data, shading: "realistic", bevelSize: .35, realisticMaterial: {roughness: .35, metalness: .15}, barSize: 6}]});
-  } else $("c-commits").innerHTML = errIc(d.errors.commits);
   if(d.decks){
-    const groups = {};
-    for(const n of d.decks.map(deckNo)){ if(n < 0) continue; const g = n >= 1000 ? Math.floor(n / 1000) * 1000 : Math.floor(n / 100) * 100; groups[g] = (groups[g] || 0) + 1; }
-    const keys = Object.keys(groups).map(Number).sort((a, b) => a - b), pal = ["#ff7a2f", "#ffb36b", "#47d1ff", "#5aa9ff", "#b28cff", "#3ee08f", "#ff5468", "#ffd43b"];
-    chart("c-decks").setOption({tooltip: {formatter: p => `${keys[p.value[0]]}번대 · ${p.value[2]}개`},
-      xAxis3D: A3(keys), yAxis3D: A3([""], false), zAxis3D: Z3, grid3D: G3(150, 30, 80, 190),
-      series: [{type: "bar3D", shading: "realistic", bevelSize: .4, barSize: 14, realisticMaterial: {roughness: .3, metalness: .2}, data: keys.map((k, i) => ({value: [i, 0, groups[k]], itemStyle: {color: pal[i % pal.length]}}))}]});
+    const band = n => n < 0 ? -1 : n >= 1000 ? Math.floor(n / 1000) * 1000 : Math.floor(n / 100) * 100;
+    const sorted = [...d.decks].sort((a, b) => deckNo(b) - deckNo(a)), cnt = {};
+    for(const n of sorted){ const b = band(deckNo(n)); cnt[b] = (cnt[b] || 0) + 1; }
+    let prev = null, html = "";
+    sorted.forEach((n, i) => { const no = deckNo(n), b = band(no), c = BAND_C[b] || "#8b95b5", t = n.replace(/^\d+[A-Za-z0-9-]*\.\s?/, "");
+      if(b !== prev){ html += `<div class="col-12 band-h" style="--c:${c}"><b>${b < 0 ? "번호 없음" : b + "번대"}</b><small>${cnt[b]}개</small></div>`; prev = b; }
+      html += `<div class="col-md-6 col-xl-4"><a class="glass deck${i < 3 ? " shine has-sb" : ""}" style="--c:${c}" href="${SITE}/present.html?deck=${encodeURIComponent(n)}" target="_blank" rel="noopener"><div class="n">${no >= 0 ? no : "·"}</div><span>${esc(t || n)}</span>${i < 3 ? '<span class="sb" aria-hidden="true"></span>' : ""}</a></div>`; });
+    $("p-list").innerHTML = html;
   }
 }
 
