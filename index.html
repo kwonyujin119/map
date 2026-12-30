@@ -61,7 +61,7 @@ section[hidden]{display:none!important}
 .hero .ring{position:absolute;left:50%;bottom:22px;width:310px;height:82px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;border:1.5px dashed rgba(71,209,255,.5);animation:spin 18s linear infinite}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
-.hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
+.hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 /* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
 #home .hero{background:rgba(6,10,24,.14);backdrop-filter:none;-webkit-backdrop-filter:none;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
 #home .hero .char{height:min(640px,calc(100dvh - 90px));min-height:380px}
@@ -798,11 +798,11 @@ function iconCloud(el, items, {words = false} = {}){
 
 // 홈 아이콘 클라우드: 폴더 5(크게) + 교안 도구 8 + eh 자료실 6
 const EHV = v => `https://kwonyujin119.github.io/eh/#view=${v}`;
-const ORG = [["https://kwonyujin119.github.io/map/i/", "ictc", "지휘역량강화센터"], ["https://kwonyujin119.github.io/test2/", "ifa", "인천소방학교 · 41 플랫폼"], ["https://kwonyujin119.github.io/test/", "p47", "47 플랫폼"], [null, "hq", "인천소방본부"]].map(([href, img, label]) => ({href, html: `<img src="assets/sym/${img}.webp" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false">`, label, c: "var(--cyan)", cls: href ? "org" : "org blank", ext: href ? 1 : 0}));
+const ORG = [["https://kwonyujin119.github.io/map/i/", "ictc", "지휘역량강화센터"], ["https://kwonyujin119.github.io/test2/", "ifa", "인천소방학교 · 41 플랫폼"], ["https://kwonyujin119.github.io/test/", "p47", "47 플랫폼"], [null, "hq", "인천소방본부"], ["https://kwonyujin119.github.io/test0/", "dpv", "DPV"]].map(([href, img, label]) => ({href, html: `<img src="assets/sym/${img}.webp" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false">`, label, c: "var(--cyan)", cls: href ? "org" : "org blank", ext: href ? 1 : 0}));
 const SMALL = [...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1}))];
-// 기관 아이콘 4개는 작은 아이콘 사이에 고르게 끼워 넣는다
-const MIX = SMALL.flatMap((it, n) => n % 4 === 1 && ORG[(n - 1) / 4] ? [ORG[(n - 1) / 4], it] : [it]);
+// 기관 · DPV 아이콘 5개는 작은 아이콘 사이에 고르게 끼워 넣는다
+const MIX = SMALL.flatMap((it, n) => n % 3 === 1 && ORG[(n - 1) / 3] ? [ORG[(n - 1) / 3], it] : [it]);
 const homeCloud = iconCloud($("cloud"), [
   ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
   ...MIX
@@ -819,15 +819,15 @@ void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,p=fract(T/28.);
 float lay=mix(.74,.4,smoothstep(.0,.82,p))+.25*smoothstep(.86,1.,p);
 vec2 q=vec2(uv.x*2.6*ar+T*.07,uv.y*3.);float w=fbm(q+fbm(q*1.6-vec2(T*.12,T*.05)));
 float y=uv.y+(w-.5)*.2,gas=smoothstep(lay-.06,lay+.2,y);
-vec3 c=vec3(.2,.055,.02)*gas*(.55+.8*w);
+vec3 c=vec3(.42,.11,.03)*gas*(.6+.9*w);
 float roll=smoothstep(.28,.8,p)*(1.-smoothstep(.86,.95,p));
-float fl=pow(fbm(vec2(uv.x*5.*ar-T*.55,uv.y*3.5+T*.25)),2.6)*gas*roll*2.2;
+float fl=pow(fbm(vec2(uv.x*5.*ar-T*.55,uv.y*3.5+T*.25)),2.6)*gas*roll*3.6;
 c+=mix(vec3(1.,.3,.04),vec3(1.,.78,.38),clamp(fl,0.,1.))*fl;
-c+=vec3(1.,.42,.1)*exp(-abs(y-lay)*26.)*.55*roll;
+c+=vec3(1.,.45,.1)*exp(-abs(y-lay)*22.)*1.1*roll;
 float f=smoothstep(.82,.86,p)*(1.-smoothstep(.86,.99,p));
-c+=vec3(1.,.44,.12)*f*(.5+.6*w)*(.25+.75*uv.y)*.75;
-float mid=1.-.5*exp(-pow((uv.x-.5)*ar*2.4,2.))*smoothstep(.95,.3,uv.y);
-c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.2,0.,.78);gl_FragColor=vec4(c/max(a,.001)*min(a,1.),a);}`;
+c+=vec3(1.,.48,.14)*f*(.6+.6*w)*(.35+.65*uv.y)*1.;
+float mid=1.-.3*exp(-pow((uv.x-.5)*ar*2.4,2.))*smoothstep(.95,.3,uv.y);
+c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.35,0.,.93);gl_FragColor=vec4(c/max(a,.001)*min(a,1.),a);}`;
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"));

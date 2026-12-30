@@ -38,3 +38,4 @@
 
 - 배경 그림: `assets/bg/orbit.webp`(F·P 화면) — eh 자료실 4-282, AI 생성 · 자체 제작 · 교육용 자유 이용.
 - 기관 심벌: `assets/sym/`(인천소방본부 · 지휘역량강화센터 · 인천소방학교 IFA — eh 자료실 심벌 4 · 5 · 6번, 기관 상징물 원형 그대로 · 교육 참고용 / 47 플랫폼 — SACHIL:47 앱 아이콘)
+- DPV 아이콘: `assets/sym/dpv.webp` — test0 앱 아이콘(app/icons/icon-192.png)
