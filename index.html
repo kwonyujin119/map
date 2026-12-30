@@ -67,13 +67,30 @@ section[hidden]{display:none!important}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
 .hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
 /* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
-#home .hero{height:calc(100vh - 110px);height:calc(100dvh - 110px);min-height:440px}
-#home .hero .char{height:min(600px,calc(100dvh - 150px));min-height:380px}
+#home .hero{height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
+#home .hero .char{height:min(640px,calc(100dvh - 90px));min-height:380px}
 #home .hero #cloud{inset:24px 0 0 0}
 /* 배경 그림(eh 4-282 orbit · 4-283 bay, AI 생성 · 자체 제작) */
 #orbit-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;background:url(assets/bg/orbit.webp) center bottom/cover no-repeat}
 html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
 #home .hero .bg{background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%),url(assets/bg/bay.webp) center 47%/auto 150% no-repeat;opacity:.75;-webkit-mask:radial-gradient(42% 90% at 50% 70%,#000 45%,transparent 100%);mask:radial-gradient(42% 90% at 50% 70%,#000 45%,transparent 100%)}
+/* 떠 있는 홈 버튼: 한 번 누르면 폴더 5개가 부채꼴로 펼쳐지고, 한 번 더 누르면 홈. 끌어서 옮김(위치 기억) */
+.fab{position:fixed;right:24px;bottom:24px;z-index:200;width:60px;height:60px;touch-action:none}
+.fab-btn{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;cursor:grab;color:var(--cyan);border:1px solid color-mix(in srgb,var(--cyan) 55%,transparent);
+  background:radial-gradient(circle at 50% 30%,rgba(71,209,255,.28),rgba(6,10,24,.85) 70%);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 28px -4px var(--cyan),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .2s var(--ease),box-shadow .2s}
+.fab-btn svg{width:28px;height:28px}
+.fab-btn:hover{box-shadow:0 0 40px 0 var(--cyan),inset 0 1px 0 rgba(255,255,255,.3)}
+.fab.drag .fab-btn{cursor:grabbing;transform:scale(1.08)}
+.fab.open .fab-btn{color:#fff;box-shadow:0 0 44px 4px var(--cyan),inset 0 1px 0 rgba(255,255,255,.35)}
+.fab-menu{position:absolute;left:0;top:0;width:60px;height:60px;pointer-events:none}
+.fab-menu[hidden]{display:block!important;visibility:hidden}
+.fab-menu a{position:absolute;left:6px;top:6px;width:48px;height:48px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:var(--c);
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 28%,transparent),rgba(6,10,24,.88) 72%);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 20px -4px var(--c);
+  opacity:0;transform:translate(0,0) scale(.4);transition:transform .32s var(--ease),opacity .2s;pointer-events:none}
+.fab-menu a svg{width:20px;height:20px}.fab-menu a b{font:900 12px var(--orb);line-height:1;color:#fff}
+.fab-menu a[aria-current]{border-color:#fff;box-shadow:0 0 26px 0 var(--c)}
+.fab.open .fab-menu a{opacity:1;transform:translate(var(--x),var(--y)) scale(1);pointer-events:auto}
+.fab.open .fab-menu a:hover,.fab.open .fab-menu a:focus-visible{transform:translate(var(--x),var(--y)) scale(1.12)}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
@@ -187,7 +204,7 @@ html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
 .empty p{color:var(--sub);margin:22px auto 0;max-width:540px;word-break:keep-all}
 iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 /* 단축키 도움 */
-.keys{position:fixed;right:16px;top:72px;z-index:30;font:500 12px var(--mono);color:var(--sub);background:rgba(6,10,24,.7);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px)}
+.keys{position:fixed;right:16px;top:16px;z-index:30;font:500 12px var(--mono);color:var(--sub);background:rgba(6,10,24,.7);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px)}
 .keys kbd{font:inherit;color:var(--ink);border:1px solid var(--edge2);border-radius:4px;padding:0 4px;background:none;box-shadow:none}
 .keys[hidden]{display:none}
 @media (hover:none),(max-width:760px){.keys{display:none}}
@@ -264,19 +281,16 @@ canvas.think{display:block;width:72px;height:28px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
 <div class="page">
-<header class="navbar navbar-expand-md">
-  <div class="container-xl gap-3">
-    <a class="brand" href="#home" aria-label="홈" title="홈"><img src="assets/kyj.webp" alt="" width="32" height="32"></a>
-    <nav class="tabs lg" aria-label="폴더">
-      <a class="tab" href="#home" style="--c:var(--cyan)" title="홈" aria-label="홈"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg></a>
-      <a class="tab" href="#P" style="--c:var(--fire2)" title="P · Presentation" aria-label="P · Presentation"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></a>
-      <a class="tab" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI" aria-label="A · Claude Agent AI"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></svg></a>
-      <a class="tab" href="#R" style="--c:var(--ok)" title="R · Reference" aria-label="R · Reference"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" /></svg></a>
-      <a class="tab" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard" aria-label="I · ICTC DashBoard"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></svg></a>
-      <a class="tab" href="#F" style="--c:var(--fire)" title="F · Fire Data" aria-label="F · Fire Data"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg></a>
-    </nav>
-  </div>
-</header>
+<div class="fab" id="fab">
+  <nav class="fab-menu" id="fab-menu" aria-label="폴더" hidden>
+    <a href="#P" style="--c:var(--fire2)" title="P · Presentation" aria-label="P · Presentation"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg><b>P</b></a>
+    <a href="#A" style="--c:var(--vio)" title="A · Claude Agent AI" aria-label="A · Claude Agent AI"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12" /><path d="M9.5 9h.01" /><path d="M14.5 9h.01" /><path d="M9.5 13a3.5 3.5 0 0 0 5 0" /></svg><b>A</b></a>
+    <a href="#R" style="--c:var(--ok)" title="R · Reference" aria-label="R · Reference"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" /></svg><b>R</b></a>
+    <a href="#I" style="--c:var(--run)" title="I · ICTC DashBoard" aria-label="I · ICTC DashBoard"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></svg><b>I</b></a>
+    <a href="#F" style="--c:var(--fire)" title="F · Fire Data" aria-label="F · Fire Data"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></svg><b>F</b></a>
+  </nav>
+  <button type="button" class="fab-btn" id="fab-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="fab-menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg></button>
+</div>
 <div class="page-wrapper"><div class="page-body"><div class="container-xl" id="main">
 
 <section id="home">
@@ -576,7 +590,7 @@ const done = {};
 function show(){
   const h = location.hash.slice(1).toUpperCase(), sec = ["F", "A", "R", "I", "P"].includes(h) ? h : "home";
   document.querySelectorAll("#main > section").forEach(s => s.hidden = s.id !== sec);
-  document.querySelectorAll(".tab").forEach(a => a.getAttribute("href") === "#" + sec ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".fab-menu a").forEach(a => a.getAttribute("href") === "#" + sec ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   scrollTo({top: 0});
   const fail = id => e => { console.error(e); done[id] = null; };
   const cur = $(sec);
@@ -819,6 +833,26 @@ c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.2,0.,.78);gl_FragColor=vec4(c/max(a
 const heroMeta = metaballs($("meta"), {n: matchMedia("(hover: none)").matches ? 5 : 7, rise: .7});
 let thinkMeta = null;
 function setBusy(on){ const c = document.querySelector(".chat"); c.classList.toggle("busy", on); if(on){ thinkMeta = thinkMeta || metaballs($("a-think"), {n: 5, rise: 0, speed: 2.2, core: [178, 140, 255], hot: [240, 230, 255], glow: [71, 209, 255]}); requestAnimationFrame(() => thinkMeta()); } }
+
+// 떠 있는 홈 버튼
+(() => {
+  const fab = $("fab"), btn = $("fab-btn"), menu = $("fab-menu"), KEY = "map-fab-pos";
+  const place = (x, y) => { const m = 8, w = innerWidth, h = innerHeight; x = Math.min(Math.max(x, m), w - 60 - m); y = Math.min(Math.max(y, m), h - 60 - m); fab.style.left = x + "px"; fab.style.top = y + "px"; fab.style.right = "auto"; fab.style.bottom = "auto"; return [x, y]; };
+  try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) place(p[0] * innerWidth, p[1] * innerHeight); }catch(_){}
+  const fan = () => { const r = fab.getBoundingClientRect(), cx = r.left + 30, cy = r.top + 30, base = Math.atan2(innerHeight / 2 - cy, innerWidth / 2 - cx), items = [...menu.children], n = items.length, span = Math.PI * .9, R = 92;
+    items.forEach((a, i) => { const t = base - span / 2 + span * i / (n - 1); a.style.setProperty("--x", Math.cos(t) * R + "px"); a.style.setProperty("--y", Math.sin(t) * R + "px"); a.style.transitionDelay = (reduce ? 0 : i * 30) + "ms"; }); };
+  const setOpen = on => { fan(); fab.classList.toggle("open", on); menu.hidden = !on; btn.setAttribute("aria-expanded", on); btn.setAttribute("aria-label", on ? "홈으로" : "메뉴 열기"); };
+  let d = null;
+  btn.addEventListener("pointerdown", e => { d = {x: e.clientX, y: e.clientY, ox: fab.getBoundingClientRect().left, oy: fab.getBoundingClientRect().top, moved: 0, id: e.pointerId}; });
+  addEventListener("pointermove", e => { if(!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved = Math.max(d.moved, Math.hypot(dx, dy)); if(d.moved > 6){ if(!fab.classList.contains("drag")){ fab.classList.add("drag"); try{ btn.setPointerCapture(d.id); }catch(_){} } place(d.ox + dx, d.oy + dy); if(fab.classList.contains("open")) fan(); } });
+  const up = () => { if(!d) return; if(d.moved > 6){ const r = fab.getBoundingClientRect(); localStorage.setItem(KEY, JSON.stringify([r.left / innerWidth, r.top / innerHeight])); btn._skip = true; } fab.classList.remove("drag"); d = null; };
+  addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  btn.addEventListener("click", e => { if(btn._skip){ btn._skip = false; return; } if(fab.classList.contains("open")){ setOpen(false); if(location.hash && location.hash !== "#home") location.hash = "#home"; else scrollTo({top: 0}); } else setOpen(true); });
+  menu.addEventListener("click", e => { if(e.target.closest("a")) setOpen(false); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && fab.classList.contains("open")){ setOpen(false); btn.focus(); } });
+  document.addEventListener("pointerdown", e => { if(fab.classList.contains("open") && !fab.contains(e.target)) setOpen(false); });
+  addEventListener("resize", () => { const r = fab.getBoundingClientRect(); if(fab.style.left) place(r.left, r.top); });
+})();
 
 // 시작: 화면을 먼저 그리고, 데이터는 나중에 채운다
 show();
