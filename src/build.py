@@ -9,7 +9,7 @@ def svg(name):
     s = re.sub(r"\s+", " ", s).replace("> <", "><").strip()
     return re.sub(r'class="[^"]*"', 'aria-hidden="true"', s)
 names = set(re.findall(r"\{\{ICON:([a-z0-9-]+)\}\}", tpl))
-extra = ["circle-check", "loader-2", "alert-triangle", "rocket", "sun", "chess-knight", "chart-candle", "book", "notebook", "robot", "send", "player-stop", "gauge", "clock", "git-commit", "key", "firetruck", "helmet", "shield-star", "cube", "atom", "link", "layout-dashboard", "edit", "player-play", "help-hexagon", "movie", "photo", "brand-github", "sparkles", "presentation", "message-chatbot", "books", "flame"]
+extra = ["circle-check", "loader-2", "alert-triangle", "rocket", "sun", "chess-knight", "chart-candle", "book", "notebook", "robot", "send", "player-stop", "gauge", "clock", "git-commit", "key", "firetruck", "helmet", "shield-star", "cube", "atom", "link", "layout-dashboard", "edit", "player-play", "help-hexagon", "movie", "photo", "brand-github", "sparkles", "presentation", "message-chatbot", "books", "flame", "target-arrow", "school", "building-fortress", "building-community"]
 out = re.sub(r"\{\{ICON:([a-z0-9-]+)\}\}", lambda m: svg(m.group(1)), tpl)
 out = out.replace("{{ICONS_JSON}}", json.dumps({n: svg(n) for n in extra}, ensure_ascii=False))
 (root / "index.html").write_text(out, encoding="utf-8")
