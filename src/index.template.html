@@ -254,11 +254,9 @@ canvas.think{display:block;width:72px;height:28px}
 .cloud .ci.big{width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:22px;flex-direction:column;gap:2px;display:flex;align-items:center;justify-content:center;border-color:color-mix(in srgb,var(--c) 70%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),rgba(6,10,24,.75) 70%);animation:halo 2.6s ease-in-out infinite}
 .cloud .ci.big::before{content:"";position:absolute;inset:-5px;border-radius:26px;padding:2px;background:conic-gradient(from var(--a),transparent 0 62%,var(--c) 82%,#fff 88%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 2.2s linear infinite;pointer-events:none}
 .cloud .ci.org{width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:18px;border-color:color-mix(in srgb,var(--c) 65%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(6,10,24,.82) 75%);box-shadow:0 0 22px -6px var(--c),inset 0 0 0 1px rgba(255,255,255,.06)}
-.cloud .ci.org::after{content:"";position:absolute;inset:4px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--c) 45%,transparent);pointer-events:none}
-.cloud .ci.org svg{width:26px;height:26px}
+.cloud .ci.org img{width:44px;height:44px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .cloud .ci.org .tip{opacity:1;top:calc(100% + 7px);color:#e6ecff}
 .cloud .ci.org.blank{cursor:default;box-shadow:none;background:rgba(6,10,24,.6)}
-.cloud .ci.org.blank svg{opacity:.55}
 .cloud .ci.org.blank .tip{color:var(--sub)}
 .cloud.flat .ci.org{width:auto;height:72px;margin:0}.cloud.flat .ci.org .tip{position:static}
 .cloud .ci.big svg{width:22px;height:22px}
@@ -789,7 +787,7 @@ function iconCloud(el, items, {words = false} = {}){
 
 // 홈 아이콘 클라우드: 폴더 5(크게) + 교안 도구 8 + eh 자료실 6
 const EHV = v => `https://kwonyujin119.github.io/eh/#view=${v}`;
-const ORG = [["https://kwonyujin119.github.io/map/i/", "target-arrow", "지휘역량강화센터", "var(--run)"], ["https://kwonyujin119.github.io/test2/", "school", "인천소방학교 · 41 플랫폼", "var(--ok)"], ["https://kwonyujin119.github.io/test/", "building-fortress", "47 플랫폼", "var(--fire2)"], [null, "building-community", "인천소방본부 (준비 중)", "var(--sub)"]].map(([href, ic, label, c]) => ({href, html: ICONS[ic], label, c, cls: href ? "org" : "org blank", ext: href ? 1 : 0}));
+const ORG = [["https://kwonyujin119.github.io/map/i/", "ictc", "지휘역량강화센터"], ["https://kwonyujin119.github.io/test2/", "ifa", "인천소방학교 · 41 플랫폼"], ["https://kwonyujin119.github.io/test/", "p47", "47 플랫폼"], [null, "hq", "인천소방본부"]].map(([href, img, label]) => ({href, html: `<img src="assets/sym/${img}.webp" alt="" width="44" height="44" loading="lazy" decoding="async" draggable="false">`, label, c: "var(--cyan)", cls: href ? "org" : "org blank", ext: href ? 1 : 0}));
 const SMALL = [...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1}))];
 // 기관 아이콘 4개는 작은 아이콘 사이에 고르게 끼워 넣는다
