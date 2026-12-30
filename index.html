@@ -274,7 +274,6 @@ canvas.think{display:block;width:72px;height:28px}
   <div class="glass hero hud shine" id="hero">
     <div class="bg" id="hero-bg"></div>
     <canvas class="embers" id="embers"></canvas>
-    <div class="tele"><b id="clock">--:--:--</b> KST<br><span class="geo">37.45N 126.70E<br></span><span id="sys">DEPLOY · ···</span></div>
     <div class="rays" style="--fy:91%" aria-hidden="true"><i></i><i></i><i></i></div><div class="ring"></div><div class="stage"></div><canvas class="meta" id="meta" aria-hidden="true"></canvas>
     <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
     <div id="cloud" role="navigation" aria-label="바로 가기"></div>
@@ -413,7 +412,7 @@ function renderHome(d){
     $("kpi-deploy")?.style.setProperty("--c", COLOR[s]);
     ($("k-deploy") || {}).textContent = STATE_KO[s];
     ($("l-deploy") || {}).textContent = `교안 사이트 배포 · ${ago(dep.at)}`;
-    $("sys").textContent = `DEPLOY · ${STATE_KO[s]} ${ago(dep.at)}`;
+    ($("sys") || {}).textContent = `DEPLOY · ${STATE_KO[s]} ${ago(dep.at)}`;
     if($("kpi-deploy")) $("kpi-deploy").title = `test0 마지막 배포: ${STATE_KO[s]} · ${new Date(dep.at).toLocaleString("ko-KR")}`;
     ($("d-deploy") || {}).innerHTML = (d.runs || []).filter(r => r.name === dep.name).slice(0, 6).map(r => `<b class="on" style="--c:${COLOR[state(r)]}"></b>`).join("");
   } else ($("k-deploy") || {}).innerHTML = errIc(d.errors.runs || "기록 없음");
@@ -669,7 +668,7 @@ document.addEventListener("pointermove", e => { const g = e.target.closest && e.
 
 
 // 시계(KST)
-const tickClock = () => { $("clock").textContent = new Date().toLocaleTimeString("en-GB", {hour12: false, timeZone: "Asia/Seoul"}); };
+const tickClock = () => { ($("clock") || {}).textContent = new Date().toLocaleTimeString("en-GB", {hour12: false, timeZone: "Asia/Seoul"}); };
 tickClock(); setInterval(tickClock, 1000);
 
 // 단축키 H F A R I P
@@ -749,7 +748,7 @@ function iconCloud(el, items, {words = false} = {}){
   };
   let lt = 0;
   const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .01) vy *= .97; else if(Math.abs(vy) < .01) vy = Math.sign(vy || 1) * .01; } draw(); };
-  el.addEventListener("pointerenter", () => hold = true); el.addEventListener("pointerleave", () => { hold = false; });
+  el.addEventListener("pointerover", e => { hold = !!e.target.closest(".ci"); }); el.addEventListener("pointerleave", () => { hold = false; });
   el.addEventListener("focusin", () => hold = true); el.addEventListener("focusout", () => hold = false);
   el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId, cap: false}; moved = 0; });
   el.addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); if(moved > 6 && !drag.cap){ try{ el.setPointerCapture(drag.id); }catch(_){} drag.cap = true; } ay += dx * .008; ax -= dy * .008; vy = dx * .0012 || vy; vx = -dy * .0012; drag.x = e.clientX; drag.y = e.clientY; draw(); });
