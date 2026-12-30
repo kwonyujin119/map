@@ -581,6 +581,7 @@ function show(){
   if(sec === "R" && !done.R) done.R = renderR();
   if(sec === "I" && !done.I) done.I = renderI();
   if(sec === "P" && D && !done.P) done.P = renderP(D).catch(fail("P"));
+  if(sec === "A" && busy && thinkMeta) requestAnimationFrame(() => thinkMeta());
   bgTint(sec); if(sec === "home"){ ember(); homeCloud(); heroMeta(); }
   hyper(cur.querySelector(".sec-h h2"));
   const first = cur.querySelector(".row");
@@ -677,7 +678,7 @@ const tickClock = () => { $("clock").textContent = new Date().toLocaleTimeString
 tickClock(); setInterval(tickClock, 1000);
 
 // 단축키 H F A R I P
-document.body.insertAdjacentHTML("beforeend", '<div class="keys lg" id="keys" hidden aria-hidden="true"><kbd>H</kbd> <kbd>F</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>I</kbd> <kbd>P</kbd> 이동 · <kbd>?</kbd> 도움</div>');
+document.body.insertAdjacentHTML("beforeend", '<div class="keys" id="keys" hidden aria-hidden="true"><kbd>H</kbd> <kbd>F</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>I</kbd> <kbd>P</kbd> 이동 · <kbd>?</kbd> 도움</div>');
 if(!localStorage.getItem("map-keys-seen")){ localStorage.setItem("map-keys-seen", "1"); $("keys").hidden = false; setTimeout(() => $("keys").hidden = true, reduce ? 6000 : 4000); }
 addEventListener("keydown", e => {
   if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.keyCode === 229 || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
@@ -714,7 +715,7 @@ const seen = el => vis.get(el) !== false;
 function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glow = [71, 209, 255], rise = .6, speed = 1} = {}){
   const ctx = cv.getContext("2d"), off = document.createElement("canvas"), oc = off.getContext("2d");
   let w = 0, h = 0, img, run = false, last = 0;
-  const B = Array.from({length: n}, (_, i) => ({x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .004 * speed, vy: -(Math.random() * .003 + .001) * rise * speed, r: .07 + Math.random() * .07}));
+  const B = Array.from({length: n}, (_, i) => ({x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .004 * speed, vy: rise ? -(Math.random() * .003 + .001) * rise * speed : (Math.random() - .5) * .006 * speed, r: .07 + Math.random() * .07}));
   const size = () => { const W = cv.clientWidth, H = cv.clientHeight; if(!W || !H) return false; cv.width = W; cv.height = H; w = off.width = Math.max(32, Math.round(W / 3)); h = off.height = Math.max(16, Math.round(H / 3)); img = oc.createImageData(w, h); return true; };
   function frame(){
     const d = img.data, m = Math.min(w, h);
@@ -747,14 +748,14 @@ function iconCloud(el, items, {words = false} = {}){
   const draw = () => {
     const RX = Math.min(el.clientWidth * .4, 420), RY = el.clientHeight * .38, cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
     nodes.forEach((n, i) => { const [x, y, z] = P[i], x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx, k = (z2 + 1) / 2;
-      n.style.transform = `translate3d(${x1 * RX - (words ? n.offsetWidth / 2 : 0)}px,${y2 * RY - (words ? n.offsetHeight / 2 : 0)}px,0) scale(${.62 + .5 * k})`; n.style.opacity = .28 + .72 * k; n.style.zIndex = 10 + Math.round(k * 10); n.tabIndex = 0; });
+      n.style.transform = `translate3d(${x1 * RX - (words ? n.offsetWidth / 2 : 0)}px,${y2 * RY - (words ? n.offsetHeight / 2 : 0)}px,0) scale(${.62 + .5 * k})`; n.style.opacity = .28 + .72 * k; n.style.zIndex = 10 + Math.round(k * 10); });
   };
   let lt = 0;
   const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .0045) vy *= .97; } draw(); };
   el.addEventListener("pointerenter", () => hold = true); el.addEventListener("pointerleave", () => { hold = false; });
   el.addEventListener("focusin", () => hold = true); el.addEventListener("focusout", () => hold = false);
-  el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; moved = 0; el.setPointerCapture?.(e.pointerId); });
-  el.addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); ay += dx * .008; ax -= dy * .008; vy = dx * .0012 || vy; vx = -dy * .0012; drag = {x: e.clientX, y: e.clientY}; draw(); });
+  el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId, cap: false}; moved = 0; });
+  el.addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); if(moved > 6 && !drag.cap){ try{ el.setPointerCapture(drag.id); }catch(_){} drag.cap = true; } ay += dx * .008; ax -= dy * .008; vy = dx * .0012 || vy; vx = -dy * .0012; drag.x = e.clientX; drag.y = e.clientY; draw(); });
   const end = () => { drag = null; }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   el.addEventListener("click", e => { if(moved > 6){ e.preventDefault(); e.stopPropagation(); } }, true);
   const start = () => { draw(); if(reduce || run || !el.offsetParent) return; run = true; requestAnimationFrame(tick); };
