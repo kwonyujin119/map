@@ -29,7 +29,7 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .brand small{display:block;font:500 12px var(--mono);color:var(--cyan);letter-spacing:.12em}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:3px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--edge)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;display:flex;align-items:center;gap:7px;padding:7px 12px;min-height:44px;border-radius:11px;color:var(--sub);text-decoration:none;flex:none;transition:color .2s}
+.tab{position:relative;display:flex;align-items:center;gap:7px;padding:7px 12px;min-height:44px;border-radius:11px;color:#b9c4e4;text-decoration:none;flex:none;transition:color .2s}
 .tab svg{width:19px;height:19px}
 .tab b{font:900 14px var(--orb);letter-spacing:.06em}
 .tab span{font-size:12.5px;font-weight:600}
@@ -210,28 +210,34 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 .rays i:nth-child(2){animation-delay:1.2s}.rays i:nth-child(3){animation-delay:2.4s}
 @keyframes gather{0%{transform:scale(1);opacity:0}25%{opacity:.7}100%{transform:scale(.03);opacity:0}}
 /* 메타볼 */
-canvas.meta{filter:blur(1.5px);position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;z-index:2;pointer-events:none;mix-blend-mode:screen;-webkit-mask:linear-gradient(0deg,#000 55%,transparent);mask:linear-gradient(0deg,#000 55%,transparent)}
-canvas.think{display:block;width:120px;height:40px;margin:0 auto 8px}
-.chat:not(.busy) canvas.think{display:none}
+canvas.meta{filter:blur(1.5px);opacity:.7;position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;z-index:2;pointer-events:none;mix-blend-mode:screen;-webkit-mask:linear-gradient(0deg,#000 55%,transparent);mask:linear-gradient(0deg,#000 55%,transparent)}
+.thinking{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;color:#cbbcff;font-size:13px;font-weight:700}
+canvas.think{display:block;width:72px;height:28px}
+.chat:not(.busy) .thinking{display:none}
 /* 아이콘 클라우드 */
-.cloud{position:relative;height:300px;touch-action:none;cursor:grab;user-select:none}
+.cloud{position:relative;height:300px;touch-action:pan-y;cursor:grab;user-select:none}
 .cloud:active{cursor:grabbing}
 .cloud .ci{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:14px;color:var(--ink);text-decoration:none;will-change:transform,opacity;
   background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.01));border:1px solid var(--edge);box-shadow:0 8px 22px -10px var(--c,var(--cyan))}
 .cloud .ci svg{width:22px;height:22px;color:var(--c,var(--ink))}
 .cloud .ci b{font:900 17px var(--orb);color:var(--c)}
+.cloud.flat{height:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 14px 18px;cursor:default;touch-action:auto}
+.cloud.flat .ci{position:static;margin:0;width:auto;height:72px;display:flex;flex-direction:column;gap:6px}
+.cloud.flat .ci .tip{position:static;transform:none;opacity:1;background:none;border:0;padding:0;font-size:12px;color:#c9d3ef;white-space:normal;text-align:center;line-height:1.2}
 .cloud .ci .tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(6,10,24,.9);border:1px solid var(--edge2);opacity:0;pointer-events:none;transition:opacity .2s}
 .cloud .ci:hover,.cloud .ci:focus-visible{border-color:var(--c,var(--cyan));box-shadow:0 0 26px -4px var(--c,var(--cyan))}
 .cloud .ci:hover .tip,.cloud .ci:focus-visible .tip{opacity:1}
 .cloud.words .ci{display:inline-flex;align-items:baseline;width:auto;height:auto;margin:0;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;transform-origin:0 0}
 .cloud.words .ci small{color:var(--sub);margin-left:5px;font:500 12px var(--mono)}
 .cloud-cap{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 0;color:#d4dcf7;font-weight:700;font-size:14px}
+@media (hover:none){.hint-pc{display:none}}
 .cloud-cap span{font:500 12px var(--mono);color:var(--sub)}
 /* F 핵심 문장 판 */
 .lead{padding:20px 24px;margin-bottom:18px;--c:var(--fire)}
 .lead p{margin:0;font-size:20px;line-height:1.5;word-break:keep-all}
 .lead p b{color:var(--fire2);font-weight:800}
 .num{font-variant-numeric:tabular-nums}
+.iwrap{position:relative;padding:10px;overflow:hidden}.iwrap iframe{position:relative;z-index:3;border-radius:14px;background:#eef1f5}
 </style>
 </head>
 <body>
@@ -274,7 +280,7 @@ canvas.think{display:block;width:120px;height:40px;margin:0 auto 8px}
         <div class="col-6 col-md-4"><a class="glass folder tilt" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard — 현장지휘관 대시보드"><div class="ic">{{ICON:gauge}}</div><div class="lt">I</div><div class="nm">ICTC DashBoard</div><div class="ds">현장지휘관 대시보드</div><div class="ct wait" id="h-i">·</div></a></div>
         <div class="col-6 col-md-4"><a class="glass folder tilt" href="#P" style="--c:var(--fire2)" title="P · Presentation — 교안"><div class="ic">{{ICON:presentation}}</div><div class="lt">P</div><div class="nm">Presentation</div><div class="ds">교안 목록 · 발표</div><div class="ct" id="h-p">·</div></a></div>
         <div class="col-6 col-md-4"><div class="glass kpi" id="kpi-deploy" title="test0 마지막 배포"><div class="ic">{{ICON:rocket}}</div><div><div class="v" id="k-deploy" style="font-size:20px">·</div><div class="l" id="l-deploy">교안 사이트 배포</div><div class="dots" id="d-deploy"></div></div></div></div>
-        <div class="col-12"><div class="glass hud" style="--c:var(--cyan)"><div class="cloud-cap"><b>LINKS</b><span>끌어서 돌리기 · 눌러서 열기</span></div><div id="cloud" role="navigation" aria-label="바로 가기"></div></div></div>
+        <div class="col-12"><div class="glass hud" style="--c:var(--cyan)"><div class="cloud-cap"><b>LINKS</b><span class="hint-pc">끌어서 돌리기 · 눌러서 열기</span></div><div id="cloud" role="navigation" aria-label="바로 가기"></div></div></div>
         <div class="col-12"><div class="glass jobs hud" id="status"><h3>{{ICON:robot}}자동 작업</h3><div id="st-list"><a>불러오는 중…</a></div></div></div>
       </div>
     </div>
@@ -307,7 +313,7 @@ canvas.think{display:block;width:120px;height:40px;margin:0 auto 8px}
       <button class="ibtn" id="a-new" title="새 대화" aria-label="새 대화" type="button">{{ICON:refresh}}</button>
     </div>
     <div class="log" id="a-log" aria-live="polite"></div>
-    <canvas class="think" id="a-think" aria-hidden="true"></canvas>
+    <div class="thinking" role="status"><canvas class="think" id="a-think" aria-hidden="true"></canvas><span>답변 쓰는 중…</span></div>
     <form class="bar" id="a-form">
       <textarea class="form-control" id="a-in" placeholder="메시지 (Enter 보내기 · Shift+Enter 줄바꿈)" aria-label="메시지"></textarea>
       <button class="ibtn go" id="a-send" title="보내기" aria-label="보내기" type="submit">{{ICON:send}}</button>
@@ -318,7 +324,6 @@ canvas.think{display:block;width:120px;height:40px;margin:0 auto 8px}
 
 <section id="R" hidden style="--c:var(--ok)">
   <div class="sec-h"><div class="lt">R</div><div><h2>Reference</h2><small>kwonyujin119.github.io/eh 자료실</small></div></div>
-  <div class="glass hud" style="--c:var(--ok);margin-bottom:16px"><div class="cloud-cap"><b>CATEGORY</b><span>눌러서 거르기</span></div><div id="r-cloud"></div></div>
   <div class="chips" id="r-chips"></div>
   <div class="row row-cards" id="r-list"></div>
   <div class="c-h" style="--c:var(--ok);padding:24px 0 12px">{{ICON:photo}}이미지 <span id="r-gcount"></span></div>
@@ -532,15 +537,11 @@ function initA(){
 let REF = null, GAL = null, gShown = 0, gSec = "all";
 const SEC_KO = {trucks: "소방차", firefighters: "소방대원", symbols: "상징", made: "제작"};
 const press = (box, b) => box.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
-let rCloud = null;
 async function renderR(){
   try{ [REF, GAL] = await Promise.all([j(`${EH}/data/references.json`), j(`${EH}/data/gallery.json`)]); }
   catch(e){ $("r-list").innerHTML = errIc("eh 자료를 불러오지 못했습니다: " + e.message); return; }
   const counts = {}; REF.items.forEach(i => counts[i.category] = (counts[i.category] || 0) + 1);
   $("r-chips").innerHTML = ["all", ...REF.categories.filter(c => counts[c])].map((c, i) => `<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${i === 0}">${c === "all" ? "전체" : esc(c)} ${c === "all" ? REF.items.length : counts[c]}</button>`).join("");
-  rCloud = iconCloud($("r-cloud"), REF.categories.filter(c => counts[c]).map((c, i) => ({href: "#R", html: `${esc(c)}<small>${counts[c]}</small>`, label: `${c} ${counts[c]}개`, c: ["var(--ok)", "var(--cyan)", "var(--fire2)", "var(--vio)", "var(--run)", "var(--fire)"][i % 6]})), {words: true});
-  $("r-cloud").addEventListener("click", e => { const a = e.target.closest(".ci"); if(!a) return; e.preventDefault(); const c = REF.categories.filter(c => counts[c])[+a.dataset.i]; const b = [...$("r-chips").children].find(x => x.dataset.c === c); b?.click(); b?.scrollIntoView({block: "nearest", behavior: reduce ? "auto" : "smooth"}); });
-  requestAnimationFrame(() => rCloud());
   $("r-chips").onclick = e => { const b = e.target.closest(".chip"); if(!b) return; press($("r-chips"), b); refList(b.dataset.c); };
   refList("all");
   const sc = {}; GAL.items.forEach(i => sc[i.section] = (sc[i.section] || 0) + 1);
@@ -562,8 +563,8 @@ let iOk = null;
 async function checkI(){ if(iOk === null){ try{ iOk = (await fetch("i/index.html", {method: "HEAD"})).ok; }catch(e){ iOk = false; } } $("h-i").innerHTML = iOk ? ICONS["circle-check"] + "열림" : ICONS.clock + "준비 중"; return iOk; }
 async function renderI(){
   const ok = await checkI();
-  $("i-body").innerHTML = ok ? `<iframe class="full" src="i/index.html" title="현장지휘관 대시보드"></iframe><div class="text-end mt-2"><a class="chip" href="i/index.html" target="_blank" rel="noopener">새 창으로</a></div>`
-    : `<div class="glass empty hud" style="position:relative;overflow:hidden"><div class="rays" style="--fy:31%" aria-hidden="true"><i></i><i></i><i></i></div><div class="radar" style="z-index:3">${ICONS.gauge}</div><p>「8. 문서작업\\27-3번 대시보드\\현장지휘관 대시보드 v29 공개용.html」은 교관님 PC 에만 있어 아직 올리지 못했습니다. 파일을 대화에 올려 주시거나 PC 폴더를 연결해 주시면 이 자리에 그대로 띄웁니다.</p></div>`;
+  $("i-body").innerHTML = ok ? `<div class="glass hud shine iwrap" style="--c:var(--run)"><div class="rays" style="--fy:0%" aria-hidden="true"><i></i><i></i><i></i></div><iframe class="full" src="i/index.html" title="현장지휘관 대시보드" loading="lazy"></iframe><span class="sb" aria-hidden="true"></span></div><div class="text-end mt-2"><a class="chip" href="i/index.html" target="_blank" rel="noopener">새 창으로</a></div>`
+    : `<div class="glass empty hud" style="position:relative;overflow:hidden"><div class="rays" style="--fy:31%" aria-hidden="true"><i></i><i></i><i></i></div><div class="radar" style="z-index:3">${ICONS.gauge}</div><p>현장지휘관 대시보드를 준비하고 있습니다.</p></div>`;
 }
 
 // ── 화면 전환(#home #F #A #R #I #P) ──
@@ -581,7 +582,6 @@ function show(){
   if(sec === "I" && !done.I) done.I = renderI();
   if(sec === "P" && D && !done.P) done.P = renderP(D).catch(fail("P"));
   bgTint(sec); if(sec === "home"){ ember(); homeCloud(); heroMeta(); }
-  if(sec === "R" && rCloud) rCloud();
   hyper(cur.querySelector(".sec-h h2"));
   const first = cur.querySelector(".row");
   if(first){ first.classList.remove("enter"); void first.offsetWidth; first.classList.add("enter"); }
@@ -618,7 +618,7 @@ const ember = (() => {
 
 // ── 2100 · 우주 · 소방 연출 ──
 let bgLive = true; const TINT = {home: [.28, .75, 1], F: [1, .42, .12], A: [.72, .52, 1], R: [.25, .95, .55], I: [.35, .62, 1], P: [1, .68, .38]}; const tint = [.28, .75, 1], tintTo = [.28, .75, 1];
-const bgTint = sec => { tintTo.splice(0, 3, ...TINT[sec]); bgLive = true; if(reduce) tint.splice(0, 3, ...TINT[sec]); window.dispatchEvent(new Event("bgredraw")); };
+const bgTint = sec => { tintTo.splice(0, 3, ...TINT[sec]); bgLive = sec === "home"; if(reduce) tint.splice(0, 3, ...TINT[sec]); window.dispatchEvent(new Event("bgredraw")); };
 // 우주 배경: 성운 + 별 3겹 + 아래쪽 행성(도시 불빛 · 주황 대기)을 WebGL 한 장으로 그린다(그림 파일 없음)
 (() => {
   const cv = $("space"), gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "low-power"});
@@ -662,7 +662,7 @@ c*=1.-.3*dot(uv*.8,uv*.8);gl_FragColor=vec4(c,1.);}`;
   size(); addEventListener("resize", size); addEventListener("bgredraw", () => { still = false; if(reduce) draw(t0 + 4000); });
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = -(e.clientY / innerHeight * 2 - 1); }, {passive: true});
   if(reduce){ draw(t0 + 4000); return; }
-  (function loop(now){ requestAnimationFrame(loop); if(document.hidden || now - last < (matchMedia("(hover: none)").matches ? 66 : 40)) return; if(!bgLive){ if(still) return; still = true; } else still = false; last = now; draw(now); })(t0);
+  (function loop(now){ requestAnimationFrame(loop); if(document.hidden || now - last < (matchMedia("(hover: none)").matches ? 66 : 40)) return; if(!bgLive && tint.every((v, i) => Math.abs(v - tintTo[i]) < .01)){ if(still) return; still = true; } else still = false; last = now; draw(now); })(t0);
 })();
 
 
@@ -687,7 +687,7 @@ addEventListener("keydown", e => {
 });
 
 // ── 효과 7종 ──
-if(/Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) || /Edg\//.test(navigator.userAgent)) document.documentElement.classList.add("lgx");
+if(/Chrome\//.test(navigator.userAgent) && matchMedia("(hover: hover) and (pointer: fine)").matches) document.documentElement.classList.add("lgx");
 
 // 하이퍼 텍스트: 영문 · 숫자만 잠깐 흩어졌다 제자리로(스크린리더는 aria-label 로 원문을 읽음)
 function hyper(el){
@@ -698,13 +698,17 @@ function hyper(el){
     if(f / 2 >= fin.length){ clearInterval(id); el.textContent = fin; el._hy = 0; } }, 28);
   setTimeout(() => { clearInterval(id); el.textContent = fin; el._hy = 0; }, 1200);
 }
-const HYPER = ".folder .nm, .sec-h h2, .num, .deck .n, #k-decks, #k-docs, #k-week, .cloud-cap b";
+const HYPER = ".folder .nm, .sec-h h2, .cloud-cap b";
 document.addEventListener("pointerover", e => { const el = e.target.closest && e.target.closest(HYPER); if(el) hyper(el); });
-document.addEventListener("focusin", e => { const el = e.target.querySelector && e.target.querySelector(".nm, .n"); if(el) hyper(el); });
+document.addEventListener("focusin", e => { const el = e.target.querySelector && e.target.querySelector(".nm"); if(el) hyper(el); });
 
 // 샤인 보더 붙이기
 const addShine = root => (root || document).querySelectorAll(".shine:not(.has-sb), .folder:not(.has-sb)").forEach(el => { el.classList.add("has-sb"); el.insertAdjacentHTML("beforeend", '<span class="sb" aria-hidden="true"></span>'); });
 addShine();
+
+// 화면에 보일 때만 움직임을 돌린다
+const vis = new WeakMap(), io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { vis.set(e.target, e.isIntersecting); if(e.isIntersecting) e.target._go?.(); })) : null;
+const seen = el => vis.get(el) !== false;
 
 // 메타볼: 작은 격자에서 장(field)을 계산해 키워 그린다
 function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glow = [71, 209, 255], rise = .6, speed = 1} = {}){
@@ -723,17 +727,20 @@ function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glo
     }
     oc.putImageData(img, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, cv.width, cv.height);
   }
-  function tick(now){ if(!cv.offsetParent || document.hidden){ run = false; return; } requestAnimationFrame(tick); if(now - last < 40) return; last = now; frame(); }
+  function tick(now){ if(!cv.offsetParent || document.hidden || !seen(cv)){ run = false; return; } requestAnimationFrame(tick); if(now - last < 40) return; last = now; frame(); }
   addEventListener("resize", () => { if(cv.offsetParent && size()) frame(); });
   document.addEventListener("visibilitychange", () => start());
   function start(){ if(run || !cv.offsetParent || document.hidden) return; if(!size()) return; if(reduce){ frame(); return; } run = true; requestAnimationFrame(tick); }
+  cv._go = start; io?.observe(cv);
   return start;
 }
 
 // 아이콘 클라우드: 피보나치 구 위에 링크를 놓고 끌어서 돌린다. 마우스를 올리거나 초점이 가면 멈춘다
 function iconCloud(el, items, {words = false} = {}){
   el.classList.add("cloud"); if(words) el.classList.add("words");
+  const flat = matchMedia("(hover: none)").matches;
   el.innerHTML = items.map((it, i) => `<a class="ci" href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
+  if(flat){ el.classList.add("flat"); return () => {}; }
   const nodes = [...el.children], N = nodes.length;
   const P = nodes.map((_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; return [Math.cos(t) * r, y, Math.sin(t) * r]; });
   let ax = -.25, ay = 0, vx = 0, vy = .0045, hold = false, drag = null, moved = 0, run = false;
@@ -742,7 +749,8 @@ function iconCloud(el, items, {words = false} = {}){
     nodes.forEach((n, i) => { const [x, y, z] = P[i], x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx, k = (z2 + 1) / 2;
       n.style.transform = `translate3d(${x1 * RX - (words ? n.offsetWidth / 2 : 0)}px,${y2 * RY - (words ? n.offsetHeight / 2 : 0)}px,0) scale(${.62 + .5 * k})`; n.style.opacity = .28 + .72 * k; n.style.zIndex = 10 + Math.round(k * 10); n.tabIndex = 0; });
   };
-  const tick = () => { if(!el.offsetParent || document.hidden){ run = false; return; } if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .0045) vy *= .97; } draw(); requestAnimationFrame(tick); };
+  let lt = 0;
+  const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .0045) vy *= .97; } draw(); };
   el.addEventListener("pointerenter", () => hold = true); el.addEventListener("pointerleave", () => { hold = false; });
   el.addEventListener("focusin", () => hold = true); el.addEventListener("focusout", () => hold = false);
   el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; moved = 0; el.setPointerCapture?.(e.pointerId); });
@@ -750,6 +758,7 @@ function iconCloud(el, items, {words = false} = {}){
   const end = () => { drag = null; }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   el.addEventListener("click", e => { if(moved > 6){ e.preventDefault(); e.stopPropagation(); } }, true);
   const start = () => { draw(); if(reduce || run || !el.offsetParent) return; run = true; requestAnimationFrame(tick); };
+  el._go = start; io?.observe(el);
   document.addEventListener("visibilitychange", start); addEventListener("resize", draw);
   return start;
 }
@@ -757,11 +766,10 @@ function iconCloud(el, items, {words = false} = {}){
 // 홈 아이콘 클라우드: 폴더 5 + 교안 도구 8 + eh 자료실 6
 const EHV = v => `https://kwonyujin119.github.io/eh/#view=${v}`;
 const homeCloud = iconCloud($("cloud"), [
-  ...[["F", "var(--fire)", "Fire Data"], ["A", "var(--vio)", "Claude Agent AI"], ["R", "var(--ok)", "Reference"], ["I", "var(--run)", "ICTC DashBoard"], ["P", "var(--fire2)", "Presentation"]].map(([k, c, l]) => ({href: "#" + k, html: `<b>${k}</b>`, label: l, c})),
   ...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1})),
 ]);
-const heroMeta = metaballs($("meta"), {n: 8, rise: .7});
+const heroMeta = metaballs($("meta"), {n: matchMedia("(hover: none)").matches ? 5 : 7, rise: .7});
 let thinkMeta = null;
 function setBusy(on){ const c = document.querySelector(".chat"); c.classList.toggle("busy", on); if(on){ thinkMeta = thinkMeta || metaballs($("a-think"), {n: 5, rise: 0, speed: 2.2, core: [178, 140, 255], hot: [240, 230, 255], glow: [71, 209, 255]}); requestAnimationFrame(() => thinkMeta()); } }
 
