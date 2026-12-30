@@ -309,7 +309,7 @@ canvas.think{display:block;width:72px;height:28px}
   <form class="glass" id="lock-form" autocomplete="off">
     <div class="lk-ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></svg></div>
     <b id="lock-t">잠금 해제</b>
-    <input id="lock-in" type="password" inputmode="numeric" maxlength="8" aria-label="해제 코드" placeholder="해제 코드 8자리" autocomplete="off">
+    <input id="lock-in" type="password" inputmode="numeric" aria-label="해제 코드" placeholder="해제 코드" autocomplete="off">
     <small id="lock-msg" role="status" aria-live="polite"></small>
     <div class="lk-b"><button type="button" id="lock-no">취소</button><button type="submit">해제</button></div>
   </form>
@@ -881,7 +881,7 @@ function lockToast(msg = "잠겨 있습니다 · 자물쇠를 눌러 해제"){ l
   $("lock-no").addEventListener("click", close);
   dlg.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } });
   dlg.addEventListener("click", e => { if(e.target === dlg) close(); });
-  inp.addEventListener("input", () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 8); msg.textContent = ""; });
+  inp.addEventListener("input", () => { msg.textContent = ""; });
   $("lock-form").addEventListener("submit", async e => { e.preventDefault(); let ok = false; try{ ok = await sha(inp.value) === LOCK_HASH; }catch(_){} if(ok){ set(false); dlg.hidden = true; dispatchEvent(new Event("unlocked")); lockToast("잠금을 풀었습니다"); } else { msg.textContent = "코드가 맞지 않습니다"; inp.select(); } });
   // 잠긴 동안 모든 링크 클릭을 막는다(자물쇠 · 해제 창 · 홈 버튼은 예외)
   document.addEventListener("click", e => { if(!root.dataset.lock) return; const a = e.target.closest("a"); if(!a || dlg.contains(a)) return; e.preventDefault(); e.stopPropagation(); lockToast(); }, true);
