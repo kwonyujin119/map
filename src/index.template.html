@@ -65,6 +65,7 @@ section[hidden]{display:none!important}
 .hero .ring{position:absolute;left:50%;bottom:22px;width:310px;height:82px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;border:1.5px dashed rgba(71,209,255,.5);animation:spin 18s linear infinite}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
+.hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
@@ -273,6 +274,7 @@ canvas.think{display:block;width:72px;height:28px}
 <section id="home">
   <div class="glass hero hud shine" id="hero">
     <div class="bg" id="hero-bg"></div>
+    <canvas class="fo" id="fo" aria-hidden="true"></canvas>
     <canvas class="embers" id="embers"></canvas>
     <div class="rays" style="--fy:91%" aria-hidden="true"><i></i><i></i><i></i></div><div class="ring"></div><div class="stage"></div><canvas class="meta" id="meta" aria-hidden="true"></canvas>
     <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
@@ -576,7 +578,7 @@ function show(){
   if(sec === "I" && !done.I) done.I = renderI();
   if(sec === "P" && D && !done.P) done.P = renderP(D).catch(fail("P"));
   if(sec === "A" && busy && thinkMeta) requestAnimationFrame(() => thinkMeta());
-  bgTint(sec); if(sec === "home"){ ember(); homeCloud(); heroMeta(); }
+  bgTint(sec); if(sec === "home"){ ember(); homeCloud(); heroMeta(); flashover(); }
   hyper(cur.querySelector(".sec-h h2"));
   const first = cur.querySelector(".row");
   if(first){ first.classList.remove("enter"); void first.offsetWidth; first.classList.add("enter"); }
@@ -767,6 +769,44 @@ const homeCloud = iconCloud($("cloud"), [
   ...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1})),
 ]);
+// 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기)
+const flashover = (() => {
+  const cv = $("fo"), gl = cv && cv.getContext("webgl", {antialias: false, premultipliedAlpha: false, powerPreference: "low-power"});
+  if(!gl) return () => {};
+  const fs = `precision mediump float;uniform vec2 R;uniform float T;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.07;a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,p=fract(T/14.);
+float lay=mix(.74,.4,smoothstep(.0,.82,p))+.25*smoothstep(.86,1.,p);
+vec2 q=vec2(uv.x*2.6*ar+T*.07,uv.y*3.);float w=fbm(q+fbm(q*1.6-vec2(T*.12,T*.05)));
+float y=uv.y+(w-.5)*.2,gas=smoothstep(lay-.06,lay+.2,y);
+vec3 c=vec3(.2,.055,.02)*gas*(.55+.8*w);
+float roll=smoothstep(.28,.8,p)*(1.-smoothstep(.86,.95,p));
+float fl=pow(fbm(vec2(uv.x*5.*ar-T*.55,uv.y*3.5+T*.25)),2.6)*gas*roll*2.2;
+c+=mix(vec3(1.,.3,.04),vec3(1.,.78,.38),clamp(fl,0.,1.))*fl;
+c+=vec3(1.,.42,.1)*exp(-abs(y-lay)*26.)*.55*roll;
+float f=smoothstep(.82,.86,p)*(1.-smoothstep(.86,.99,p));
+c+=vec3(1.,.44,.12)*f*(.5+.6*w)*(.25+.75*uv.y)*.75;
+float mid=1.-.5*exp(-pow((uv.x-.5)*ar*2.4,2.))*smoothstep(.95,.3,uv.y);
+c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.2,0.,.78);gl_FragColor=vec4(c/max(a,.001)*min(a,1.),a);}`;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) return () => {};
+  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), slow = matchMedia("(hover: none)").matches, t0 = performance.now();
+  let run = false, last = 0;
+  const size = () => { const k = Math.min(devicePixelRatio, 2) * .5; cv.width = Math.max(2, cv.clientWidth * k | 0); cv.height = Math.max(2, cv.clientHeight * k | 0); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uR, cv.width, cv.height); };
+  const draw = now => { gl.uniform1f(uT, ((now - t0) / 1000) % 1400); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const tick = now => { if(!cv.offsetParent || document.hidden || !seen(cv)){ run = false; return; } requestAnimationFrame(tick); if(now - last < (slow ? 50 : 33)) return; last = now; draw(now); };
+  const start = () => { if(run || !cv.offsetParent || document.hidden) return; size(); if(reduce){ draw(t0 + 9500); return; } run = true; requestAnimationFrame(tick); };
+  addEventListener("resize", () => { if(cv.offsetParent){ size(); if(reduce) draw(t0 + 9500); } });
+  document.addEventListener("visibilitychange", start); cv._go = start; io?.observe(cv);
+  return start;
+})();
 const heroMeta = metaballs($("meta"), {n: matchMedia("(hover: none)").matches ? 5 : 7, rise: .7});
 let thinkMeta = null;
 function setBusy(on){ const c = document.querySelector(".chat"); c.classList.toggle("busy", on); if(on){ thinkMeta = thinkMeta || metaballs($("a-think"), {n: 5, rise: 0, speed: 2.2, core: [178, 140, 255], hot: [240, 230, 255], glow: [71, 209, 255]}); requestAnimationFrame(() => thinkMeta()); } }
