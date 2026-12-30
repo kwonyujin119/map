@@ -111,6 +111,11 @@ html[data-ver="cyber"] .hero .ring{border-color:rgba(255,60,210,.55)}
 .fab.open .fab-menu > *{opacity:1;transform:translate(var(--x),var(--y)) scale(1);pointer-events:auto}
 .fab.open .fab-menu > *:hover,.fab.open .fab-menu > *:focus-visible{transform:translate(var(--x),var(--y)) scale(1.12)}
 /* 후드: 아이콘이 뭉쳐 이루는 음성 비서 구체 */
+.cloud .ci.vw{width:54px;height:96px;margin:-48px 0 0 -27px;border-radius:11px;padding:0;overflow:visible;cursor:pointer;background:#070b16;border:1.5px solid color-mix(in srgb,var(--c) 75%,transparent);box-shadow:0 0 22px -3px var(--c),0 10px 24px -10px #000}
+.cloud .ci.vw img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block;pointer-events:none}
+.cloud .ci.vw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--c),0 0 30px 2px var(--c)}
+.cloud .ci.vw .tip{opacity:1}
+@media (max-width:760px){.cloud .ci.vw{width:46px;height:82px;margin:-41px 0 0 -23px}}
 .cloud .ci.jv{width:64px;height:64px;margin:-32px 0 0 -32px;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cloud .ci.jv canvas{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;pointer-events:none}
 .cloud .ci.jv:focus-visible{outline:2px solid #ffa040;outline-offset:6px}
@@ -130,7 +135,7 @@ html[data-ver="cyber"] .hero .ring{border-color:rgba(255,60,210,.55)}
 @media (max-width:760px){.radio{left:12px;width:calc(100vw - 24px);bottom:100px;transform:translateY(10px)}.radio.on{transform:none}html:not([data-sec="home"]) .radio{bottom:136px}.rl{font-size:14.5px;padding:8px 11px}.rl:not(:nth-last-child(-n+3)){display:none}}
 .fab-jv[aria-pressed="true"]{background:radial-gradient(circle at 50% 30%,#ffd27a,#ff6a1a 60%,#5a1500)!important;color:#fff!important;border-color:#fff!important}
 .cloud.jv-on .ci:not(.jv){animation:none}.cloud.jv-on .ci:not(.jv) .tip{opacity:0}
-.cloud.jv-on .ci:not(.jv,.org){background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c,#ff8a2a) 45%,#140804),#140804 85%);border-color:color-mix(in srgb,#ff8a2a 75%,var(--c,#ff8a2a))}
+.cloud.jv-on .ci:not(.jv,.org,.vw){background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c,#ff8a2a) 45%,#140804),#140804 85%);border-color:color-mix(in srgb,#ff8a2a 75%,var(--c,#ff8a2a))}
 .cloud.jv-on .ci.pick{box-shadow:0 0 50px 6px var(--c,#ff8a2a);border-color:#fff}
 /* 잠금: 잠그면 해제 전까지 모든 링크 · 아이콘 · 단축키가 멈춘다 */
 .fab-menu > :is(.fab-lock,.fab-jv){font:inherit;cursor:pointer;padding:0}
@@ -873,7 +878,7 @@ function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glo
 function iconCloud(el, items, {words = false} = {}){
   el.classList.add("cloud"); if(words) el.classList.add("words");
   const flat = matchMedia("(hover: none)").matches;
-  el.innerHTML = items.map((it, i) => `<a class="ci${it.big ? " big" : ""}${it.cls ? " " + it.cls : ""}"${it.href ? ` href="${esc(it.href)}"` : it.act ? ' role="button" tabindex="0" aria-pressed="false"' : ' aria-disabled="true" role="img"'}${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" draggable="false" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
+  el.innerHTML = items.map((it, i) => `<a class="ci${it.big ? " big" : ""}${it.cls ? " " + it.cls : ""}"${it.href ? ` href="${esc(it.href)}"` : it.act || it.ver ? ` role="button" tabindex="0" aria-pressed="false"${it.ver ? ` data-ver="${it.ver}"` : ""}` : ' aria-disabled="true" role="img"'}${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" draggable="false" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
   const nodes = [...el.children], N = nodes.length;
   // 큰 아이콘은 구 위에 고르게 흩어 놓는다
   const bigs = items.map((it, i) => it.big ? i : -1).filter(i => i >= 0), rest = items.map((it, i) => it.big ? -1 : i).filter(i => i >= 0), slot = [];
@@ -898,7 +903,7 @@ function iconCloud(el, items, {words = false} = {}){
       if(i === J){ x = C[0]; y = C[1]; s = (.62 + .5 * a[2] + (1 - .62 - .5 * a[2]) * e) * f; o = .28 + .72 * Math.max(a[2], e); zi = 40; }
       else { const k = sm(Math.max(0, Math.min(1, jv.k * 1.55 - .55 * ((i * 7) % N) / N))), q = P[i], w = T * 1.25, c = Math.cos(w), v = Math.sin(w), tl = .42 + Math.sin(T * .5) * .25, qx = q[0] * c + q[2] * v, qz = -q[0] * v + q[2] * c, qy = q[1] * Math.cos(tl) - qz * Math.sin(tl), qd = q[1] * Math.sin(tl) + qz * Math.cos(tl), rr = r * f * (1 + (el._lvl || 0) * .16);
         const dx = C[0] + qx * rr - a[0], dy = C[1] + qy * rr - a[1], b = Math.sin(k * Math.PI) * .42; x = a[0] + dx * k - dy * b; y = a[1] + dy * k + dx * b;
-        const big = items[i].big ? .56 : .8, d = (qd + 1) / 2; s = (.62 + .5 * a[2]) * (1 - k) + big * f * (.62 + .55 * d) * k; o = (.28 + .72 * a[2]) * (1 - k) + (.62 + .38 * d) * k; zi = Math.round(k > .5 ? (qd > 0 ? 42 + d * 8 : 30 + d * 8) : 4 + a[2] * 20);
+        const big = items[i].big ? .56 : items[i].ver ? .5 : .8, d = (qd + 1) / 2; s = (.62 + .5 * a[2]) * (1 - k) + big * f * (.62 + .55 * d) * k; o = (.28 + .72 * a[2]) * (1 - k) + (.62 + .38 * d) * k; zi = Math.round(k > .5 ? (qd > 0 ? 42 + d * 8 : 30 + d * 8) : 4 + a[2] * 20);
         if(i === jv.pick){ const g = sm(jv.p); x += (C[0] * .35 - x) * g; y += (C[1] * .35 - y) * g; s += ((items[i].big ? 1.7 : 2.3) - s) * g; o += (1 - o) * g; zi = 70; } else if(dk && !jv.to) o *= k; if(jv.p && i !== jv.pick) o *= 1 - .6 * jv.p; }
       n.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`; n.style.opacity = o; n.style.zIndex = zi; });
     el._orb?.(e, T); };
@@ -927,7 +932,8 @@ const SMALL = [...[["https://kwonyujin119.github.io/test0/", "layout-dashboard",
 const MIX = SMALL.flatMap((it, n) => n % 3 === 1 && ORG[(n - 1) / 3] ? [ORG[(n - 1) / 3], it] : [it]);
 const homeCloud = iconCloud($("cloud"), [
   ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
-  ...MIX, {act: 1, cls: "jv", c: "#ff8a2a", label: "후드", html: '<canvas aria-hidden="true"></canvas>'}
+  // 버전 아이콘(끼워 넣는 자리는 구 둘레에 약 120도씩 벌어지게 고른 값): 그 버전의 전체 화면을 줄인 그림. 누르면 그 버전으로 바뀐다
+  ...MIX.flatMap((it, n) => { const v = {5: ["space", "유니버스 버전", "#9a8cff"], 10: ["fire", "파이어 버전", "#ff8a2a"], 15: ["cyber", "사이버 버전", "#2fe6ff"]}[n]; return v ? [{ver: v[0], cls: "vw", c: v[2], label: v[1], html: `<img src="assets/ver/${v[0]}.webp" alt="" width="54" height="96" decoding="async" draggable="false">`}, it] : [it]; }), {act: 1, cls: "jv", c: "#ff8a2a", label: "후드", html: '<canvas aria-hidden="true"></canvas>'}
 ]);
 // 판 바꾸기: V. Space(기본) ↔ V. Fire. 홈에서 오른쪽→왼쪽으로 빠르게 밀면 Fire, 왼쪽→오른쪽이면 Space.
 // V. Fire 는 캐릭터 둘레에 불꽃 아우라가 피어오른다(WebGL, 캐릭터 윤곽을 따라 아래에서 위로 타오름).
@@ -980,11 +986,11 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const tick = now => { if(root.dataset.ver !== "fire" || document.hidden || !hero.offsetParent){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; draw(now); };
   const start = () => { if(root.dataset.ver !== "fire") return; if(!gl && !init()) return; place(); upload(); if(reduce){ draw(t0 + 2500); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
   // 판 순서: V. Space → V. Fire → V. Cyber (오른쪽→왼쪽으로 끌면 다음 판, 왼쪽→오른쪽은 앞 판)
-  const VERS = ["space", "fire", "cyber"], NAME = {space: "V. Space", fire: "V. Fire", cyber: "V. Cyber"}, SRC = {space: SPACE_SRC, fire: FIRE_SRC || SPACE_SRC, cyber: img.dataset.cyber || SPACE_SRC};
+  const VERS = ["space", "fire", "cyber"], NAME = {space: "유니버스 버전", fire: "파이어 버전", cyber: "사이버 버전"}, SRC = {space: SPACE_SRC, fire: FIRE_SRC || SPACE_SRC, cyber: img.dataset.cyber || SPACE_SRC};
   const cur = () => VERS.includes(root.dataset.ver) ? root.dataset.ver : "space";
   const set = (v, say) => { if(!VERS.includes(v)) v = "space"; if(v === cur() && say) return; if(v === "space") delete root.dataset.ver; else root.dataset.ver = v;
     if(img.getAttribute("src") !== SRC[v]) img.src = SRC[v];
-    try{ localStorage.setItem(KEY, v); }catch(_){} if(say) toast(NAME[v]); if(v === "space") requestAnimationFrame(() => $("fo")?._go?.()); if(img.complete) start(); };
+    document.querySelectorAll("#cloud .ci[data-ver]").forEach(a => a.setAttribute("aria-pressed", a.dataset.ver === v)); try{ localStorage.setItem(KEY, v); }catch(_){} if(say) toast(NAME[v]); if(v === "space") requestAnimationFrame(() => $("fo")?._go?.()); if(img.complete) start(); };
   const step = d => set(VERS[Math.max(0, Math.min(VERS.length - 1, VERS.indexOf(cur()) + d))], true);
   addEventListener("setver", e => set(e.detail, true));
   img.addEventListener("load", () => { if(gl){ place(); upload(); } start(); });
@@ -998,6 +1004,9 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
     if(dt < 1600 && Math.abs(dx) > need && Math.abs(dy) < Math.abs(dx) * .6){ step(dx < 0 ? 1 : -1); } };
   hero.addEventListener("pointerup", up, true); hero.addEventListener("pointercancel", () => sw = null, true);
   addEventListener("keydown", e => { if(e.target.closest?.("input,textarea") || !hero.offsetParent) return; if(e.key === "ArrowLeft" && !e.altKey) step(1); else if(e.key === "ArrowRight" && !e.altKey) step(-1); });
+  // 구름 속 버전 아이콘
+  const pickVer = e => { const a = e.target.closest?.(".ci[data-ver]"); if(!a || root.dataset.lock) return; e.preventDefault(); set(a.dataset.ver, true); };
+  $("cloud").addEventListener("click", pickVer); $("cloud").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " ") pickVer(e); });
   let saved = "space"; try{ saved = localStorage.getItem(KEY) || "space"; }catch(_){}
   set(saved, false);
 })();
@@ -1468,16 +1477,25 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
   let ac; const beep = (a, b) => { try{ ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = "sine"; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + .16); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .32); }catch(_){} };
   // 무전기 눌림 소리(치직)
   const squelch = () => { try{ if(!ac) return; const n = ac.sampleRate * .09 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = "bandpass"; f.frequency.value = 1900; g.gain.value = .12; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(); }catch(_){} };
-  let utt = null; const speak = m => { try{ const u = utt = new SpeechSynthesisUtterance(m); u.lang = "ko-KR"; u.rate = 1.12; u.pitch = .85; u.onend = () => { if(utt !== u) return; squelch(); busy = Math.min(busy, performance.now() + 150); if(want && !rec){ clearTimeout(wait); wait = setTimeout(listen, 200); } }; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(_){} };
+  // 목소리: 대답마다 미리 만들어 둔 녹음(assets/voice, 공개 음성 모델 Supertonic 3)을 튼다. 녹음이 없으면 브라우저 음성으로 대신한다
+  const vid = t => { let h = 5381; for(const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }, clips = {}, clip = t => clips[t] ??= fetch(`assets/voice/${vid(t)}.mp3`).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { delete clips[t]; throw e; });
+  let talk = 0, src = null; const quiet = () => { talk++; try{ src?.stop(); }catch(_){} src = null; try{ speechSynthesis.cancel(); }catch(_){} };
+  const doneTalk = id => { if(id !== talk) return; squelch(); busy = Math.min(busy, performance.now() + 150); if(want && !rec){ clearTimeout(wait); wait = setTimeout(listen, 200); } };
+  const browserVoice = (m, id) => { try{ const vs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)), u = new SpeechSynthesisUtterance(m); u.voice = vs.find(v => /natural|online|neural/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs[0] || null; u.lang = "ko-KR"; u.onend = () => doneTalk(id); speechSynthesis.speak(u); }catch(_){} };
+  const speak = async (m, parts = [m]) => { quiet(); const id = talk; try{ ac ??= new (window.AudioContext || window.webkitAudioContext)(); if(ac.state !== "running") await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); if(ac.state !== "running") throw 0;
+      const bs = await Promise.race([Promise.all(parts.map(clip)), new Promise((_, no) => setTimeout(no, 2500))]); if(id !== talk) return; const an = ac.createAnalyser(), g = ac.createGain(), d = new Uint8Array(an.fftSize = 512); g.gain.value = 1; an.connect(g).connect(ac.destination);
+      let t = ac.currentTime + .1, last; for(const b of bs){ last = src = ac.createBufferSource(); src.buffer = b; src.connect(an); src.start(t); t += b.duration; } mute((t - ac.currentTime) * 1000 + 300); last.onended = () => doneTalk(id); node._spoke = parts.length;
+      const beat = () => { if(id !== talk || ac.currentTime > t) return; an.getByteTimeDomainData(d); let p = 0; for(const x of d) p = Math.max(p, Math.abs(x - 128)); aim = Math.max(aim * .8, Math.min(1, p / 70)); requestAnimationFrame(beat); }; beat();      // 불덩이가 목소리 크기대로 타오른다
+    }catch(_){ if(id === talk) browserVoice(m, id); } };
   // 후드의 대답: 글자와 목소리를 함께 낸다
-  const reply = m => { squelch(); radio(m); mute(900 + m.length * 190); speak(m.replace(/ · /g, ", ")); };
+  const reply = (m, parts) => { squelch(); radio(m); mute(900 + m.length * 190); speak(m, parts); };
 
   // ── 말 알아듣기 ──
   const norm = s => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
-  const FOLD = {F: ["화재데이터", "화재통계", "화재자료", "파이어데이터", "fire data", "fire", "파이어", "통계"], A: ["클로드에이전트", "클로드", "claude", "에이전트", "채팅", "인공지능"], R: ["레퍼런스", "reference", "참고자료", "레퍼런스폴더"], I: ["현장지휘관대시보드", "지휘관대시보드", "대시보드", "ictc대시보드", "ictc dashboard"], P: ["프레젠테이션", "프리젠테이션", "presentation", "교안폴더", "발표자료"]};
+  const FOLD = {F: ["화재데이터", "화재통계", "화재자료", "파이어데이터", "fire data", "통계"], A: ["클로드에이전트", "클로드", "claude", "에이전트", "채팅", "인공지능"], R: ["레퍼런스", "reference", "참고자료", "레퍼런스폴더"], I: ["현장지휘관대시보드", "지휘관대시보드", "대시보드", "ictc대시보드", "ictc dashboard"], P: ["프레젠테이션", "프리젠테이션", "presentation", "교안폴더", "발표자료"]};
   const ONE = {F: ["f", "에프", "애프"], A: ["a", "에이"], R: ["r", "알", "아르"], I: ["i", "아이"], P: ["p", "피"]};
   const MORE = {"교안 목록": ["교안목록", "교안"], "교안 편집기": ["교안편집", "편집기", "편집"], "발표": ["발표화면", "발표"], "영상": ["동영상", "비디오"], "eh 자료실": ["이에이치", "자료실", "eh"], "GitHub test0": ["깃허브", "깃헙", "github", "깃허브테스트"], "GitHub map": ["깃허브맵", "깃헙맵", "github맵", "githubmap"], "소방차 그림": ["소방차"], "소방관 그림": ["소방관"], "심벌": ["심볼", "마크"], "만든 이미지": ["만든그림", "이미지"], "3D · 효과": ["삼디효과", "쓰리디", "3d", "효과"], "링크 모음": ["링크"], "인천소방본부": ["소방본부", "본부"]};
-  const words = api.items.map(it => { if(!it.label || it.act) return []; const k = it.big ? it.label[0] : "", own = [it.label, ...it.label.split("·")].map(norm).filter(w => w.length > 1); return [...new Set([...own, ...(FOLD[k] || []), ...(MORE[it.label] || []), ...(/dpv/i.test(it.label) ? ["dpv", "디피브이", "디피비"] : []), ...(/47/.test(it.label) ? ["47", "사십칠", "사칠", "플랫폼", "사칠플랫폼"] : []), ...(/ictc|지휘역량/i.test(it.label) && !it.big ? ["지휘역량강화센터", "지휘역량", "강화센터", "센터"] : []), ...(/ifa|소방학교/i.test(it.label) ? ["소방학교", "학교", "ifa"] : [])].map(norm))]; });
+  const words = api.items.map(it => { if(!it.label || it.act || it.ver) return []; const k = it.big ? it.label[0] : "", own = [it.label, ...it.label.split("·")].map(norm).filter(w => w.length > 1); return [...new Set([...own, ...(FOLD[k] || []), ...(MORE[it.label] || []), ...(/dpv/i.test(it.label) ? ["dpv", "디피브이", "디피비"] : []), ...(/47/.test(it.label) ? ["47", "사십칠", "사칠", "플랫폼", "사칠플랫폼"] : []), ...(/ictc|지휘역량/i.test(it.label) && !it.big ? ["지휘역량강화센터", "지휘역량", "강화센터", "센터"] : []), ...(/ifa|소방학교/i.test(it.label) ? ["소방학교", "학교", "ifa"] : [])].map(norm))]; });
   const TAIL = /(을|를|로|으로|좀)?(폴더|화면|아이콘|버튼)?(을|를|로|으로|좀)?(열어|실행|켜|보여|활성화|띄워|이동|가|들어가|눌러|선택)?(해)?(줘|주세요|줄래|라|자)?(요)?$/;
   // 부르는 말: 말의 처음이나 끝에 이름이 있을 때만(후드티 · 로빈후드 같은 말에는 반응하지 않게)
   const isWake = raw => { const s = norm(raw), N = "(후드|후두|hood|자비스|재비스|자비쓰|차비스|제이비스|jarvis)"; return new RegExp(`^(헤이|야|저기|오케이|안녕)?${N}(?!티|집업)`).test(s) || new RegExp(`(^|열어줘|보여줘|켜줘|줘|해)${N}(야|아|님)?$`).test(s); };
@@ -1487,7 +1505,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
     if(/^(그만|종료|꺼|해제|해산|흩어|취소|됐어|사라져|잘가)/.test(s)) return {act: "off"};
     if(/^(홈|메인|처음|돌아가|뒤로)/.test(s)) return {act: "home"};
     if(/^(화면)?(잠가|잠궈|잠금|잠그)/.test(s) && !/(해제|풀)/.test(s)) return {act: "lock"};
-    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(우주|스페이스|사이버|사이버펑크)/.test(s)){ if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/우주|스페이스|space/.test(s)) return {ver: "space"}; }
+    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|파이어(?!데이터)|universe|cyber)/.test(s)){ if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
     const bare = s.replace(TAIL, "") || s; for(const k in ONE) if(ONE[k].includes(bare)) return {i: api.items.findIndex(it => it.big && it.label[0] === k)};
     if(/몇시|시간알려|시각/.test(s)) return {act: "time"}; if(/고마|감사|수고/.test(s)) return {act: "thanks"}; if(/^(안녕|반가)/.test(s)) return {act: "hello"}; if(/도움말|뭐할수|뭘할수|무엇을할수|명령어/.test(s)) return {act: "help"};
     let best = null, len = 1; words.forEach((ws, i) => ws.forEach(w => { if(w.length > len && s.includes(w)){ best = i; len = w.length; } })); return best === null ? null : {i: best}; };
@@ -1495,25 +1513,27 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
   // 말하는 동안은 듣지 않는다(자기 목소리를 명령으로 알아듣지 않게)
   const mute = ms => { busy = performance.now() + ms; const r = rec; rec = null; try{ r?.abort(); }catch(_){} clearTimeout(wait); if(want) wait = setTimeout(listen, ms + 100); };
   const flash = (m, a, b, msg) => { mode = m; aim = 1; beep(a, b); if(msg) say(msg); setTimeout(() => { if(on && mode === m) mode = want ? "listen" : "idle"; }, 1200); };
-  const KO = {F: "화재 데이터", A: "클로드 대화", R: "레퍼런스", I: "지휘관 대시보드", P: "프레젠테이션"}, VN = {space: "스페이스", fire: "파이어", cyber: "사이버"}, CALL = ["네, 후드 수신. 말씀하세요. 이상.", "후드입니다. 지시 바랍니다. 이상.", "네, 듣고 있습니다. 말씀하세요. 이상."]; let turn = 0, called = 0;
-  const open = i => { const a = api.nodes[i], it = api.items[i]; if(!it.href){ flash("bad", 300, 180, `${it.label}에는 연결된 주소가 없습니다`); return; }
-    const id = ++said; flash("ok", 660, 1320); api.nodes.forEach(n => n.classList.toggle("pick", n === a)); api.pick(i); reply(`수신. ${it.big ? KO[it.label[0]] : it.label} 엽니다. 이상.`);
+  const KO = {F: "화재 데이터", A: "클로드 대화", R: "레퍼런스", I: "지휘관 대시보드", P: "프레젠테이션"}, VN = {space: "유니버스", fire: "파이어", cyber: "사이버"}, BYE = "교신을 마칩니다. 이상.", HI = "교신을 시작합니다. 말씀하세요. 이상.", CALL = ["네, 후드 수신. 말씀하세요. 이상.", "후드입니다. 지시 바랍니다. 이상.", "네, 듣고 있습니다. 말씀하세요. 이상."]; let turn = 0, called = 0;
+  const AGAIN = "재송신 바랍니다. 맞는 아이콘을 찾지 못했습니다. 이상.", SAY = {thanks: "수신. 언제든 불러 주십시오. 이상.", hello: "안녕하십니까. 후드 대기 중입니다. 이상.", help: "폴더와 아이콘 이름을 말하면 엽니다. 홈으로, 사이버 버전으로, 잠가 줘, 해제도 됩니다. 이상.", home: "수신. 홈으로 이동합니다. 이상."}, eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? "을" : "를"); }, opens = it => `수신. ${eul(it.big ? KO[it.label[0]] : it.label)} 엽니다. 이상.`, none = it => `${it.label}에는 연결된 주소가 없습니다. 이상.`;
+  const phrases = () => [...CALL, BYE, AGAIN, ...Object.values(SAY), ...api.items.filter(it => !it.act && !it.ver).map(it => it.href ? opens(it) : none(it)), ...Object.values(VN).map(v => `수신. ${v} 버전으로 바꿉니다. 이상.`), ...Array.from({length: 24}, (_, i) => `현재 시각 ${i}시`), ...Array.from({length: 60}, (_, i) => `${i}분입니다. 이상.`)].map(t => [t, vid(t)]);
+  const open = i => { const a = api.nodes[i], it = api.items[i]; if(!it.href){ flash("bad", 300, 180); reply(none(it)); return; }
+    const id = ++said; flash("ok", 660, 1320); api.nodes.forEach(n => n.classList.toggle("pick", n === a)); api.pick(i); reply(opens(it));
     setTimeout(() => { a.classList.remove("pick"); api.pick(-1); if(id !== said || !on || root.dataset.lock) return; const href = it.href; if(href[0] === "#"){ location.hash = href; return; }
       const w = window.open(href, "_blank"); if(w){ try{ w.opener = null; }catch(_){} } else location.href = href; }, reduce ? 300 : 1100); };      // 새 창이 막히면 같은 창에서 연다
-  const hear = text => { const r = parse(text); if(!r) return false; if(r.act === "off"){ off(); return true; } if(r.act === "mute"){ setWake(false); off(); radio("마이크를 끕니다. 다시 쓰려면 눌러 주세요. 이상."); return true; } if(r.act === "lock"){ off(); if(!root.dataset.lock) $("fab-lock").click(); return true; }
+  const hear = text => { const r = parse(text); if(!r) return false; if(r.act === "off"){ off(); speak(BYE); return true; } if(r.act === "mute"){ setWake(false); off(); radio("마이크를 끕니다. 다시 쓰려면 눌러 주세요. 이상."); return true; } if(r.act === "lock"){ off(); if(!root.dataset.lock) $("fab-lock").click(); return true; }
     if(r.act === "call"){ aim = 1; called = performance.now(); reply(CALL[turn++ % CALL.length]); return true; }
-    if(r.act === "time"){ const d = new Date(); reply(`현재 시각 ${d.getHours()}시 ${d.getMinutes()}분. 이상.`); return true; }
-    if(r.act === "thanks"){ reply("수신. 언제든 불러 주십시오. 이상."); return true; } if(r.act === "hello"){ reply("안녕하십니까. 후드 대기 중입니다. 이상."); return true; }
-    if(r.act === "help"){ reply("폴더와 아이콘 이름을 말하면 엽니다. 홈으로, 사이버 버전으로, 잠가 줘, 해제도 됩니다. 이상."); return true; }
-    if(r.act === "home"){ flash("ok", 520, 1040); reply("수신. 홈으로 이동합니다. 이상."); location.hash = "#home"; return true; }
-    if(r.ver){ flash("ok", 520, 1040); reply(`수신. ${VN[r.ver]} 버전으로 바꿉니다. 이상.`); if(root.dataset.sec !== "home") location.hash = "#home"; dispatchEvent(new CustomEvent("setver", {detail: r.ver})); return true; }
+    if(r.act === "time"){ const d = new Date(); const a = `현재 시각 ${d.getHours()}시`, b = `${d.getMinutes()}분입니다. 이상.`; reply(`${a} ${b}`, [a, b]); return true; }
+    if(r.act === "thanks"){ reply(SAY.thanks); return true; } if(r.act === "hello"){ reply(SAY.hello); return true; }
+    if(r.act === "help"){ reply(SAY.help); return true; }
+    if(r.act === "home"){ flash("ok", 520, 1040); reply(SAY.home); location.hash = "#home"; return true; }
+    if(r.ver){ flash("ok", 520, 1040); const vi = api.items.findIndex(it => it.ver === r.ver), vn = api.nodes[vi]; vn.classList.add("pick"); api.pick(vi); setTimeout(() => { vn.classList.remove("pick"); api.pick(-1); }, 1300); reply(`수신. ${VN[r.ver]} 버전으로 바꿉니다. 이상.`); if(root.dataset.sec !== "home") location.hash = "#home"; dispatchEvent(new CustomEvent("setver", {detail: r.ver})); return true; }
     open(r.i); return true; };
 
   // ── 듣기: 켜져 있는 동안 끊기면 다시 잇는다 ──
   const stop = () => { want = false; clearTimeout(wait); const r = rec; rec = null; try{ r?.abort(); }catch(_){} };
   const WKEY = "map-hood-wake", setWake = v => { wake = v; try{ v ? localStorage.setItem(WKEY, "1") : localStorage.removeItem(WKEY); }catch(_){} };
   const fail = m => { stop(); setWake(false); if(on){ mode = "bad"; say(m); } };
-  const wakeUp = () => { on = true; quick = 0; mode = "listen"; mark(true); settle(); api.on(true); beep(440, 880); };
+  const wakeUp = () => { on = true; quick = 0; mode = "listen"; mark(true); settle(); api.on(true); beep(440, 880); CALL.forEach(t => ac && clip(t).catch(() => {})); };
   const listen = () => { clearTimeout(wait); if(!(on || wake) || rec || document.hidden || root.dataset.lock) return; if(!SR){ mode = "idle"; say("이 브라우저는 음성 인식을 지원하지 않습니다 · 크롬에서 열어 주세요"); return; }
     want = true; if(on && mode !== "ok") mode = "listen"; const t0 = performance.now(), r = rec = new SR(); r.lang = "ko-KR"; r.interimResults = true; r.maxAlternatives = 4; r.continuous = !/Android/i.test(navigator.userAgent);
     r.onaudiostart = () => { if(rec === r && !wake) setWake(true); };
@@ -1522,7 +1542,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
       if(!on){ if(![...x].some(y => isWake(y.transcript))) return; wakeUp(); }
       aim = 1; if(!x.isFinal){ mine(raw); return; }
       for(let i = 0; i < x.length; i++) if(parse(x[i].transcript)){ mine(x[i].transcript.trim(), true); hear(x[i].transcript); return; }
-      mine(raw, true); if((isWake(raw) || /열어|보여|켜|이동/.test(raw)) || performance.now() - called < 12000){ called = 0; flash("bad", 300, 180); reply("재송신 바랍니다. 맞는 아이콘을 찾지 못했습니다. 이상."); } };
+      mine(raw, true); if((isWake(raw) || /열어|보여|켜|이동/.test(raw)) || performance.now() - called < 12000){ called = 0; flash("bad", 300, 180); reply(AGAIN); } };
     r.onerror = e => { if(rec !== r) return; const m = {"not-allowed": "마이크 사용을 허용해 주세요", "service-not-allowed": "마이크 사용을 허용해 주세요", "audio-capture": "마이크를 찾지 못했습니다", "language-not-supported": "이 브라우저는 한국어 음성 인식을 지원하지 않습니다"}[e.error]; if(m) fail(m); else if(on && e.error === "network" && quick === 2) say("음성 인식 서버에 연결하지 못했습니다 · 다시 시도합니다"); };
     r.onend = () => { if(rec !== r) return; rec = null; quick = performance.now() - t0 < 1500 ? Math.min(6, quick + 1) : 0; if(want && (on || wake) && !document.hidden) wait = setTimeout(listen, 250 * 2 ** quick); };   // 바로 끊기기를 되풀이하면 간격을 늘린다
     try{ r.start(); }catch(_){ rec = null; quick = Math.min(6, quick + 1); wait = setTimeout(listen, 250 * 2 ** quick); } };
@@ -1538,9 +1558,10 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
 
   // ── 켜기 · 끄기: 뭉치면 켜짐, 다시 누르면 꺼지며 흩어짐 ──
   const KEEP = "map-jv-on", fb = $("fab-jv"), mark = v => { node.setAttribute("aria-pressed", v); fb.setAttribute("aria-pressed", v); fb.title = v ? "후드 해제" : "후드"; fb.setAttribute("aria-label", v ? "후드 해제" : "후드 부르기"); node.setAttribute("aria-label", v ? "후드 켜짐 · 누르면 해제" : "후드"); try{ v ? sessionStorage.setItem(KEEP, "1") : sessionStorage.removeItem(KEEP); }catch(_){} };
-  const start = quiet => { if(root.dataset.lock){ if(!quiet) lockToast(); return; } on = true; quick = 0; mark(true); settle(); api.on(true); if(!quiet){ beep(440, 880); radio("교신을 시작합니다. 말씀하세요. 이상."); } listen(); };
-  const off = quiet => { said++; on = false; mark(false); stop(); busy = performance.now() + 500; if(wake){ want = true; wait = setTimeout(listen, 700); } mode = "idle"; try{ speechSynthesis.cancel(); }catch(_){} api.nodes.forEach(n => n.classList.remove("pick")); api.on(false); if(!quiet){ beep(700, 350); radio("교신을 마칩니다. 이상."); awake(3200); } };
+  const start = quiet => { if(root.dataset.lock){ if(!quiet) lockToast(); return; } on = true; quick = 0; mark(true); settle(); api.on(true); if(!quiet){ beep(440, 880); radio(HI); } listen(); };
+  const off = silent => { said++; on = false; mark(false); stop(); busy = performance.now() + 500; if(wake){ want = true; wait = setTimeout(listen, 700); } mode = "idle"; quiet(); api.nodes.forEach(n => n.classList.remove("pick")); api.on(false); if(!silent){ beep(700, 350); radio(BYE); awake(3200); } };
   const toggle = () => on ? off() : start();
+  addEventListener("pointerdown", () => { if(wake || on) try{ ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }catch(_){} }, {passive: true});
   node.addEventListener("click", e => { e.preventDefault(); toggle(); });
   node.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
   fb.addEventListener("click", e => { e.stopPropagation(); if(root.dataset.lock){ lockToast(); return; } document.dispatchEvent(new Event("fabclose")); toggle(); });
@@ -1550,7 +1571,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
   try{ if(sessionStorage.getItem(KEEP)) setTimeout(() => start(true), 600);
     // 마이크를 이미 허용한 기기면 부르기를 기다린다. 처음 온 사람에게는 허용 창을 띄우지 않는다
     else if(localStorage.getItem(WKEY)) (navigator.permissions?.query({name: "microphone"}) ?? Promise.reject()).then(p => p.state === "granted", () => true).then(g => { if(g && !on){ wake = true; listen(); } }); }catch(_){}
-  node._j = {parse, hear, isWake, state: () => ({on, mode, want, wake, docked, ready: !!rec && performance.now() > busy, ...api.state()})};
+  node._j = {phrases, parse, hear, isWake, state: () => ({on, mode, want, wake, docked, ready: !!rec && performance.now() > busy, ...api.state()})};
 })();
 
 // 시작: 화면을 먼저 그리고, 데이터는 나중에 채운다
