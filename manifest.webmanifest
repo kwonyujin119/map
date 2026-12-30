@@ -1,6 +1,6 @@
 {
-  "name": "권유진 대시보드",
-  "short_name": "권유진",
+  "name": "[MAP]",
+  "short_name": "[MAP]",
   "description": "F · A · R · I · P 다섯 폴더를 모은 개인 대시보드",
   "lang": "ko",
   "id": "./",
@@ -11,14 +11,45 @@
   "background_color": "#03040a",
   "theme_color": "#03040a",
   "icons": [
-    {"src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "assets/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "assets/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "F · 화재 자료", "short_name": "F", "url": "./#F"},
-    {"name": "A · 에이전트", "short_name": "A", "url": "./#A"},
-    {"name": "R · 참고자료", "short_name": "R", "url": "./#R"},
-    {"name": "I · 지휘역량강화센터", "short_name": "I", "url": "./#I"}
+    {
+      "name": "F · 화재 자료",
+      "short_name": "F",
+      "url": "./#F"
+    },
+    {
+      "name": "A · 에이전트",
+      "short_name": "A",
+      "url": "./#A"
+    },
+    {
+      "name": "R · 참고자료",
+      "short_name": "R",
+      "url": "./#R"
+    },
+    {
+      "name": "I · 지휘역량강화센터",
+      "short_name": "I",
+      "url": "./#I"
+    }
   ]
 }
