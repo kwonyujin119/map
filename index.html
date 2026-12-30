@@ -73,7 +73,7 @@ section[hidden]{display:none!important}
 /* 배경 그림(eh 4-282 orbit · 4-283 bay, AI 생성 · 자체 제작) */
 #orbit-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s;background:url(assets/bg/orbit.webp) center bottom/cover no-repeat}
 html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
-#home .hero .bg{background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%),url(assets/bg/bay.webp) center 47%/auto 150% no-repeat;opacity:.75;-webkit-mask:radial-gradient(42% 90% at 50% 70%,#000 45%,transparent 100%);mask:radial-gradient(42% 90% at 50% 70%,#000 45%,transparent 100%)}
+#home .hero .bg{background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%)}
 /* 떠 있는 홈 버튼: 한 번 누르면 폴더 5개가 부채꼴로 펼쳐지고, 한 번 더 누르면 홈. 끌어서 옮김(위치 기억) */
 .fab{position:fixed;right:24px;bottom:24px;z-index:200;width:60px;height:60px;touch-action:none}
 .fab-btn{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;cursor:grab;color:var(--cyan);border:1px solid color-mix(in srgb,var(--cyan) 55%,transparent);
@@ -298,7 +298,6 @@ canvas.think{display:block;width:72px;height:28px}
     <div class="bg" id="hero-bg"></div>
     <canvas class="fo" id="fo" aria-hidden="true"></canvas>
     <canvas class="embers" id="embers"></canvas>
-    <div class="rays" style="--fy:91%" aria-hidden="true"><i></i><i></i><i></i></div><div class="ring"></div><div class="stage"></div><canvas class="meta" id="meta" aria-hidden="true"></canvas>
     <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
     <div id="cloud" role="navigation" aria-label="바로 가기"></div>
     <div class="sweep"></div>
@@ -601,7 +600,7 @@ function show(){
   if(sec === "P" && D && !done.P) done.P = renderP(D).catch(fail("P"));
   if(sec === "A" && busy && thinkMeta) requestAnimationFrame(() => thinkMeta());
   document.documentElement.dataset.sec = sec;
-  bgTint(sec); if(sec === "home"){ ember(); homeCloud(); heroMeta(); flashover(); }
+  bgTint(sec); if(sec === "home"){ ember(); homeCloud(); flashover(); }
   hyper(cur.querySelector(".sec-h h2"));
   const first = cur.querySelector(".row");
   if(first){ first.classList.remove("enter"); void first.offsetWidth; first.classList.add("enter"); }
@@ -792,7 +791,7 @@ const homeCloud = iconCloud($("cloud"), [
   ...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1})),
 ]);
-// 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기)
+// 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(28초 주기)
 const flashover = (() => {
   const cv = $("fo"), gl = cv && cv.getContext("webgl", {antialias: false, premultipliedAlpha: false, powerPreference: "low-power"});
   if(!gl) return () => {};
@@ -800,7 +799,7 @@ const flashover = (() => {
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.07;a*=.5;}return v;}
-void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,p=fract(T/14.);
+void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y,p=fract(T/28.);
 float lay=mix(.74,.4,smoothstep(.0,.82,p))+.25*smoothstep(.86,1.,p);
 vec2 q=vec2(uv.x*2.6*ar+T*.07,uv.y*3.);float w=fbm(q+fbm(q*1.6-vec2(T*.12,T*.05)));
 float y=uv.y+(w-.5)*.2,gas=smoothstep(lay-.06,lay+.2,y);
@@ -830,7 +829,6 @@ c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.2,0.,.78);gl_FragColor=vec4(c/max(a
   document.addEventListener("visibilitychange", start); cv._go = start; io?.observe(cv);
   return start;
 })();
-const heroMeta = metaballs($("meta"), {n: matchMedia("(hover: none)").matches ? 5 : 7, rise: .7});
 let thinkMeta = null;
 function setBusy(on){ const c = document.querySelector(".chat"); c.classList.toggle("busy", on); if(on){ thinkMeta = thinkMeta || metaballs($("a-think"), {n: 5, rise: 0, speed: 2.2, core: [178, 140, 255], hot: [240, 230, 255], glow: [71, 209, 255]}); requestAnimationFrame(() => thinkMeta()); } }
 
