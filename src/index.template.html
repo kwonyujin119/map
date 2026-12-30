@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>권유진 대시보드</title>
+<link rel="stylesheet" href="vendor/tabler-1.8.2.min.css">
+<style>
+:root{
+  --bg0:#05070d; --bg1:#0b1020; --glass:rgba(22,28,48,.55); --edge:rgba(130,160,255,.16);
+  --ink:#eef2ff; --sub:#8b95b5; --fire:#ff7a2f; --fire2:#ffb36b; --cyan:#47d1ff; --ok:#3ee08f; --bad:#ff5468; --run:#5aa9ff;
+}
+html,body{background:radial-gradient(1200px 700px at 70% -10%,#1a2350 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1606 0%,transparent 55%),var(--bg0);color:var(--ink);min-height:100%}
+body{overflow-x:hidden}
+.page-wrap{max-width:1320px;margin:0 auto;padding:20px 16px 40px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.tilt{transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+.tilt > *{transform:translateZ(30px)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+/* 캐릭터 */
+.hero{position:relative;min-height:640px;overflow:hidden;perspective:900px;display:flex;align-items:flex-end;justify-content:center}
+.hero .stage{position:absolute;left:50%;bottom:26px;width:240px;height:60px;transform:translateX(-50%) rotateX(72deg);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(71,209,255,.55),rgba(71,209,255,.08) 70%,transparent);box-shadow:0 0 60px 10px rgba(71,209,255,.25)}
+.hero .ring{position:absolute;left:50%;bottom:20px;width:300px;height:80px;transform:translateX(-50%) rotateX(72deg);border-radius:50%;border:2px solid rgba(71,209,255,.45);animation:spin 9s linear infinite}
+.hero .ring.r2{width:360px;height:96px;border-color:rgba(255,122,47,.35);animation-duration:14s;animation-direction:reverse}
+@keyframes spin{to{transform:translateX(-50%) rotateX(72deg) rotateZ(360deg)}}
+.hero .char{position:relative;height:600px;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(71,209,255,.18));transform-style:preserve-3d;transition:transform .2s ease-out;animation:float 6s ease-in-out infinite;z-index:2}
+@keyframes float{50%{translate:0 -10px}}
+.hero .name{position:absolute;top:18px;left:20px;font-weight:700;font-size:22px;letter-spacing:.5px;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero .name i{display:block;width:34px;height:3px;background:linear-gradient(90deg,var(--fire),var(--fire2));margin-top:6px;border-radius:2px}
+.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+/* 숫자 타일 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:18px;display:flex;align-items:center;gap:14px;perspective:600px;cursor:default}
+.kpi .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;transform:translateZ(40px);
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.02));border:1px solid var(--edge);box-shadow:0 10px 24px -8px var(--glow,rgba(71,209,255,.6))}
+.kpi .ic svg{width:28px;height:28px;color:var(--c,var(--cyan))}
+.kpi .v{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;background:linear-gradient(180deg,#fff,#b9c4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .dotline{display:flex;gap:4px;margin-top:8px}
+.kpi .dotline b{width:8px;height:8px;border-radius:50%;background:var(--c,var(--cyan));opacity:.25}
+.kpi .dotline b.on{opacity:1;box-shadow:0 0 8px var(--c,var(--cyan))}
+/* 3D 차트 */
+.charts{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media (max-width:980px){.charts{grid-template-columns:1fr}}
+.chart{height:380px;padding:6px}
+.chart.small{height:300px}
+.chart > div{width:100%;height:100%}
+.chart .ic-h{position:absolute;top:14px;left:16px;width:22px;height:22px;color:var(--sub);z-index:2}
+.chart{position:relative}
+/* 자동 작업 구슬 */
+.orbs{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:center;padding:30px 18px;min-height:190px;perspective:700px}
+.orb{width:74px;height:74px;border-radius:50%;position:relative;transform-style:preserve-3d;animation:bob 4s ease-in-out infinite;cursor:help;display:grid;place-items:center;text-decoration:none}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c) 22%,color-mix(in srgb,var(--c) 45%,#000) 70%,#000 100%);box-shadow:0 0 28px -2px var(--c),inset -8px -10px 18px rgba(0,0,0,.45)}
+.orb::after{content:"";position:absolute;left:12%;right:12%;bottom:-18px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.orb svg{position:relative;width:28px;height:28px;color:rgba(255,255,255,.92);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.orb.run::before{animation:pulse 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotateX(8deg)}}
+@keyframes pulse{50%{box-shadow:0 0 46px 6px var(--c),inset -8px -10px 18px rgba(0,0,0,.45)}}
+/* 바로가기 */
+.dock{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:14px;margin-top:16px;perspective:600px}
+.dock a{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:var(--ink);border:1px solid var(--edge);
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02));transition:transform .18s ease,box-shadow .18s ease}
+.dock a:hover,.dock a:focus-visible{transform:translateY(-6px) rotateX(18deg) scale(1.08);box-shadow:0 14px 26px -10px var(--fire);color:var(--fire2)}
+.dock svg{width:26px;height:26px}
+.topbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:12px}
+.topbar button{width:42px;height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:var(--sub);display:grid;place-items:center}
+.topbar button:hover{color:var(--ink)}
+.topbar svg{width:20px;height:20px}
+.spin svg{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.err-ic{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="topbar">
+    <button id="reload" type="button" title="새로고침" aria-label="새로고침">{{ICON:refresh}}</button>
+  </div>
+  <div class="layout">
+    <section class="glass hero tilt" id="hero" aria-label="권유진">
+      <canvas class="embers" id="embers"></canvas>
+      <div class="name">권유진<i></i></div>
+      <div class="ring"></div><div class="ring r2"></div><div class="stage"></div>
+      <img class="char" id="char" src="assets/kyj.webp" alt="권유진 캐릭터">
+    </section>
+
+    <main>
+      <section class="kpis">
+        <div class="glass kpi tilt" style="--c:var(--fire);--glow:rgba(255,122,47,.7)" title="교안 수" aria-label="교안 수"><div class="ic">{{ICON:presentation}}</div><div><div class="v" id="k-decks">–</div><div class="dotline" id="d-decks"></div></div></div>
+        <div class="glass kpi tilt" style="--c:var(--cyan)" title="문서 수" aria-label="문서 수"><div class="ic">{{ICON:file-text}}</div><div><div class="v" id="k-docs">–</div><div class="dotline" id="d-docs"></div></div></div>
+        <div class="glass kpi tilt" style="--c:#b28cff;--glow:rgba(178,140,255,.7)" title="최근 7일 커밋" aria-label="최근 7일 커밋"><div class="ic">{{ICON:git-commit}}</div><div><div class="v" id="k-week">–</div><div class="dotline" id="d-week"></div></div></div>
+        <div class="glass kpi tilt" id="kpi-deploy" style="--c:var(--ok);--glow:rgba(62,224,143,.7)" title="마지막 배포" aria-label="마지막 배포"><div class="ic">{{ICON:rocket}}</div><div><div class="v" id="k-deploy">–</div><div class="dotline" id="d-deploy"></div></div></div>
+      </section>
+
+      <section class="charts">
+        <div class="glass chart" title="최근 14일 · 시간대별 커밋 (3D)"><span class="ic-h">{{ICON:git-commit}}</span><div id="c-commits"></div></div>
+        <div class="glass chart" title="교안 번호대별 수 (3D)"><span class="ic-h">{{ICON:presentation}}</span><div id="c-decks"></div></div>
+      </section>
+
+      <section class="glass" style="margin-top:16px" title="자동 작업 상태 — 구슬에 마우스를 올리면 이름이 보입니다">
+        <div class="orbs" id="orbs"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="glass dock" aria-label="바로가기">
+    <a href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener" title="교안 홈" aria-label="교안 홈">{{ICON:home}}</a>
+    <a href="https://kwonyujin119.github.io/test0/gyoan.html" target="_blank" rel="noopener" title="교안 목록" aria-label="교안 목록">{{ICON:layout-dashboard}}</a>
+    <a href="https://kwonyujin119.github.io/test0/editor.html" target="_blank" rel="noopener" title="교안 편집기" aria-label="교안 편집기">{{ICON:edit}}</a>
+    <a href="https://kwonyujin119.github.io/test0/present.html" target="_blank" rel="noopener" title="발표" aria-label="발표">{{ICON:player-play}}</a>
+    <a href="https://kwonyujin119.github.io/test0/quiz.html" target="_blank" rel="noopener" title="퀴즈" aria-label="퀴즈">{{ICON:help-hexagon}}</a>
+    <a href="https://kwonyujin119.github.io/test0/videos.html" target="_blank" rel="noopener" title="영상" aria-label="영상">{{ICON:movie}}</a>
+    <a href="https://github.com/kwonyujin119/test0" target="_blank" rel="noopener" title="test0 저장소" aria-label="test0 저장소">{{ICON:brand-github}}</a>
+    <a href="https://claude.ai/code" target="_blank" rel="noopener" title="Claude Code" aria-label="Claude Code">{{ICON:sparkles}}</a>
+  </nav>
+</div>
+
+<script src="vendor/echarts-6.1.0.min.js"></script>
+<script src="vendor/echarts-gl-2.1.0.min.js"></script>
+<script>
+const ICONS = {{ICONS_JSON}};
+const OWNER = "kwonyujin119", REPO = "test0";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const SITE = `https://${OWNER}.github.io/${REPO}`;
+const CACHE_KEY = "map-dash-v3", CACHE_MS = 5 * 60 * 1000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function j(url){
+  const r = await fetch(url, {headers: url.startsWith(API) ? {Accept: "application/vnd.github+json"} : {}});
+  if(!r.ok) throw new Error(r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0" ? "GitHub 조회 한도 초과" : `${r.status}`);
+  return r.json();
+}
+async function load(force){
+  if(!force){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if(c && Date.now() - c.at < CACHE_MS) return c; }catch(e){} }
+  const since = new Date(Date.now() - 14 * 864e5).toISOString();
+  const tasks = {
+    decks: j(`${API}/contents/decks?ref=main`),
+    commits: (async () => { const all = []; for(let p = 1; p <= 6; p++){ const part = await j(`${API}/commits?sha=main&since=${since}&per_page=100&page=${p}`); all.push(...part); if(part.length < 100) break; } return all.map(c => ({d: c.commit.author.date, m: /^Merge /.test(c.commit.message)})); })(),
+    runs: j(`${API}/actions/runs?per_page=100`).then(r => r.workflow_runs.map(w => ({name: w.name, s: w.status, c: w.conclusion, at: w.created_at, url: w.html_url}))),
+    docs: j(`${SITE}/documents/index.json?t=${Date.now()}`).then(d => (d.items || []).length),
+  };
+  const out = {at: Date.now(), errors: {}};
+  await Promise.all(Object.entries(tasks).map(([k, p]) => p.then(v => { out[k] = v; }).catch(e => { out.errors[k] = e.message; })));
+  if(out.decks) out.decks = out.decks.filter(f => f.type === "file" && f.name.endsWith(".json")).map(f => { const m = f.name.match(/^(\d+)[A-Za-z0-9-]*\.\s?/); return m ? +m[1] : -1; });
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(out)); }catch(e){}
+  return out;
+}
+
+function countUp(el, to){
+  if(reduce || typeof to !== "number"){ el.textContent = to; return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function dots(id, n, on){ $(id).innerHTML = Array.from({length: n}, (_, i) => `<b class="${i < on ? "on" : ""}"></b>`).join(""); }
+function fail(id, msg){ $(id).innerHTML = `<span class="err-ic" title="${esc(msg)}">!</span>`; }
+
+const charts = {};
+function chart(id){ return charts[id] || (charts[id] = echarts.init($(id), null, {renderer: "canvas"})); }
+addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+
+function render(d){
+  // 숫자 타일
+  if(d.decks){ countUp($("k-decks"), d.decks.length); dots("d-decks", 6, Math.min(6, Math.ceil(d.decks.length / 10))); } else fail("k-decks", d.errors.decks);
+  if(typeof d.docs === "number"){ countUp($("k-docs"), d.docs); dots("d-docs", 6, Math.min(6, d.docs)); } else fail("k-docs", d.errors.docs);
+  const commits = d.commits || [];
+  const week = commits.filter(c => Date.now() - new Date(c.d) < 7 * 864e5).length;
+  if(d.commits){ countUp($("k-week"), week); const days = new Set(commits.filter(c => Date.now() - new Date(c.d) < 7 * 864e5).map(c => new Date(c.d).toDateString())).size; dots("d-week", 7, days); } else fail("k-week", d.errors.commits);
+
+  const latest = {};
+  for(const r of d.runs || []){ if(/probe/i.test(r.name)) continue; if(!latest[r.name] || new Date(r.at) > new Date(latest[r.name].at)) latest[r.name] = r; }
+  const deploy = latest["Deploy to GitHub Pages"];
+  const state = r => !r ? "none" : r.s !== "completed" ? "run" : r.c === "success" ? "ok" : "bad";
+  const color = {ok: "var(--ok)", bad: "var(--bad)", run: "var(--run)", none: "var(--sub)"};
+  if(deploy){
+    const s = state(deploy);
+    $("kpi-deploy").style.setProperty("--c", color[s]);
+    $("k-deploy").innerHTML = ICONS[s === "ok" ? "circle-check" : s === "run" ? "loader-2" : "alert-triangle"];
+    $("k-deploy").querySelector("svg").style.cssText = `width:34px;height:34px;color:${color[s]}`;
+    $("kpi-deploy").title = `마지막 배포: ${s === "ok" ? "성공" : s === "run" ? "진행 중" : "실패"} · ${new Date(deploy.at).toLocaleString("ko-KR")}`;
+    const recent = (d.runs || []).filter(r => r.name === deploy.name).slice(0, 6);
+    $("d-deploy").innerHTML = recent.map(r => `<b class="on" style="background:${color[state(r)]};box-shadow:0 0 8px ${color[state(r)]}"></b>`).join("");
+  } else fail("k-deploy", d.errors.runs || "기록 없음");
+
+  // 자동 작업 구슬
+  const iconFor = n => /deploy/i.test(n) ? "rocket" : /morning/i.test(n) ? "sun" : /strategy/i.test(n) ? "chess-knight" : /market/i.test(n) ? "chart-candle" : /study/i.test(n) ? "book" : /guestbook/i.test(n) ? "notebook" : "robot";
+  const flows = Object.values(latest).sort((a, b) => a.name.localeCompare(b.name));
+  $("orbs").innerHTML = d.runs ? flows.map((r, i) => { const s = state(r); return `<a class="orb ${s}" href="${esc(r.url)}" target="_blank" rel="noopener" style="--c:${color[s]};animation-delay:${-i * .6}s" title="${esc(r.name)} · ${s === "ok" ? "성공" : s === "run" ? "진행 중" : "실패"} · ${new Date(r.at).toLocaleString("ko-KR")}" aria-label="${esc(r.name)}">${ICONS[iconFor(r.name)]}</a>`; }).join("") : `<span class="err-ic" title="${esc(d.errors.runs)}">!</span>`;
+
+  // 3D 막대: 14일 × 시간대(3시간 단위)
+  if(d.commits){
+    const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+    const days = Array.from({length: 14}, (_, i) => { const x = new Date(day0); x.setDate(x.getDate() - 13 + i); return x; });
+    const slots = ["0", "3", "6", "9", "12", "15", "18", "21"];
+    const grid = {};
+    for(const c of commits){
+      const t = new Date(c.d), dd = new Date(t); dd.setHours(0, 0, 0, 0);
+      const xi = days.findIndex(x => x.getTime() === dd.getTime()); if(xi < 0) continue;
+      const yi = Math.floor(t.getHours() / 3); const k = xi + "," + yi; grid[k] = (grid[k] || 0) + 1;
+    }
+    const data = []; let mx = 1;
+    for(let x = 0; x < 14; x++) for(let y = 0; y < 8; y++){ const v = grid[x + "," + y] || 0; mx = Math.max(mx, v); data.push([x, y, v]); }
+    chart("c-commits").setOption({
+      backgroundColor: "transparent",
+      tooltip: {formatter: p => `${days[p.value[0]].toLocaleDateString("ko-KR")} ${slots[p.value[1]]}시~ · ${p.value[2]}회`},
+      visualMap: {show: false, min: 0, max: mx, inRange: {color: ["#1b2a5a", "#3b5bdb", "#47d1ff", "#ffb36b", "#ff7a2f"]}},
+      xAxis3D: {type: "category", data: days.map(x => x.getDate()), axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      yAxis3D: {type: "category", data: slots, axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      zAxis3D: {type: "value", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}, name: ""},
+      grid3D: {boxWidth: 200, boxDepth: 90, boxHeight: 70, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}},
+        viewControl: {alpha: 22, beta: 34, distance: 250, center: [0, -8, 0], autoRotate: !reduce, autoRotateSpeed: 6, autoRotateAfterStill: 4},
+        light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 30}, ambient: {intensity: .35}}},
+      series: [{type: "bar3D", data: data.filter(v => v[2] > 0), shading: "realistic", bevelSize: .35, bevelSmoothness: 4,
+        realisticMaterial: {roughness: .35, metalness: .15}, barSize: 6, emphasis: {itemStyle: {color: "#fff"}}}],
+    });
+  } else fail("c-commits", d.errors.commits);
+
+  // 3D 막대: 교안 번호대
+  if(d.decks){
+    const groups = {};
+    for(const n of d.decks){ if(n < 0) continue; const g = n >= 1000 ? Math.floor(n / 1000) * 1000 : Math.floor(n / 100) * 100; groups[g] = (groups[g] || 0) + 1; }
+    const keys = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    const pal = ["#ff7a2f", "#ffb36b", "#47d1ff", "#5aa9ff", "#b28cff", "#3ee08f", "#ff5468", "#ffd43b"];
+    chart("c-decks").setOption({
+      backgroundColor: "transparent",
+      tooltip: {formatter: p => `${keys[p.value[0]]}번대 · ${p.value[2]}개`},
+      xAxis3D: {type: "category", data: keys.map(k => k), axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      yAxis3D: {type: "category", data: [""], axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      zAxis3D: {type: "value", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}, name: ""},
+      grid3D: {boxWidth: 150, boxDepth: 30, boxHeight: 80, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}},
+        viewControl: {alpha: 16, beta: 22, distance: 190, autoRotate: !reduce, autoRotateSpeed: 4, autoRotateAfterStill: 4},
+        light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 40}, ambient: {intensity: .35}}},
+      series: [{type: "bar3D", shading: "realistic", bevelSize: .4, bevelSmoothness: 4, barSize: 14, realisticMaterial: {roughness: .3, metalness: .2},
+        data: keys.map((k, i) => ({value: [i, 0, groups[k]], itemStyle: {color: pal[i % pal.length]}}))}],
+    });
+  } else fail("c-decks", d.errors.decks);
+}
+
+// 3D 기울이기
+function tilt(el, max){
+  if(reduce) return;
+  el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`; });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+}
+document.querySelectorAll(".kpi").forEach(el => tilt(el, 14));
+(() => {
+  const hero = $("hero"), ch = $("char");
+  if(reduce) return;
+  hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; ch.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 8}deg) translateZ(20px)`; });
+  hero.addEventListener("pointerleave", () => { ch.style.transform = ""; });
+})();
+
+// 불티
+(() => {
+  const cv = $("embers"), ctx = cv.getContext("2d"); if(reduce) return;
+  let W, H, P = [];
+  const size = () => { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; };
+  size(); addEventListener("resize", size);
+  const spawn = () => ({x: Math.random() * W, y: H + 10, r: (Math.random() * 1.6 + .6) * devicePixelRatio, vy: (Math.random() * .6 + .3) * devicePixelRatio, vx: (Math.random() - .5) * .4, life: 1});
+  for(let i = 0; i < 40; i++){ const p = spawn(); p.y = Math.random() * H; P.push(p); }
+  (function tick(){
+    ctx.clearRect(0, 0, W, H);
+    for(const p of P){ p.y -= p.vy; p.x += p.vx + Math.sin(p.y / 40) * .2; p.life -= .0025;
+      if(p.y < -10 || p.life <= 0) Object.assign(p, spawn());
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, `rgba(255,190,120,${.9 * p.life})`); g.addColorStop(1, "rgba(255,120,40,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 7); ctx.fill(); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+async function run(force){ $("reload").classList.add("spin"); try{ render(await load(force)); } finally { $("reload").classList.remove("spin"); } }
+$("reload").onclick = () => run(true);
+run(false);
+setInterval(() => run(false), CACHE_MS);
+</script>
+</body>
+</html>

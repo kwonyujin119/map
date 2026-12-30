@@ -1,253 +1,280 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-bs-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>권유진 대시보드</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/tabler-1.8.2.min.css">
 <style>
 :root{
-  --bg:#f4f5f7; --panel:#ffffff; --ink:#16181d; --sub:#5b6270; --line:#e3e6eb;
-  --accent:#e8590c; --ok:#2b8a3e; --bad:#c92a2a; --run:#1971c2; --bar:#e8590c;
+  --bg0:#05070d; --bg1:#0b1020; --glass:rgba(22,28,48,.55); --edge:rgba(130,160,255,.16);
+  --ink:#eef2ff; --sub:#8b95b5; --fire:#ff7a2f; --fire2:#ffb36b; --cyan:#47d1ff; --ok:#3ee08f; --bad:#ff5468; --run:#5aa9ff;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111317; --panel:#1a1d23; --ink:#eceef2; --sub:#9aa2b1; --line:#2a2f38;
-    --accent:#ff8a3d; --ok:#51cf66; --bad:#ff6b6b; --run:#4dabf7; --bar:#ff8a3d;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#111317; --panel:#1a1d23; --ink:#eceef2; --sub:#9aa2b1; --line:#2a2f38;
-  --accent:#ff8a3d; --ok:#51cf66; --bad:#ff6b6b; --run:#4dabf7; --bar:#ff8a3d;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
-h1{margin:0;font-size:26px;letter-spacing:-.5px}
-h1 span{color:var(--accent)}
-.meta{color:var(--sub);font-size:13px}
-.btns{display:flex;gap:8px}
-button{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--accent)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.kpi .l{color:var(--sub);font-size:13px}
-.kpi .v{font-size:30px;font-weight:700;letter-spacing:-1px;margin-top:2px}
-.kpi .s{color:var(--sub);font-size:12px;margin-top:2px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
-.card h2 a{font-weight:400;font-size:12px;color:var(--sub)}
-.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
-@media (max-width:860px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
-ul.list{list-style:none;margin:0;padding:0}
-ul.list li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-ul.list li:first-child{border-top:0}
-ul.list .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ul.list .d{color:var(--sub);font-size:12px;white-space:nowrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--sub)}
-.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:var(--run)}
-.bars{display:flex;align-items:flex-end;gap:4px;height:180px;padding-top:8px}
-.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.bars .b i{display:block;width:100%;max-width:28px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
-.bars .b em{font-style:normal;font-size:11px;color:var(--sub);margin-top:4px}
-.bars .b b{font-weight:500;font-size:11px;color:var(--sub);margin-bottom:2px}
-.links{display:flex;flex-wrap:wrap;gap:8px}
-.links a{text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
-.links a:hover{border-color:var(--accent);color:var(--accent)}
-.note{white-space:pre-wrap;font-size:13px;color:var(--sub);max-height:260px;overflow:auto;margin:0}
-.err{color:var(--bad);font-size:13px}
-.muted{color:var(--sub);font-size:13px}
+html,body{background:radial-gradient(1200px 700px at 70% -10%,#1a2350 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#3a1606 0%,transparent 55%),var(--bg0);color:var(--ink);min-height:100%}
+body{overflow-x:hidden}
+.page-wrap{max-width:1320px;margin:0 auto;padding:20px 16px 40px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.tilt{transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+.tilt > *{transform:translateZ(30px)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+/* 캐릭터 */
+.hero{position:relative;min-height:640px;overflow:hidden;perspective:900px;display:flex;align-items:flex-end;justify-content:center}
+.hero .stage{position:absolute;left:50%;bottom:26px;width:240px;height:60px;transform:translateX(-50%) rotateX(72deg);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(71,209,255,.55),rgba(71,209,255,.08) 70%,transparent);box-shadow:0 0 60px 10px rgba(71,209,255,.25)}
+.hero .ring{position:absolute;left:50%;bottom:20px;width:300px;height:80px;transform:translateX(-50%) rotateX(72deg);border-radius:50%;border:2px solid rgba(71,209,255,.45);animation:spin 9s linear infinite}
+.hero .ring.r2{width:360px;height:96px;border-color:rgba(255,122,47,.35);animation-duration:14s;animation-direction:reverse}
+@keyframes spin{to{transform:translateX(-50%) rotateX(72deg) rotateZ(360deg)}}
+.hero .char{position:relative;height:600px;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(71,209,255,.18));transform-style:preserve-3d;transition:transform .2s ease-out;animation:float 6s ease-in-out infinite;z-index:2}
+@keyframes float{50%{translate:0 -10px}}
+.hero .name{position:absolute;top:18px;left:20px;font-weight:700;font-size:22px;letter-spacing:.5px;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero .name i{display:block;width:34px;height:3px;background:linear-gradient(90deg,var(--fire),var(--fire2));margin-top:6px;border-radius:2px}
+.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+/* 숫자 타일 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:18px;display:flex;align-items:center;gap:14px;perspective:600px;cursor:default}
+.kpi .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;transform:translateZ(40px);
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.02));border:1px solid var(--edge);box-shadow:0 10px 24px -8px var(--glow,rgba(71,209,255,.6))}
+.kpi .ic svg{width:28px;height:28px;color:var(--c,var(--cyan))}
+.kpi .v{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;background:linear-gradient(180deg,#fff,#b9c4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .dotline{display:flex;gap:4px;margin-top:8px}
+.kpi .dotline b{width:8px;height:8px;border-radius:50%;background:var(--c,var(--cyan));opacity:.25}
+.kpi .dotline b.on{opacity:1;box-shadow:0 0 8px var(--c,var(--cyan))}
+/* 3D 차트 */
+.charts{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media (max-width:980px){.charts{grid-template-columns:1fr}}
+.chart{height:380px;padding:6px}
+.chart.small{height:300px}
+.chart > div{width:100%;height:100%}
+.chart .ic-h{position:absolute;top:14px;left:16px;width:22px;height:22px;color:var(--sub);z-index:2}
+.chart{position:relative}
+/* 자동 작업 구슬 */
+.orbs{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:center;padding:30px 18px;min-height:190px;perspective:700px}
+.orb{width:74px;height:74px;border-radius:50%;position:relative;transform-style:preserve-3d;animation:bob 4s ease-in-out infinite;cursor:help;display:grid;place-items:center;text-decoration:none}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c) 22%,color-mix(in srgb,var(--c) 45%,#000) 70%,#000 100%);box-shadow:0 0 28px -2px var(--c),inset -8px -10px 18px rgba(0,0,0,.45)}
+.orb::after{content:"";position:absolute;left:12%;right:12%;bottom:-18px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.orb svg{position:relative;width:28px;height:28px;color:rgba(255,255,255,.92);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.orb.run::before{animation:pulse 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotateX(8deg)}}
+@keyframes pulse{50%{box-shadow:0 0 46px 6px var(--c),inset -8px -10px 18px rgba(0,0,0,.45)}}
+/* 바로가기 */
+.dock{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:14px;margin-top:16px;perspective:600px}
+.dock a{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:var(--ink);border:1px solid var(--edge);
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02));transition:transform .18s ease,box-shadow .18s ease}
+.dock a:hover,.dock a:focus-visible{transform:translateY(-6px) rotateX(18deg) scale(1.08);box-shadow:0 14px 26px -10px var(--fire);color:var(--fire2)}
+.dock svg{width:26px;height:26px}
+.topbar{display:flex;justify-content:flex-end;gap:10px;margin-bottom:12px}
+.topbar button{width:42px;height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:var(--sub);display:grid;place-items:center}
+.topbar button:hover{color:var(--ink)}
+.topbar svg{width:20px;height:20px}
+.spin svg{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.err-ic{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>권유진 <span>대시보드</span></h1>
-      <div class="meta" id="meta">불러오는 중…</div>
-    </div>
-    <div class="btns">
-      <button id="reload" type="button">새로고침</button>
-      <button id="theme" type="button">화면 밝기</button>
-    </div>
-  </header>
-
-  <section class="kpis" id="kpis"></section>
-
-  <div class="grid">
-    <div class="card c7"><h2>최근 14일 작업량 <a href="https://github.com/kwonyujin119/test0/commits/main" target="_blank" rel="noopener">커밋 전체</a></h2><div class="bars" id="bars"></div></div>
-    <div class="card c5"><h2>자동 작업 상태 <a href="https://github.com/kwonyujin119/test0/actions" target="_blank" rel="noopener">Actions</a></h2><ul class="list" id="flows"></ul></div>
-    <div class="card c6"><h2>최근 변경</h2><ul class="list" id="commits"></ul></div>
-    <div class="card c6"><h2>교안 (번호 큰 순) <a href="https://kwonyujin119.github.io/test0/gyoan.html" target="_blank" rel="noopener">교안 목록</a></h2><ul class="list" id="decks"></ul></div>
-    <div class="card c6"><h2>최근 문서</h2><ul class="list" id="docs"></ul></div>
-    <div class="card c6"><h2>Claude 향상 플랜 — 최근 기록 <a href="https://github.com/kwonyujin119/test0/blob/main/docs/claude-%ED%96%A5%EC%83%81-%ED%94%8C%EB%9E%9C.md" target="_blank" rel="noopener">문서</a></h2><pre class="note" id="plan"></pre></div>
-    <div class="card c12"><h2>바로가기</h2>
-      <div class="links">
-        <a href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener">교안 홈</a>
-        <a href="https://kwonyujin119.github.io/test0/gyoan.html" target="_blank" rel="noopener">교안 목록</a>
-        <a href="https://kwonyujin119.github.io/test0/editor.html" target="_blank" rel="noopener">교안 편집기</a>
-        <a href="https://kwonyujin119.github.io/test0/present.html" target="_blank" rel="noopener">발표</a>
-        <a href="https://kwonyujin119.github.io/test0/quiz.html" target="_blank" rel="noopener">퀴즈</a>
-        <a href="https://kwonyujin119.github.io/test0/videos.html" target="_blank" rel="noopener">영상</a>
-        <a href="https://github.com/kwonyujin119/test0" target="_blank" rel="noopener">test0 저장소</a>
-        <a href="https://claude.ai/code" target="_blank" rel="noopener">Claude Code</a>
-      </div>
-    </div>
+<div class="page-wrap">
+  <div class="topbar">
+    <button id="reload" type="button" title="새로고침" aria-label="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg></button>
   </div>
+  <div class="layout">
+    <section class="glass hero tilt" id="hero" aria-label="권유진">
+      <canvas class="embers" id="embers"></canvas>
+      <div class="name">권유진<i></i></div>
+      <div class="ring"></div><div class="ring r2"></div><div class="stage"></div>
+      <img class="char" id="char" src="assets/kyj.webp" alt="권유진 캐릭터">
+    </section>
+
+    <main>
+      <section class="kpis">
+        <div class="glass kpi tilt" style="--c:var(--fire);--glow:rgba(255,122,47,.7)" title="교안 수" aria-label="교안 수"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></div><div><div class="v" id="k-decks">–</div><div class="dotline" id="d-decks"></div></div></div>
+        <div class="glass kpi tilt" style="--c:var(--cyan)" title="문서 수" aria-label="문서 수"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></svg></div><div><div class="v" id="k-docs">–</div><div class="dotline" id="d-docs"></div></div></div>
+        <div class="glass kpi tilt" style="--c:#b28cff;--glow:rgba(178,140,255,.7)" title="최근 7일 커밋" aria-label="최근 7일 커밋"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg></div><div><div class="v" id="k-week">–</div><div class="dotline" id="d-week"></div></div></div>
+        <div class="glass kpi tilt" id="kpi-deploy" style="--c:var(--ok);--glow:rgba(62,224,143,.7)" title="마지막 배포" aria-label="마지막 배포"><div class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></div><div><div class="v" id="k-deploy">–</div><div class="dotline" id="d-deploy"></div></div></div>
+      </section>
+
+      <section class="charts">
+        <div class="glass chart" title="최근 14일 · 시간대별 커밋 (3D)"><span class="ic-h"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M12 3l0 6" /><path d="M12 15l0 6" /></svg></span><div id="c-commits"></div></div>
+        <div class="glass chart" title="교안 번호대별 수 (3D)"><span class="ic-h"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4l18 0" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /><path d="M12 16l0 4" /><path d="M9 20l6 0" /><path d="M8 12l3 -3l2 2l3 -3" /></svg></span><div id="c-decks"></div></div>
+      </section>
+
+      <section class="glass" style="margin-top:16px" title="자동 작업 상태 — 구슬에 마우스를 올리면 이름이 보입니다">
+        <div class="orbs" id="orbs"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="glass dock" aria-label="바로가기">
+    <a href="https://kwonyujin119.github.io/test0/" target="_blank" rel="noopener" title="교안 홈" aria-label="교안 홈"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg></a>
+    <a href="https://kwonyujin119.github.io/test0/gyoan.html" target="_blank" rel="noopener" title="교안 목록" aria-label="교안 목록"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></svg></a>
+    <a href="https://kwonyujin119.github.io/test0/editor.html" target="_blank" rel="noopener" title="교안 편집기" aria-label="교안 편집기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415" /><path d="M16 5l3 3" /></svg></a>
+    <a href="https://kwonyujin119.github.io/test0/present.html" target="_blank" rel="noopener" title="발표" aria-label="발표"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg></a>
+    <a href="https://kwonyujin119.github.io/test0/quiz.html" target="_blank" rel="noopener" title="퀴즈" aria-label="퀴즈"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M19.875 6.27c.7 .398 1.13 1.143 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033" /><path d="M12 16v.01" /><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" /></svg></a>
+    <a href="https://kwonyujin119.github.io/test0/videos.html" target="_blank" rel="noopener" title="영상" aria-label="영상"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /><path d="M8 4l0 16" /><path d="M16 4l0 16" /><path d="M4 8l4 0" /><path d="M4 16l4 0" /><path d="M4 12l16 0" /><path d="M16 8l4 0" /><path d="M16 16l4 0" /></svg></a>
+    <a href="https://github.com/kwonyujin119/test0" target="_blank" rel="noopener" title="test0 저장소" aria-label="test0 저장소"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg></a>
+    <a href="https://claude.ai/code" target="_blank" rel="noopener" title="Claude Code" aria-label="Claude Code"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg></a>
+  </nav>
 </div>
 
+<script src="vendor/echarts-6.1.0.min.js"></script>
+<script src="vendor/echarts-gl-2.1.0.min.js"></script>
 <script>
+const ICONS = {"circle-check": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /><path d=\"M9 12l2 2l4 -4\" /></svg>", "loader-2": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 3a9 9 0 1 0 9 9\" /></svg>", "alert-triangle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M12 9v4\" /><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /><path d=\"M12 16h.01\" /></svg>", "rocket": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3\" /><path d=\"M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3\" /><path d=\"M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /></svg>", "sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" /></svg>", "chess-knight": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M8 16l-1.447 .724a1 1 0 0 0 -.553 .894v2.382h12v-2.382a1 1 0 0 0 -.553 -.894l-1.447 -.724h-8\" /><path d=\"M9 3l1 3l-3.491 2.148a1 1 0 0 0 .524 1.852h2.967l-2.073 6h7.961l.112 -5c0 -3 -1.09 -5.983 -4 -7c-1.94 -.678 -2.94 -1.011 -3 -1\" /></svg>", "chart-candle": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M6 4l0 2\" /><path d=\"M6 11l0 9\" /><path d=\"M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3\" /><path d=\"M12 4l0 10\" /><path d=\"M12 19l0 1\" /><path d=\"M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4\" /><path d=\"M18 4l0 1\" /><path d=\"M18 11l0 9\" /></svg>", "book": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /><path d=\"M3 6l0 13\" /><path d=\"M12 6l0 13\" /><path d=\"M21 6l0 13\" /></svg>", "notebook": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18\" /><path d=\"M13 8l2 0\" /><path d=\"M13 12l2 0\" /></svg>", "robot": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" ><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /><path d=\"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4\" /><path d=\"M12 2v2\" /><path d=\"M9 12v9\" /><path d=\"M15 12v9\" /><path d=\"M5 16l4 -2\" /><path d=\"M15 14l4 2\" /><path d=\"M9 18h6\" /><path d=\"M10 8v.01\" /><path d=\"M14 8v.01\" /></svg>"};
 const OWNER = "kwonyujin119", REPO = "test0";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const SITE = `https://${OWNER}.github.io/${REPO}`;
-const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main`;
-const CACHE_KEY = "map-dash-v1", CACHE_MS = 5 * 60 * 1000;
+const CACHE_KEY = "map-dash-v3", CACHE_MS = 5 * 60 * 1000;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function ago(iso){
-  if(!iso) return "";
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if(m < 1) return "방금";
-  if(m < 60) return m + "분 전";
-  const h = Math.round(m / 60);
-  if(h < 24) return h + "시간 전";
-  const d = Math.round(h / 24);
-  return d < 31 ? d + "일 전" : new Date(iso).toLocaleDateString("ko-KR");
-}
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function j(url){
   const r = await fetch(url, {headers: url.startsWith(API) ? {Accept: "application/vnd.github+json"} : {}});
-  if(!r.ok){
-    const limited = r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0";
-    throw new Error(limited ? "GitHub 조회 한도(시간당 60회)를 넘었습니다. 잠시 뒤 다시 여세요." : `${r.status} ${url}`);
-  }
-  return url.endsWith(".md") ? r.text() : r.json();
+  if(!r.ok) throw new Error(r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0" ? "GitHub 조회 한도 초과" : `${r.status}`);
+  return r.json();
 }
-
 async function load(force){
-  if(!force){
-    try{
-      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if(c && Date.now() - c.at < CACHE_MS) return c;
-    }catch(e){}
-  }
+  if(!force){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if(c && Date.now() - c.at < CACHE_MS) return c; }catch(e){} }
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const tasks = {
     decks: j(`${API}/contents/decks?ref=main`),
-    commits: (async () => {
-      const all = [];
-      for(let page = 1; page <= 6; page++){
-        const part = await j(`${API}/commits?sha=main&since=${since}&per_page=100&page=${page}`);
-        all.push(...part);
-        if(part.length < 100) return all;
-      }
-      all.more = true; return all;
-    })(),
-    runs: j(`${API}/actions/runs?per_page=100`),
-    docs: j(`${SITE}/documents/index.json?t=${Date.now()}`),
-    plan: j(`${RAW}/docs/claude-%ED%96%A5%EC%83%81-%ED%94%8C%EB%9E%9C.md`),
+    commits: (async () => { const all = []; for(let p = 1; p <= 6; p++){ const part = await j(`${API}/commits?sha=main&since=${since}&per_page=100&page=${p}`); all.push(...part); if(part.length < 100) break; } return all.map(c => ({d: c.commit.author.date, m: /^Merge /.test(c.commit.message)})); })(),
+    runs: j(`${API}/actions/runs?per_page=100`).then(r => r.workflow_runs.map(w => ({name: w.name, s: w.status, c: w.conclusion, at: w.created_at, url: w.html_url}))),
+    docs: j(`${SITE}/documents/index.json?t=${Date.now()}`).then(d => (d.items || []).length),
   };
   const out = {at: Date.now(), errors: {}};
-  await Promise.all(Object.entries(tasks).map(([k, p]) =>
-    p.then(v => { out[k] = v; }).catch(e => { out.errors[k] = e.message; })));
-  if(out.commits && out.commits.more) out.commitsMore = true;
+  await Promise.all(Object.entries(tasks).map(([k, p]) => p.then(v => { out[k] = v; }).catch(e => { out.errors[k] = e.message; })));
+  if(out.decks) out.decks = out.decks.filter(f => f.type === "file" && f.name.endsWith(".json")).map(f => { const m = f.name.match(/^(\d+)[A-Za-z0-9-]*\.\s?/); return m ? +m[1] : -1; });
   try{ localStorage.setItem(CACHE_KEY, JSON.stringify(out)); }catch(e){}
   return out;
 }
 
-function fail(id, msg){ $(id).innerHTML = `<li class="err">${esc(msg)}</li>`; }
+function countUp(el, to){
+  if(reduce || typeof to !== "number"){ el.textContent = to; return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function dots(id, n, on){ $(id).innerHTML = Array.from({length: n}, (_, i) => `<b class="${i < on ? "on" : ""}"></b>`).join(""); }
+function fail(id, msg){ $(id).innerHTML = `<span class="err-ic" title="${esc(msg)}">!</span>`; }
+
+const charts = {};
+function chart(id){ return charts[id] || (charts[id] = echarts.init($(id), null, {renderer: "canvas"})); }
+addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
 
 function render(d){
-  $("meta").textContent = `갱신 ${new Date(d.at).toLocaleString("ko-KR")} · 5분마다 새로 읽음`;
-
-  // 교안
-  const decks = (d.decks || []).filter(f => f.type === "file" && f.name.endsWith(".json"))
-    .map(f => { const m = f.name.match(/^(\d+)\.\s*(.+)\.json$/); return {n: m ? +m[1] : -1, t: m ? m[2] : f.name.replace(/\.json$/, "")}; })
-    .sort((a, b) => b.n - a.n);
-  const maxN = decks.reduce((a, x) => Math.max(a, x.n), 0);
-
-  // 커밋
+  // 숫자 타일
+  if(d.decks){ countUp($("k-decks"), d.decks.length); dots("d-decks", 6, Math.min(6, Math.ceil(d.decks.length / 10))); } else fail("k-decks", d.errors.decks);
+  if(typeof d.docs === "number"){ countUp($("k-docs"), d.docs); dots("d-docs", 6, Math.min(6, d.docs)); } else fail("k-docs", d.errors.docs);
   const commits = d.commits || [];
-  const work = commits.filter(c => !/^Merge /.test(c.commit.message));
-  const week = commits.filter(c => Date.now() - new Date(c.commit.author.date) < 7 * 864e5).length;
+  const week = commits.filter(c => Date.now() - new Date(c.d) < 7 * 864e5).length;
+  if(d.commits){ countUp($("k-week"), week); const days = new Set(commits.filter(c => Date.now() - new Date(c.d) < 7 * 864e5).map(c => new Date(c.d).toDateString())).size; dots("d-week", 7, days); } else fail("k-week", d.errors.commits);
 
-  // 자동 작업: 이름별 가장 최근 실행
   const latest = {};
-  for(const r of (d.runs && d.runs.workflow_runs) || []){
-    if(/probe/i.test(r.name)) continue;
-    if(!latest[r.name] || new Date(r.created_at) > new Date(latest[r.name].created_at)) latest[r.name] = r;
-  }
-  const flows = Object.values(latest).sort((a, b) => a.name.localeCompare(b.name));
+  for(const r of d.runs || []){ if(/probe/i.test(r.name)) continue; if(!latest[r.name] || new Date(r.at) > new Date(latest[r.name].at)) latest[r.name] = r; }
   const deploy = latest["Deploy to GitHub Pages"];
+  const state = r => !r ? "none" : r.s !== "completed" ? "run" : r.c === "success" ? "ok" : "bad";
+  const color = {ok: "var(--ok)", bad: "var(--bad)", run: "var(--run)", none: "var(--sub)"};
+  if(deploy){
+    const s = state(deploy);
+    $("kpi-deploy").style.setProperty("--c", color[s]);
+    $("k-deploy").innerHTML = ICONS[s === "ok" ? "circle-check" : s === "run" ? "loader-2" : "alert-triangle"];
+    $("k-deploy").querySelector("svg").style.cssText = `width:34px;height:34px;color:${color[s]}`;
+    $("kpi-deploy").title = `마지막 배포: ${s === "ok" ? "성공" : s === "run" ? "진행 중" : "실패"} · ${new Date(deploy.at).toLocaleString("ko-KR")}`;
+    const recent = (d.runs || []).filter(r => r.name === deploy.name).slice(0, 6);
+    $("d-deploy").innerHTML = recent.map(r => `<b class="on" style="background:${color[state(r)]};box-shadow:0 0 8px ${color[state(r)]}"></b>`).join("");
+  } else fail("k-deploy", d.errors.runs || "기록 없음");
 
-  // 문서
-  const docs = ((d.docs && d.docs.items) || []).slice()
-    .sort((a, b) => new Date(b.modified || 0) - new Date(a.modified || 0));
+  // 자동 작업 구슬
+  const iconFor = n => /deploy/i.test(n) ? "rocket" : /morning/i.test(n) ? "sun" : /strategy/i.test(n) ? "chess-knight" : /market/i.test(n) ? "chart-candle" : /study/i.test(n) ? "book" : /guestbook/i.test(n) ? "notebook" : "robot";
+  const flows = Object.values(latest).sort((a, b) => a.name.localeCompare(b.name));
+  $("orbs").innerHTML = d.runs ? flows.map((r, i) => { const s = state(r); return `<a class="orb ${s}" href="${esc(r.url)}" target="_blank" rel="noopener" style="--c:${color[s]};animation-delay:${-i * .6}s" title="${esc(r.name)} · ${s === "ok" ? "성공" : s === "run" ? "진행 중" : "실패"} · ${new Date(r.at).toLocaleString("ko-KR")}" aria-label="${esc(r.name)}">${ICONS[iconFor(r.name)]}</a>`; }).join("") : `<span class="err-ic" title="${esc(d.errors.runs)}">!</span>`;
 
-  const st = r => !r ? ["", "기록 없음"] : r.status !== "completed" ? ["run", "진행 중"] : r.conclusion === "success" ? ["ok", "성공"] : ["bad", r.conclusion || "실패"];
-
-  const k = [
-    ["교안", d.decks ? decks.length + "개" : "—", d.decks ? `다음 번호 ${maxN + 1}` : (d.errors.decks || "")],
-    ["문서", d.docs ? docs.length + "개" : "—", docs[0] ? "최근 " + ago(docs[0].modified) : (d.errors.docs || "")],
-    ["최근 7일 커밋", d.commits ? week + "회" : "—", d.commits ? `14일 ${commits.length}${d.commitsMore ? "회 이상" : "회"}` : (d.errors.commits || "")],
-    ["마지막 배포", deploy ? st(deploy)[1] : "—", deploy ? ago(deploy.created_at) : (d.errors.runs || "")],
-  ];
-  $("kpis").innerHTML = k.map(([l, v, s]) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("");
-
-  // 막대
+  // 3D 막대: 14일 × 시간대(3시간 단위)
   if(d.commits){
-    const days = [];
-    for(let i = 13; i >= 0; i--){
-      const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - i);
-      days.push({day, n: 0});
-    }
+    const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+    const days = Array.from({length: 14}, (_, i) => { const x = new Date(day0); x.setDate(x.getDate() - 13 + i); return x; });
+    const slots = ["0", "3", "6", "9", "12", "15", "18", "21"];
+    const grid = {};
     for(const c of commits){
-      const t = new Date(c.commit.author.date); t.setHours(0, 0, 0, 0);
-      const x = days.find(o => o.day.getTime() === t.getTime()); if(x) x.n++;
+      const t = new Date(c.d), dd = new Date(t); dd.setHours(0, 0, 0, 0);
+      const xi = days.findIndex(x => x.getTime() === dd.getTime()); if(xi < 0) continue;
+      const yi = Math.floor(t.getHours() / 3); const k = xi + "," + yi; grid[k] = (grid[k] || 0) + 1;
     }
-    const mx = Math.max(1, ...days.map(o => o.n));
-    $("bars").innerHTML = days.map(o => `<div class="b" title="${o.day.toLocaleDateString("ko-KR")} ${o.n}회"><b>${o.n || ""}</b><i style="height:${Math.round(o.n / mx * 100)}%"></i><em>${o.day.getDate()}</em></div>`).join("");
-  } else $("bars").innerHTML = `<div class="err">${esc(d.errors.commits)}</div>`;
+    const data = []; let mx = 1;
+    for(let x = 0; x < 14; x++) for(let y = 0; y < 8; y++){ const v = grid[x + "," + y] || 0; mx = Math.max(mx, v); data.push([x, y, v]); }
+    chart("c-commits").setOption({
+      backgroundColor: "transparent",
+      tooltip: {formatter: p => `${days[p.value[0]].toLocaleDateString("ko-KR")} ${slots[p.value[1]]}시~ · ${p.value[2]}회`},
+      visualMap: {show: false, min: 0, max: mx, inRange: {color: ["#1b2a5a", "#3b5bdb", "#47d1ff", "#ffb36b", "#ff7a2f"]}},
+      xAxis3D: {type: "category", data: days.map(x => x.getDate()), axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      yAxis3D: {type: "category", data: slots, axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      zAxis3D: {type: "value", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}, name: ""},
+      grid3D: {boxWidth: 200, boxDepth: 90, boxHeight: 70, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}},
+        viewControl: {alpha: 22, beta: 34, distance: 250, center: [0, -8, 0], autoRotate: !reduce, autoRotateSpeed: 6, autoRotateAfterStill: 4},
+        light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 30}, ambient: {intensity: .35}}},
+      series: [{type: "bar3D", data: data.filter(v => v[2] > 0), shading: "realistic", bevelSize: .35, bevelSmoothness: 4,
+        realisticMaterial: {roughness: .35, metalness: .15}, barSize: 6, emphasis: {itemStyle: {color: "#fff"}}}],
+    });
+  } else fail("c-commits", d.errors.commits);
 
-  if(d.runs) $("flows").innerHTML = flows.map(r => { const [c, t] = st(r); return `<li><span class="t"><span class="dot ${c}"></span><a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></span><span class="d">${esc(t)} · ${ago(r.created_at)}</span></li>`; }).join("") || `<li class="muted">기록 없음</li>`;
-  else fail("flows", d.errors.runs);
-
-  if(d.commits) $("commits").innerHTML = work.slice(0, 10).map(c => `<li><span class="t"><a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.commit.message.split("\n")[0])}</a></span><span class="d">${ago(c.commit.author.date)}</span></li>`).join("") || `<li class="muted">최근 14일 변경 없음</li>`;
-  else fail("commits", d.errors.commits);
-
-  if(d.decks) $("decks").innerHTML = decks.slice(0, 10).map(x => `<li><span class="t">${x.n >= 0 ? x.n + ". " : ""}${esc(x.t)}</span></li>`).join("");
-  else fail("decks", d.errors.decks);
-
-  if(d.docs) $("docs").innerHTML = docs.slice(0, 8).map(x => `<li><span class="t">${esc(x.name || x.id)}</span><span class="d">${ago(x.modified)}</span></li>`).join("") || `<li class="muted">문서 없음</li>`;
-  else fail("docs", d.errors.docs);
-
-  if(d.plan){
-    const i = d.plan.lastIndexOf("\n### ");
-    let part = i >= 0 ? d.plan.slice(i + 1) : d.plan.slice(-1200);
-    const end = part.search(/\n## /);
-    if(end > 0) part = part.slice(0, end);
-    $("plan").textContent = part.trim();
-  } else $("plan").innerHTML = `<span class="err">${esc(d.errors.plan)}</span>`;
+  // 3D 막대: 교안 번호대
+  if(d.decks){
+    const groups = {};
+    for(const n of d.decks){ if(n < 0) continue; const g = n >= 1000 ? Math.floor(n / 1000) * 1000 : Math.floor(n / 100) * 100; groups[g] = (groups[g] || 0) + 1; }
+    const keys = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    const pal = ["#ff7a2f", "#ffb36b", "#47d1ff", "#5aa9ff", "#b28cff", "#3ee08f", "#ff5468", "#ffd43b"];
+    chart("c-decks").setOption({
+      backgroundColor: "transparent",
+      tooltip: {formatter: p => `${keys[p.value[0]]}번대 · ${p.value[2]}개`},
+      xAxis3D: {type: "category", data: keys.map(k => k), axisLabel: {color: "#8b95b5", fontSize: 10}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      yAxis3D: {type: "category", data: [""], axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, name: ""},
+      zAxis3D: {type: "value", axisLabel: {show: false}, axisLine: {lineStyle: {color: "#33406b"}}, splitLine: {lineStyle: {color: "rgba(255,255,255,.05)"}}, name: ""},
+      grid3D: {boxWidth: 150, boxDepth: 30, boxHeight: 80, environment: "none", splitLine: {lineStyle: {color: "rgba(255,255,255,.06)"}},
+        viewControl: {alpha: 16, beta: 22, distance: 190, autoRotate: !reduce, autoRotateSpeed: 4, autoRotateAfterStill: 4},
+        light: {main: {intensity: 1.4, shadow: true, alpha: 40, beta: 40}, ambient: {intensity: .35}}},
+      series: [{type: "bar3D", shading: "realistic", bevelSize: .4, bevelSmoothness: 4, barSize: 14, realisticMaterial: {roughness: .3, metalness: .2},
+        data: keys.map((k, i) => ({value: [i, 0, groups[k]], itemStyle: {color: pal[i % pal.length]}}))}],
+    });
+  } else fail("c-decks", d.errors.decks);
 }
 
-async function run(force){
-  $("meta").textContent = "불러오는 중…";
-  render(await load(force));
+// 3D 기울이기
+function tilt(el, max){
+  if(reduce) return;
+  el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`; });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
 }
+document.querySelectorAll(".kpi").forEach(el => tilt(el, 14));
+(() => {
+  const hero = $("hero"), ch = $("char");
+  if(reduce) return;
+  hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; ch.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 8}deg) translateZ(20px)`; });
+  hero.addEventListener("pointerleave", () => { ch.style.transform = ""; });
+})();
+
+// 불티
+(() => {
+  const cv = $("embers"), ctx = cv.getContext("2d"); if(reduce) return;
+  let W, H, P = [];
+  const size = () => { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; };
+  size(); addEventListener("resize", size);
+  const spawn = () => ({x: Math.random() * W, y: H + 10, r: (Math.random() * 1.6 + .6) * devicePixelRatio, vy: (Math.random() * .6 + .3) * devicePixelRatio, vx: (Math.random() - .5) * .4, life: 1});
+  for(let i = 0; i < 40; i++){ const p = spawn(); p.y = Math.random() * H; P.push(p); }
+  (function tick(){
+    ctx.clearRect(0, 0, W, H);
+    for(const p of P){ p.y -= p.vy; p.x += p.vx + Math.sin(p.y / 40) * .2; p.life -= .0025;
+      if(p.y < -10 || p.life <= 0) Object.assign(p, spawn());
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, `rgba(255,190,120,${.9 * p.life})`); g.addColorStop(1, "rgba(255,120,40,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 7); ctx.fill(); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+async function run(force){ $("reload").classList.add("spin"); try{ render(await load(force)); } finally { $("reload").classList.remove("spin"); } }
 $("reload").onclick = () => run(true);
-$("theme").onclick = () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try{ localStorage.setItem("map-theme", root.dataset.theme); }catch(e){}
-};
-try{ const t = localStorage.getItem("map-theme"); if(t) document.documentElement.dataset.theme = t; }catch(e){}
 run(false);
 setInterval(() => run(false), CACHE_MS);
 </script>
