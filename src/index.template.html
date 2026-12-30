@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>권유진 대시보드</title>
+<meta name="theme-color" content="#03040a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="권유진">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/app/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/app/apple-180.png">
 <link rel="preload" as="image" href="assets/kyj.webp" fetchpriority="high">
 <link rel="preconnect" href="https://api.github.com" crossorigin>
 <link rel="stylesheet" href="vendor/tabler.purged.css">
@@ -921,5 +929,6 @@ checkI();
 if(localStorage.getItem("map-claude-key")) ($("h-a") || {}).innerHTML = ICONS.key + "키 저장됨";
 load(false).then(d => { D = d; renderHome(d); if(!$("P").hidden && !done.P) done.P = renderP(d); });
 </script>
+<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
