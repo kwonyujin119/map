@@ -80,13 +80,33 @@ html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
 .fab.open .fab-btn{color:#fff;box-shadow:0 0 44px 4px var(--cyan),inset 0 1px 0 rgba(255,255,255,.35)}
 .fab-menu{position:absolute;left:0;top:0;width:60px;height:60px;pointer-events:none}
 .fab-menu[hidden]{display:block!important;visibility:hidden}
-.fab-menu a{position:absolute;left:6px;top:6px;width:48px;height:48px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:var(--c);
+.fab-menu > *{position:absolute;left:6px;top:6px;width:48px;height:48px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:var(--c);
   background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 28%,transparent),rgba(6,10,24,.88) 72%);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 20px -4px var(--c);
   opacity:0;transform:translate(0,0) scale(.4);transition:transform .32s var(--ease),opacity .2s;pointer-events:none}
-.fab-menu a svg{width:20px;height:20px}.fab-menu a b{font:900 12px var(--orb);line-height:1;color:#fff}
-.fab-menu a[aria-current]{border-color:#fff;box-shadow:0 0 26px 0 var(--c)}
-.fab.open .fab-menu a{opacity:1;transform:translate(var(--x),var(--y)) scale(1);pointer-events:auto}
-.fab.open .fab-menu a:hover,.fab.open .fab-menu a:focus-visible{transform:translate(var(--x),var(--y)) scale(1.12)}
+.fab-menu > * svg{width:20px;height:20px}.fab-menu > * b{font:900 12px var(--orb);line-height:1;color:#fff}
+.fab-menu > [aria-current]{border-color:#fff;box-shadow:0 0 26px 0 var(--c)}
+.fab.open .fab-menu > *{opacity:1;transform:translate(var(--x),var(--y)) scale(1);pointer-events:auto}
+.fab.open .fab-menu > *:hover,.fab.open .fab-menu > *:focus-visible{transform:translate(var(--x),var(--y)) scale(1.12)}
+/* 잠금: 잠그면 해제 전까지 모든 링크 · 아이콘 · 단축키가 멈춘다 */
+.fab-menu > .fab-lock{font:inherit;cursor:pointer;padding:0}
+.fab-lock b{font:800 10px var(--font,inherit)!important}
+.fab-lock .lk-on{display:none}
+html[data-lock] .fab-lock{--c:#ff5a5a!important}html[data-lock] .fab-lock .lk-on{display:contents}html[data-lock] .fab-lock .lk-off{display:none}
+html[data-lock] .fab-btn{color:#ff5a5a;border-color:rgba(255,90,90,.6);box-shadow:0 0 28px -4px #ff5a5a,inset 0 1px 0 rgba(255,255,255,.3)}
+html[data-lock] a,html[data-lock] .cloud .ci{cursor:not-allowed}
+html[data-lock] .cloud .ci,html[data-lock] .fab-menu > a{filter:grayscale(.85) brightness(.75)}
+.lockdlg{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(2,4,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lockdlg[hidden]{display:none}
+.lockdlg form{width:min(320px,calc(100vw - 32px));padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lockdlg .lk-ic svg{width:34px;height:34px;color:#ff5a5a}
+.lockdlg b{font-size:17px}
+.lockdlg input{width:100%;font:700 20px var(--mono);letter-spacing:.35em;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--edge2);background:rgba(6,10,24,.8);color:var(--ink)}
+.lockdlg input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.lockdlg small{min-height:16px;color:#ff8a8a;font-size:13px}
+.lk-b{display:flex;gap:8px;width:100%}.lk-b button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--edge2);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700}
+.lk-b button[type=submit]{background:color-mix(in srgb,var(--cyan) 25%,transparent);border-color:color-mix(in srgb,var(--cyan) 60%,transparent)}
+.lock-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:250;padding:8px 14px;border-radius:10px;background:rgba(6,10,24,.92);border:1px solid rgba(255,90,90,.5);color:#ffb0b0;font-size:13px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s}
+.lock-toast.on{opacity:1}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
@@ -282,6 +302,15 @@ canvas.think{display:block;width:72px;height:28px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
 <div class="page">
+<div class="lockdlg" id="lockdlg" role="dialog" aria-modal="true" aria-labelledby="lock-t" hidden>
+  <form class="glass" id="lock-form" autocomplete="off">
+    <div class="lk-ic">{{ICON:lock}}</div>
+    <b id="lock-t">잠금 해제</b>
+    <input id="lock-in" type="password" inputmode="numeric" maxlength="8" aria-label="해제 코드" placeholder="해제 코드 8자리" autocomplete="off">
+    <small id="lock-msg" role="status" aria-live="polite"></small>
+    <div class="lk-b"><button type="button" id="lock-no">취소</button><button type="submit">해제</button></div>
+  </form>
+</div>
 <div class="fab" id="fab">
   <nav class="fab-menu" id="fab-menu" aria-label="폴더" hidden>
     <a href="#P" style="--c:var(--fire2)" title="P · Presentation" aria-label="P · Presentation">{{ICON:presentation}}<b>P</b></a>
@@ -289,6 +318,7 @@ canvas.think{display:block;width:72px;height:28px}
     <a href="#R" style="--c:var(--ok)" title="R · Reference" aria-label="R · Reference">{{ICON:books}}<b>R</b></a>
     <a href="#I" style="--c:var(--run)" title="I · ICTC DashBoard" aria-label="I · ICTC DashBoard">{{ICON:gauge}}<b>I</b></a>
     <a href="#F" style="--c:var(--fire)" title="F · Fire Data" aria-label="F · Fire Data">{{ICON:flame}}<b>F</b></a>
+    <button type="button" class="fab-lock" id="fab-lock" style="--c:#c9d3ef" title="잠그기" aria-label="잠그기" aria-pressed="false"><span class="lk-off">{{ICON:lock-open}}</span><span class="lk-on">{{ICON:lock}}</span><b>잠금</b></button>
   </nav>
   <button type="button" class="fab-btn" id="fab-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="fab-menu">{{ICON:home}}</button>
 </div>
@@ -712,6 +742,7 @@ document.body.insertAdjacentHTML("beforeend", '<div class="keys" id="keys" hidde
 if(!localStorage.getItem("map-keys-seen")){ localStorage.setItem("map-keys-seen", "1"); $("keys").hidden = false; setTimeout(() => $("keys").hidden = true, reduce ? 6000 : 4000); }
 addEventListener("keydown", e => {
   if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.keyCode === 229 || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  if(document.documentElement.dataset.lock){ if(/^Key[HFARIP]$/.test(e.code)) lockToast(); return; }
   const c = e.code;
   if(c === "Slash" && e.shiftKey){ $("keys").hidden = !$("keys").hidden; return; }
   if(c === "KeyH") location.hash = "#home"; else if(/^Key[FARIP]$/.test(c)) location.hash = "#" + c.slice(3);
@@ -848,24 +879,52 @@ c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.35,0.,.93);gl_FragColor=vec4(c/max(
 let thinkMeta = null;
 function setBusy(on){ const c = document.querySelector(".chat"); c.classList.toggle("busy", on); if(on){ thinkMeta = thinkMeta || metaballs($("a-think"), {n: 5, rise: 0, speed: 2.2, core: [178, 140, 255], hot: [240, 230, 255], glow: [71, 209, 255]}); requestAnimationFrame(() => thinkMeta()); } }
 
+// 잠금: 해제 코드는 평문이 아니라 SHA-256 값만 둔다(공개 저장소라 소스는 누구나 볼 수 있음 — 화면 잠금용이지 보안 장치가 아니다)
+const LOCK_HASH = "0203f1b17a3d2177083cc6e35116e73436e68840525bb200d6751c48586e2758", LOCK_KEY = "map-lock";
+let toastT = 0;
+function lockToast(msg = "잠겨 있습니다 · 자물쇠를 눌러 해제"){ let t = document.querySelector(".lock-toast"); if(!t){ t = document.createElement("div"); t.className = "lock-toast"; t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
+(() => {
+  const root = document.documentElement, bt = $("fab-lock"), dlg = $("lockdlg"), inp = $("lock-in"), msg = $("lock-msg");
+  const set = on => { if(on) root.dataset.lock = "1"; else delete root.dataset.lock; bt.setAttribute("aria-pressed", on); bt.title = bt.ariaLabel = on ? "잠금 해제" : "잠그기"; try{ on ? localStorage.setItem(LOCK_KEY, "1") : localStorage.removeItem(LOCK_KEY); }catch(_){} };
+  try{ if(localStorage.getItem(LOCK_KEY)) set(true); }catch(_){}
+  const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const open = () => { dlg.hidden = false; inp.value = ""; msg.textContent = ""; setTimeout(() => inp.focus(), 30); };
+  const close = () => { dlg.hidden = true; bt.focus(); };
+  bt.addEventListener("click", e => { e.stopPropagation(); if(root.dataset.lock) open(); else { set(true); lockToast("잠갔습니다 · 해제 전까지 아이콘이 눌리지 않습니다"); } });
+  $("lock-no").addEventListener("click", close);
+  dlg.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } });
+  dlg.addEventListener("click", e => { if(e.target === dlg) close(); });
+  inp.addEventListener("input", () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 8); msg.textContent = ""; });
+  $("lock-form").addEventListener("submit", async e => { e.preventDefault(); let ok = false; try{ ok = await sha(inp.value) === LOCK_HASH; }catch(_){} if(ok){ set(false); dlg.hidden = true; dispatchEvent(new Event("unlocked")); lockToast("잠금을 풀었습니다"); } else { msg.textContent = "코드가 맞지 않습니다"; inp.select(); } });
+  // 잠긴 동안 모든 링크 클릭을 막는다(자물쇠 · 해제 창 · 홈 버튼은 예외)
+  document.addEventListener("click", e => { if(!root.dataset.lock) return; const a = e.target.closest("a"); if(!a || dlg.contains(a)) return; e.preventDefault(); e.stopPropagation(); lockToast(); }, true);
+})();
+
 // 떠 있는 홈 버튼
 (() => {
   const fab = $("fab"), btn = $("fab-btn"), menu = $("fab-menu"), KEY = "map-fab-pos";
   const place = (x, y) => { const m = 8, w = innerWidth, h = innerHeight; x = Math.min(Math.max(x, m), w - 60 - m); y = Math.min(Math.max(y, m), h - 60 - m); fab.style.left = x + "px"; fab.style.top = y + "px"; fab.style.right = "auto"; fab.style.bottom = "auto"; return [x, y]; };
   try{ const p = JSON.parse(localStorage.getItem(KEY)); if(p) place(p[0] * innerWidth, p[1] * innerHeight); }catch(_){}
-  const fan = () => { const r = fab.getBoundingClientRect(), cx = r.left + 30, cy = r.top + 30, base = Math.atan2(innerHeight / 2 - cy, innerWidth / 2 - cx), items = [...menu.children], n = items.length, span = Math.PI * .9, R = 92;
-    items.forEach((a, i) => { const t = base - span / 2 + span * i / (n - 1); a.style.setProperty("--x", Math.cos(t) * R + "px"); a.style.setProperty("--y", Math.sin(t) * R + "px"); a.style.transitionDelay = (reduce ? 0 : i * 30) + "ms"; }); };
+  const fan = () => { const r = fab.getBoundingClientRect(), cx = r.left + 30, cy = r.top + 30, items = [...menu.children], n = items.length, R = 106, m = 6;
+    const fits = pts => pts.every(([x, y]) => cx + x - 24 >= m && cx + x + 24 <= innerWidth - m && cy + y - 24 >= m && cy + y + 24 <= innerHeight - m);
+    const arc = base => items.map((_, i) => { const t = base - Math.PI * .45 + Math.PI * .9 * i / (n - 1); return [Math.cos(t) * R, Math.sin(t) * R]; });
+    let pts = null; const b0 = Math.atan2(innerHeight / 2 - cy, innerWidth / 2 - cx);
+    for(const k of [0, .25, -.25, .5, -.5, .75, -.75]){ const p = arc(b0 + k); if(fits(p)){ pts = p; break; } }
+    if(!pts){ const up = cy > innerHeight / 2, side = cx > innerWidth / 2 ? -1 : 1, rows = Math.max(1, Math.floor(((up ? cy : innerHeight - cy) - 40) / 58));
+      pts = items.map((_, i) => [side * Math.floor(i / rows) * 58, (up ? -1 : 1) * (i % rows + 1) * 58]); }
+    items.forEach((a, i) => { a.style.setProperty("--x", pts[i][0] + "px"); a.style.setProperty("--y", pts[i][1] + "px"); a.style.transitionDelay = (reduce ? 0 : i * 30) + "ms"; }); };
   const setOpen = on => { fan(); fab.classList.toggle("open", on); menu.hidden = !on; btn.setAttribute("aria-expanded", on); btn.setAttribute("aria-label", on ? "홈으로" : "메뉴 열기"); };
   let d = null;
   btn.addEventListener("pointerdown", e => { d = {x: e.clientX, y: e.clientY, ox: fab.getBoundingClientRect().left, oy: fab.getBoundingClientRect().top, moved: 0, id: e.pointerId}; });
   addEventListener("pointermove", e => { if(!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved = Math.max(d.moved, Math.hypot(dx, dy)); if(d.moved > 6){ if(!fab.classList.contains("drag")){ fab.classList.add("drag"); try{ btn.setPointerCapture(d.id); }catch(_){} } place(d.ox + dx, d.oy + dy); if(fab.classList.contains("open")) fan(); } });
   const up = () => { if(!d) return; if(d.moved > 6){ const r = fab.getBoundingClientRect(); localStorage.setItem(KEY, JSON.stringify([r.left / innerWidth, r.top / innerHeight])); btn._skip = true; } fab.classList.remove("drag"); d = null; };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
-  btn.addEventListener("click", e => { if(btn._skip){ btn._skip = false; return; } if(fab.classList.contains("open")){ setOpen(false); if(location.hash && location.hash !== "#home") location.hash = "#home"; else scrollTo({top: 0}); } else setOpen(true); });
-  menu.addEventListener("click", e => { if(e.target.closest("a")) setOpen(false); });
+  btn.addEventListener("click", e => { if(btn._skip){ btn._skip = false; return; } if(fab.classList.contains("open")){ setOpen(false); if(document.documentElement.dataset.lock){ lockToast(); return; } if(location.hash && location.hash !== "#home") location.hash = "#home"; else scrollTo({top: 0}); } else setOpen(true); });
+  menu.addEventListener("click", e => { if(e.target.closest("a") && !document.documentElement.dataset.lock) setOpen(false); });
   document.addEventListener("keydown", e => { if(e.key === "Escape" && fab.classList.contains("open")){ setOpen(false); btn.focus(); } });
   document.addEventListener("pointerdown", e => { if(fab.classList.contains("open") && !fab.contains(e.target)) setOpen(false); });
   addEventListener("resize", () => { const r = fab.getBoundingClientRect(); if(fab.style.left) place(r.left, r.top); });
+  addEventListener("unlocked", () => { setOpen(false); btn.focus(); });
 })();
 
 // 시작: 화면을 먼저 그리고, 데이터는 나중에 채운다
