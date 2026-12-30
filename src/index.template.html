@@ -115,6 +115,15 @@ html[data-lock] .cloud .ci,html[data-lock] .fab-menu > a{filter:grayscale(.85) b
 .lk-b button[type=submit]{background:color-mix(in srgb,var(--cyan) 25%,transparent);border-color:color-mix(in srgb,var(--cyan) 60%,transparent)}
 .lock-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:250;padding:8px 14px;border-radius:10px;background:rgba(6,10,24,.92);border:1px solid rgba(255,90,90,.5);color:#ffb0b0;font-size:13px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s}
 .lock-toast.on{opacity:1}
+/* 판 바꾸기: V. Space(기본) · V. Fire(오른쪽 → 왼쪽으로 밀기) */
+.hero .aura{position:absolute;pointer-events:none;z-index:2;display:none}
+html[data-ver="fire"] .hero .aura{display:block}
+html[data-ver="fire"] .hero .char{filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(255,122,47,.55))}
+html[data-ver="fire"] .hero .stage{background:radial-gradient(closest-side,rgba(255,122,47,.7),rgba(255,90,30,.1) 70%,transparent);box-shadow:0 0 80px 18px rgba(255,110,40,.3)}
+html[data-ver="fire"] .hero .ring{border-color:rgba(255,150,70,.55)}
+.ver-toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:250;padding:7px 16px;border-radius:999px;background:rgba(6,10,24,.9);border:1px solid rgba(120,200,255,.4);color:#dff1ff;font:900 13px var(--orb);letter-spacing:.08em;pointer-events:none;opacity:0;transition:opacity .25s}
+.ver-toast.on{opacity:1}
+html[data-ver="fire"] .ver-toast{border-color:rgba(255,140,60,.6);color:#ffd9b8}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
@@ -340,6 +349,7 @@ canvas.think{display:block;width:72px;height:28px}
     <div class="bg" id="hero-bg"></div>
     <canvas class="fo" id="fo" aria-hidden="true"></canvas>
     <canvas class="embers" id="embers"></canvas>
+    <canvas class="aura" id="aura" aria-hidden="true"></canvas>
     <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
     <div id="cloud" role="navigation" aria-label="바로 가기"></div>
     <div class="sweep"></div>
@@ -833,6 +843,73 @@ const homeCloud = iconCloud($("cloud"), [
   ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
   ...MIX
 ]);
+// 판 바꾸기: V. Space(기본) ↔ V. Fire. 홈에서 오른쪽→왼쪽으로 빠르게 밀면 Fire, 왼쪽→오른쪽이면 Space.
+// V. Fire 는 캐릭터 둘레에 불꽃 아우라가 피어오른다(WebGL, 캐릭터 윤곽을 따라 아래에서 위로 타오름).
+(() => {
+  const root = document.documentElement, hero = $("hero"), img = $("char"), cv = $("aura"), KEY = "map-ver";
+  if(!hero || !img || !cv) return;
+  const FIRE_SRC = img.dataset.fire || "";           // 방화복 판 그림이 있으면 Fire 판에서 바꿔 씀
+  const SPACE_SRC = img.getAttribute("src");
+  let gl = null, prog, U = {}, tex, run = false, lt = 0, t0 = performance.now(), toastT;
+  const toast = m => { let t = document.querySelector(".ver-toast"); if(!t){ t = document.createElement("div"); t.className = "ver-toast"; t.setAttribute("role", "status"); document.body.append(t); } t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1300); };
+  const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  const FS = `precision mediump float;uniform sampler2D M;uniform vec2 R;uniform float T;uniform vec4 B;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+float m(vec2 p){vec2 q=(p-B.xy)/B.zw;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;return texture2D(M,vec2(q.x,1.-q.y)).a;}
+void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
+ float j=h(gl_FragCoord.xy+fract(T*7.)*61.);float f=0.;
+ for(int i=0;i<12;i++){float k=(float(i)+j)/12.;float w=(fb(vec2(p.x*asp*5.+k*2.,p.y*3.-T*1.5))-.5)*.1*k;f=max(f,m(p+vec2(w,-k*.24))*(1.-k));}
+ float tg=fb(vec2(p.x*asp*7.,p.y*3.2-T*2.2)),tg2=fb(vec2(p.x*asp*15.,p.y*7.-T*3.3));
+ float fl=smoothstep(0.,1.,f*1.3)*smoothstep(.32,.78,tg*.8+tg2*.35+f*.5-.2);
+ fl*=1.-m(p)*.35;
+ vec3 c=mix(vec3(.55,.04,0.),vec3(1.,.42,.05),smoothstep(.08,.45,fl));c=mix(c,vec3(1.,.82,.38),smoothstep(.45,.85,fl));c=mix(c,vec3(1.,.97,.85),smoothstep(.85,1.,fl));
+ float al=smoothstep(.03,.55,fl);gl_FragColor=vec4(c*al,al);}`;
+  const init = () => {
+    gl = cv.getContext("webgl", {premultipliedAlpha: true, antialias: false, powerPreference: "low-power"}); if(!gl) return false;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){ gl = null; return false; }
+    gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["M", "R", "T", "B"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return true;
+  };
+  // 캐릭터 윤곽을 흐리게 넓힌 마스크(불꽃이 몸에서 조금 떨어져 피어오르게)
+  const upload = () => { if(!gl || !img.naturalWidth) return; const w = 128, hh = Math.round(w * img.naturalHeight / img.naturalWidth), c = document.createElement("canvas"); c.width = w; c.height = hh;
+    const x = c.getContext("2d"); x.filter = "blur(5px)"; x.drawImage(img, 0, 0, w, hh); x.drawImage(img, 0, 0, w, hh); x.filter = "blur(1.5px)"; x.drawImage(img, 0, 0, w, hh);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
+  let box = [0, 0, 1, 1];
+  const place = () => { const h = hero.getBoundingClientRect(), r = img.getBoundingClientRect(); if(!r.width) return;
+    // 그림 상자 안에서 실제 그림이 차지하는 자리(object-fit: contain)
+    const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1, iw = img.naturalWidth * k, ih = img.naturalHeight * k, ix = r.left + (r.width - iw) / 2, iy = r.top + (r.height - ih) / 2;
+    const px = iw * .55, top = ih * .22, L = Math.max(h.left, ix - px), Rr = Math.min(h.right, ix + iw + px), T = Math.max(h.top, iy - top), Bt = Math.min(h.bottom, iy + ih);
+    Object.assign(cv.style, {left: L - h.left + "px", top: T - h.top + "px", width: Rr - L + "px", height: Bt - T + "px"});
+    const sc = Math.min(1, devicePixelRatio) * .6; cv.width = Math.max(2, Math.round((Rr - L) * sc)); cv.height = Math.max(2, Math.round((Bt - T) * sc));
+    const W = Rr - L, H = Bt - T; box = [(ix - L) / W, (Bt - (iy + ih)) / H, iw / W, ih / H]; };
+  const draw = now => { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, (now - t0) / 1000); gl.uniform4f(U.B, ...box); gl.uniform1i(U.M, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const tick = now => { if(root.dataset.ver !== "fire" || document.hidden || !hero.offsetParent){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; draw(now); };
+  const start = () => { if(root.dataset.ver !== "fire") return; if(!gl && !init()) return; place(); upload(); if(reduce){ draw(t0 + 2500); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
+  const set = (v, say) => { if(v === "fire"){ root.dataset.ver = "fire"; if(FIRE_SRC && img.getAttribute("src") !== FIRE_SRC) img.src = FIRE_SRC; } else { delete root.dataset.ver; if(img.getAttribute("src") !== SPACE_SRC) img.src = SPACE_SRC; }
+    try{ localStorage.setItem(KEY, v); }catch(_){} if(say) toast(v === "fire" ? "V. Fire" : "V. Space"); if(img.complete) start(); };
+  img.addEventListener("load", () => { if(gl){ place(); upload(); } start(); });
+  addEventListener("resize", () => { if(gl && root.dataset.ver === "fire"){ place(); } });
+  document.addEventListener("visibilitychange", start); addEventListener("hashchange", () => setTimeout(start, 400));
+  // 밀기: 상자 폭의 30% 넘게 가로로 1.6초 안에 끈 것만(짧게 끌면 아이콘 구름만 돈다)
+  let sw = null;
+  hero.addEventListener("pointerdown", e => { sw = {x: e.clientX, y: e.clientY, t: performance.now()}; }, true);
+  const up = e => { if(!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
+    const need = Math.max(90, hero.clientWidth * .3);
+    if(dt < 1600 && Math.abs(dx) > need && Math.abs(dy) < Math.abs(dx) * .6){ if(dx < 0 && root.dataset.ver !== "fire") set("fire", true); else if(dx > 0 && root.dataset.ver === "fire") set("space", true); } };
+  hero.addEventListener("pointerup", up, true); hero.addEventListener("pointercancel", () => sw = null, true);
+  addEventListener("keydown", e => { if(e.target.closest?.("input,textarea") || !hero.offsetParent) return; if(e.key === "ArrowLeft" && !e.altKey) set("fire", true); else if(e.key === "ArrowRight" && !e.altKey) set("space", true); });
+  let saved = "space"; try{ saved = localStorage.getItem(KEY) || "space"; }catch(_){}
+  set(saved === "fire" ? "fire" : "space", false);
+})();
+
 // 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기: 가스 모임 4초 → 화재 8초(10초쯤 번쩍) → 걷힘 2초)
 const flashover = (() => {
   const cv = $("fo"), gl = cv && cv.getContext("webgl", {antialias: false, premultipliedAlpha: false, powerPreference: "low-power"});
