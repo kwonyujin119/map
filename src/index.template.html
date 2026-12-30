@@ -344,7 +344,7 @@ canvas.think{display:block;width:72px;height:28px}
     <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--fire2)"><div class="ic">{{ICON:currency-won}}</div><div><div class="v"><span class="num">63</span><small>%</small></div><div class="l">대형화재가 낸 재산피해</div></div></div></div>
     <div class="col-6 col-lg-3"><div class="glass kpi" style="--c:var(--cyan)"><div class="ic">{{ICON:flag}}</div><div><div class="v"><span class="num">38,341</span><small>건</small></div><div class="l">전국 2025 화재 (확정 전)</div></div></div></div>
     <div class="col-lg-7"><div class="glass"><div class="c-h" style="--c:var(--fire)">{{ICON:map-pin}}인천 소방서별 · 연도별 화재 건수</div><div class="chart" id="f-st"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 145쪽 · 검단은 2023년부터</div></div></div>
-    <div class="col-lg-5"><div class="glass"><div class="c-h" style="--c:var(--fire2)">{{ICON:chart-candle}}인천 연도별 건수 · 피해액</div><div class="chart" id="f-yr"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 143쪽</div></div></div>
+    <div class="col-lg-5"><div class="glass"><div class="c-h" style="--c:var(--fire2)">{{ICON:chart-candle}}인천 연도별 건수 · 피해액</div><div class="chart" id="f-yr"></div><div class="card-foot">자료: 「화재와 인천」 2026년판 143쪽(2020–25) · 인천소방본부 화재통계(2016–19, 피해액 억 원 반올림)</div></div></div>
     <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--bad)">{{ICON:building-skyscraper}}인천 대형화재 48건 (원 크기 = 피해액 · 세로축 로그)</div><div class="chart" id="f-big"></div><div class="card-foot">자료: 「화재와 인천」 2025년판 81~82쪽, 2026년판 79~80쪽</div></div></div>
     <div class="col-lg-6"><div class="glass"><div class="c-h" style="--c:var(--cyan)">{{ICON:flag}}전국 10년 화재 · 사망 · 부상</div><div class="chart" id="f-nat"></div><div class="card-foot">자료: 소방청 발표 인용 보도 · 통계연보 요약(교안 002). 2025년(흐린 막대)은 확정 전 값 — nfds.go.kr 로 대조 필요</div></div></div>
   </div>
@@ -525,9 +525,9 @@ async function renderF(){
   const grad = (a, b) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: a}, {offset: 1, color: b}]);
   const yAx = (name, extra) => ({type: "value", name, ...AX, nameTextStyle: {color: "#8b95b5"}, ...extra});
   chart("f-yr").setOption({tooltip: {trigger: "axis"}, legend: {top: 6, textStyle: {color: "#cdd5f5"}}, grid: {left: 48, right: 52, top: 44, bottom: 30},
-    xAxis: {type: "category", data: Y, ...AX}, yAxis: [yAx("건", {min: 0}), yAx("억 원", {splitLine: {show: false}})],
-    series: [{name: "화재 건수", type: "bar", data: X.TC, barWidth: "48%", itemStyle: {borderRadius: [8, 8, 0, 0], color: grad("#ffb36b", "#a33b0c")}},
-      {name: "재산피해", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 9, data: X.TD.map(v => Math.round(v / 1e5)), lineStyle: {width: 3, color: "#47d1ff"}, itemStyle: {color: "#47d1ff"}, areaStyle: {color: "rgba(71,209,255,.12)"}}]});
+    xAxis: {type: "category", data: [...(X.Y0 || []), ...Y], ...AX}, yAxis: [yAx("건", {min: 0}), yAx("억 원", {splitLine: {show: false}})],
+    series: [{name: "화재 건수", type: "bar", data: [...(X.TC0 || []), ...X.TC], barWidth: "48%", itemStyle: {borderRadius: [8, 8, 0, 0], color: grad("#ffb36b", "#a33b0c")}},
+      {name: "재산피해", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 9, data: [...(X.TD0 || []), ...X.TD].map(v => Math.round(v / 1e5)), lineStyle: {width: 3, color: "#47d1ff"}, itemStyle: {color: "#47d1ff"}, areaStyle: {color: "rgba(71,209,255,.12)"}}]});
   const CC = {"전기": "#ffd43b", "미상": "#8b95b5", "부주의": "#ff7a2f", "화학": "#b28cff", "기계": "#47d1ff", "기타": "#3ee08f"}, cats = Object.keys(CC);
   chart("f-big").setOption({tooltip: {formatter: p => `${esc(p.data.f.d)} ${esc(p.data.f.p)}<br>${esc(p.data.f.c)} · ${esc(p.data.f.s)} · ${fmt(+(p.data.f.m / 100).toFixed(1))}억 원`},
     legend: {top: 6, type: "scroll", textStyle: {color: "#cdd5f5", fontSize: 12}, data: cats}, grid: {left: 56, right: 20, top: 64, bottom: 30},
