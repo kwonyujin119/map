@@ -63,7 +63,7 @@ section[hidden]{display:none!important}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
 .hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
 /* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
-#home .hero{height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
+#home .hero{background:rgba(6,10,24,.14);backdrop-filter:none;-webkit-backdrop-filter:none;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
 #home .hero .char{height:min(640px,calc(100dvh - 90px));min-height:380px}
 #home .hero #cloud{inset:24px 0 0 0}
 /* 배경 그림(eh 4-282 orbit · 4-283 bay, AI 생성 · 자체 제작) */
@@ -255,10 +255,9 @@ canvas.think{display:block;width:72px;height:28px}
 .cloud .ci.big::before{content:"";position:absolute;inset:-5px;border-radius:26px;padding:2px;background:conic-gradient(from var(--a),transparent 0 62%,var(--c) 82%,#fff 88%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 2.2s linear infinite;pointer-events:none}
 .cloud .ci.org{width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:18px;border-color:color-mix(in srgb,var(--c) 65%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(6,10,24,.82) 75%);box-shadow:0 0 22px -6px var(--c),inset 0 0 0 1px rgba(255,255,255,.06)}
 .cloud .ci.org img{width:44px;height:44px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
-.cloud .ci.org .tip{opacity:1;top:calc(100% + 7px);color:#e6ecff}
+.cloud .ci.org .tip,.cloud.flat .ci.org .tip{display:none}
 .cloud .ci.org.blank{cursor:default;box-shadow:none;background:rgba(6,10,24,.6)}
-.cloud .ci.org.blank .tip{color:var(--sub)}
-.cloud.flat .ci.org{width:auto;height:72px;margin:0}.cloud.flat .ci.org .tip{position:static}
+.cloud.flat .ci.org{width:auto;height:72px;margin:0}
 .cloud .ci.big svg{width:22px;height:22px}
 .cloud .ci.big b{font:900 20px var(--orb);line-height:1;background:linear-gradient(180deg,#fff 25%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
 .cloud .ci.big .tip{opacity:1;top:calc(100% + 9px);color:#e6ecff}
@@ -640,7 +639,7 @@ const ember = (() => {
 // ── 2100 · 우주 · 소방 연출 ──
 let bgLive = true; const TINT = {home: [.28, .75, 1], F: [1, .42, .12], A: [.72, .52, 1], R: [.25, .95, .55], I: [.35, .62, 1], P: [1, .68, .38]}; const tint = [.28, .75, 1], tintTo = [.28, .75, 1];
 const bgTint = sec => { tintTo.splice(0, 3, ...TINT[sec]); bgLive = sec === "home"; if(reduce) tint.splice(0, 3, ...TINT[sec]); window.dispatchEvent(new Event("bgredraw")); };
-// 우주 배경: 성운 + 별 3겹 + 아래쪽 행성(도시 불빛 · 주황 대기)을 WebGL 한 장으로 그린다(그림 파일 없음)
+// 우주 배경: 성운 · 은하수 · 별 네 겹 · 십자 빛살 별 · 나선 은하 · 별똥별 · 아래쪽 행성을 WebGL 한 장으로 그린다(그림 파일 없음)
 (() => {
   const cv = $("space"), gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "low-power"});
   if(!gl) return;
@@ -653,20 +652,32 @@ uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 C;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
-float st(vec2 uv,float s){vec2 g=uv*s,id=floor(g),f=fract(g)-.5;float r=h(id);if(r<.93)return 0.;vec2 o=vec2(h(id+1.3),h(id+7.1))-.5;float d=length(f-o*.6);return smoothstep(.07,0.,d)*(.55+.45*sin(T*(1.+r*3.)+r*40.))*(r-.93)*14.;}
-void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y,p=M*.035;vec3 c=vec3(.006,.01,.03);
-vec2 q=uv*1.4+p+vec2(T*.004,0.);float f=fbm(q*1.6+fbm(q*2.+T*.012));
-c+=vec3(.04,.2,.36)*pow(f,3.)*1.7*smoothstep(-.6,.7,uv.y+.2);
-c+=vec3(.42,.14,.03)*pow(fbm(q*1.2+5.),4.)*1.3*smoothstep(.5,-.8,uv.y);
-float au=0.;for(int i=0;i<3;i++){float fi=float(i),y0=.08+fi*.09+.07*sin(uv.x*1.7+T*.11+fi*2.1)+.06*(fbm(vec2(uv.x*1.3-T*.02,fi*3.))-.5),dy=uv.y-y0;
-au+=exp(-max(dy,0.)*5.-max(-dy,0.)*34.)*pow(fbm(vec2(uv.x*22.+fi*7.,T*.07)),2.)*1.6*(.75-fi*.2);}
-c+=mix(C,vec3(.3,1.,.75),.22)*au*.3*smoothstep(-.2,.15,uv.y);
-c+=vec3(.82,.9,1.)*(st(uv+p*.4,95.)+st(uv+p,42.)*1.3+st(uv+p*1.6,19.)*1.6);
-vec2 pc=vec2(.3+p.x*2.,-2.2);float d=length(uv-pc)-1.78,b=smoothstep(.003,-.003,d);
-vec3 pl=vec3(.008,.016,.04)+vec3(.02,.05,.1)*fbm((uv-pc)*6.);
-pl+=vec3(1.,.58,.22)*smoothstep(.72,.95,fbm((uv-pc)*30.))*smoothstep(-.4,0.,d)*.4;
-c=mix(c,pl,b);c+=vec3(1.,.42,.12)*exp(-abs(d)*60.)*.85+vec3(.2,.6,1.)*exp(-max(d,0.)*12.)*.22*step(0.,d);
-c*=1.-.3*dot(uv*.8,uv*.8);gl_FragColor=vec4(c,1.);}`;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float st(vec2 uv,float s,float th){vec2 g=uv*s,id=floor(g),f=fract(g)-.5;float r=h(id);if(r<th)return 0.;vec2 o=vec2(h(id+1.3),h(id+7.1))-.5;float d=length(f-o*.7);return smoothstep(.1,0.,d)*(.55+.45*sin(T*(1.5+r*4.)+r*50.))*(r-th)/(1.-th);}
+vec3 big(vec2 uv,float s){vec2 g=uv*s,id=floor(g),f=fract(g)-.5;float r=h(id+3.7);if(r<.8)return vec3(0.);vec2 d=f-(vec2(h(id+2.1),h(id+5.3))-.5)*.5;float l=length(d),k=(r-.8)*5.,tw=.7+.3*sin(T*(1.+r*2.)+r*30.);
+float b=.0009/(l*l+.0009)*tw+(max(0.,1.-abs(d.x)*90.)*max(0.,1.-abs(d.y)*3.2)+max(0.,1.-abs(d.y)*90.)*max(0.,1.-abs(d.x)*3.2))*.7*tw;return mix(vec3(.55,.75,1.),vec3(1.,.82,.6),h(id+9.))*b*k;}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y,p=M*.035;vec3 c=vec3(.004,.006,.02);
+// 1) 성운: 보라 · 청록 · 주황이 소용돌이치는 구름(메뉴 색 C 가 섞인다)
+vec2 q=uv*1.15+p*.6;vec2 w=vec2(fbm(q*1.4+vec2(T*.008,0.)),fbm(q*1.4+vec2(4.2,T*.01)));float f=fbm(q*2.2+w*2.4);
+vec3 neb=mix(vec3(.42,.06,.5),vec3(.04,.36,.62),smoothstep(.3,.7,w.x));neb=mix(neb,vec3(1.,.38,.1),smoothstep(.55,.85,w.y)*.55);neb=mix(neb,C,.25);
+c+=neb*pow(f,2.4)*1.45;c+=neb*pow(fbm(q*5.+w*3.),5.)*1.2;
+// 2) 은하수: 비스듬한 빛 띠 + 먼지 줄무늬 + 빽빽한 잔별
+vec2 mw=rot(.42)*(uv+p*.3);float bd=mw.y+.06*sin(mw.x*2.),band=exp(-bd*bd*10.),dust=smoothstep(.42,.7,fbm(mw*vec2(2.,9.)+3.));
+c+=vec3(.62,.58,.78)*band*(.3+.7*fbm(mw*vec2(3.,12.)))*(1.-dust*.85)*.55;c+=vec3(.9,.92,1.)*st(uv+p*.2,230.,.8)*band*1.4;
+// 3) 별 네 겹(멀수록 덜 움직임) + 십자 빛살이 있는 밝은 별
+c+=vec3(.8,.88,1.)*(st(uv+p*.3,150.,.9)*.9+st(uv+p*.6,80.,.9)*1.2+st(uv+p,38.,.93)*1.5+st(uv+p*1.5,17.,.95)*1.8);
+c+=big(uv+p*1.2,4.5)+big(uv+p*.8+7.3,7.)*.6;
+// 4) 나선 은하(오른쪽 위, 천천히 돈다)
+vec2 gp=uv-vec2(.5*R.x/R.y-.22,.3)+p*.5;gp=rot(-.5)*gp;gp.y*=2.3;gp=rot(T*.025)*gp;float gr=length(gp),ga=atan(gp.y,gp.x),arm=.5+.5*sin(ga*2.-log(gr+.001)*6.);
+c+=mix(vec3(.5,.62,1.),vec3(1.,.88,.7),exp(-gr*18.))*(exp(-gr*9.)*(.25+.75*arm)*fbm(gp*14.)*1.6+exp(-gr*45.)*1.2);
+// 5) 별똥별(약 6초마다 하나)
+float sp=fract(T/6.),sid=floor(T/6.);vec2 dir=normalize(vec2(-1.,-.42)),hp=vec2(-.2+h(vec2(sid,1.))*1.4,.25+h(vec2(sid,2.))*.35)+dir*sp*2.4,rl=uv-hp;float al=dot(rl,-dir),pe=abs(rl.x*dir.y-rl.y*dir.x);
+c+=vec3(.85,.93,1.)*step(0.,al)*smoothstep(.32,0.,al)*smoothstep(.0035,0.,pe)*smoothstep(.45,.05,sp)*1.6;
+// 6) 아래쪽 행성: 밤면 도시 불빛 · 주황 테두리 대기
+vec2 pc=vec2(.3+p.x*2.,-2.2);float d=length(uv-pc)-1.78,bb=smoothstep(.003,-.003,d);
+vec3 pl=vec3(.006,.012,.032)+vec3(.02,.05,.1)*fbm((uv-pc)*6.);pl+=vec3(1.,.58,.22)*smoothstep(.72,.95,fbm((uv-pc)*30.))*smoothstep(-.4,0.,d)*.4;
+c=mix(c,pl,bb);c+=vec3(1.,.42,.12)*exp(-abs(d)*60.)*.9+vec3(.2,.6,1.)*exp(-max(d,0.)*10.)*.3*step(0.,d);
+c*=1.-.25*dot(uv*.8,uv*.8);gl_FragColor=vec4(c,1.);}`;
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"));
