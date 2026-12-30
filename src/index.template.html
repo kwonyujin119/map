@@ -59,22 +59,22 @@ section[hidden]{display:none!important}
 .sec-h h2{margin:0;font:900 22px var(--orb);letter-spacing:.06em}
 .sec-h small{display:block;color:var(--sub);font:500 12px var(--mono);letter-spacing:.04em;margin-top:3px}
 /* 캐릭터 무대 */
-.hero{min-height:620px;overflow:hidden;perspective:1000px;display:flex;align-items:flex-end;justify-content:center;--c:var(--cyan)}
+.hero{min-height:760px;overflow:hidden;perspective:1000px;display:flex;align-items:flex-end;justify-content:center;--c:var(--cyan)}
 .hero .bg{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 82%,rgba(71,209,255,.18),transparent 70%),radial-gradient(70% 50% at 50% 100%,rgba(255,122,47,.16),transparent 70%);z-index:0}
 .hero .stage{position:absolute;left:50%;bottom:30px;width:250px;height:64px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;background:radial-gradient(closest-side,rgba(71,209,255,.6),rgba(71,209,255,.08) 70%,transparent);box-shadow:0 0 70px 14px rgba(71,209,255,.22)}
 .hero .ring{position:absolute;left:50%;bottom:22px;width:310px;height:82px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;border:1.5px dashed rgba(71,209,255,.5);animation:spin 18s linear infinite}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
-.hero .char{position:relative;height:570px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
+.hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
-.hero .name{position:absolute;top:16px;left:16px;z-index:6;padding:10px 14px 12px;border-radius:14px}
+.hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
 .hero .name b{display:block;font-weight:800;font-size:24px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .hero .name small{display:block;font:500 12px var(--mono);color:var(--cyan);letter-spacing:.14em;margin-top:4px}
 .hero .name i{display:block;width:38px;height:3px;background:linear-gradient(90deg,var(--fire),var(--fire2));margin-top:8px;border-radius:2px;box-shadow:0 0 12px var(--fire)}
-.hero .tele{position:absolute;right:20px;top:22px;z-index:6;text-align:right;font:500 12px var(--mono);color:var(--sub);line-height:1.8}
+.hero .tele{position:absolute;right:20px;top:22px;z-index:30;text-align:right;font:500 12px var(--mono);color:var(--sub);line-height:1.8}
 .hero .tele b{color:var(--ink);font-weight:500}
 .embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-@media (max-width:991px){.hero{min-height:500px}.hero .char{height:460px}}
+@media (max-width:991px){.hero{min-height:640px}.hero .char{height:480px}}
 /* 타일 */
 .kpi{padding:18px;display:flex;align-items:center;gap:14px;height:100%;--c:var(--cyan)}
 .kpi .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.01));border:1px solid var(--edge2);box-shadow:0 10px 26px -10px var(--c),inset 0 0 16px -6px var(--c)}
@@ -182,7 +182,7 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 .keys kbd{font:inherit;color:var(--ink);border:1px solid var(--edge2);border-radius:4px;padding:0 4px;background:none;box-shadow:none}
 .keys[hidden]{display:none}
 @media (hover:none),(max-width:760px){.keys{display:none}}
-@media (max-width:640px){.hero{min-height:500px}.hero .char{height:390px}.hero .name b{font-size:20px}.hero .name small{font-size:12px}.hero .tele{font-size:12px}.hero .tele .geo{display:none}.hero .ring{width:240px}}
+@media (max-width:640px){.hero{min-height:600px}.hero .char{height:430px}.hero .name b{font-size:20px}.hero .name small{font-size:12px}.hero .tele{font-size:12px}.hero .tele .geo{display:none}.hero .ring{width:240px}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ── 효과 7종: 메타볼 · 아이콘 클라우드 · 하이퍼 텍스트 · 샤인 보더 · 유리판 · 오로라(배경 셰이더) · 빛줄기 모임 ── */
@@ -215,6 +215,8 @@ canvas.meta{filter:blur(1.5px);opacity:.7;position:absolute;left:0;right:0;botto
 canvas.think{display:block;width:72px;height:28px}
 .chat:not(.busy) .thinking{display:none}
 /* 아이콘 클라우드 */
+.hero #cloud{position:absolute;inset:70px 0 0 0;height:auto}
+.cloud-hint{position:absolute;right:20px;bottom:16px;z-index:30;font:500 12px var(--mono);color:var(--sub)}
 .cloud{position:relative;height:300px;touch-action:pan-y;cursor:grab;user-select:none}
 .cloud:active{cursor:grabbing}
 .cloud .ci{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:14px;color:var(--ink);text-decoration:none;will-change:transform,opacity;
@@ -224,6 +226,14 @@ canvas.think{display:block;width:72px;height:28px}
 .cloud.flat{height:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 14px 18px;cursor:default;touch-action:auto}
 .cloud.flat .ci{position:static;margin:0;width:auto;height:72px;display:flex;flex-direction:column;gap:6px}
 .cloud.flat .ci .tip{position:static;transform:none;opacity:1;background:none;border:0;padding:0;font-size:12px;color:#c9d3ef;white-space:normal;text-align:center;line-height:1.2}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@keyframes halo{0%,100%{box-shadow:0 0 22px -4px var(--c),inset 0 0 16px -6px var(--c)}50%{box-shadow:0 0 44px 2px var(--c),inset 0 0 22px -4px var(--c)}}
+.cloud .ci.big{width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:22px;flex-direction:column;gap:2px;display:flex;align-items:center;justify-content:center;border-color:color-mix(in srgb,var(--c) 70%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),rgba(6,10,24,.75) 70%);animation:halo 2.6s ease-in-out infinite}
+.cloud .ci.big::before{content:"";position:absolute;inset:-5px;border-radius:26px;padding:2px;background:conic-gradient(from var(--a),transparent 0 62%,var(--c) 82%,#fff 88%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 2.2s linear infinite;pointer-events:none}
+.cloud .ci.big svg{width:22px;height:22px}
+.cloud .ci.big b{font:900 20px var(--orb);line-height:1;background:linear-gradient(180deg,#fff 25%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cloud .ci.big .tip{opacity:1;top:calc(100% + 9px);color:#e6ecff}
 .cloud .ci .tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(6,10,24,.9);border:1px solid var(--edge2);opacity:0;pointer-events:none;transition:opacity .2s}
 .cloud .ci:focus{opacity:1!important;z-index:99!important;outline:2px solid var(--c,var(--cyan));outline-offset:3px}
 .cloud .ci:hover,.cloud .ci:focus-visible{border-color:var(--c,var(--cyan));box-shadow:0 0 26px -4px var(--c,var(--cyan))}
@@ -250,41 +260,27 @@ canvas.think{display:block;width:72px;height:28px}
     <a class="brand" href="#home"><img src="assets/kyj.webp" alt="" width="32" height="32"><span><b>권유진</b><small>FIRE · CMD · 2100</small></span></a>
     <nav class="tabs lg" aria-label="폴더">
       <a class="tab" href="#home" style="--c:var(--cyan)" title="홈" aria-label="홈">{{ICON:home}}</a>
-      <a class="tab" href="#F" style="--c:var(--fire)" title="F · Fire Data">{{ICON:flame}}<b>F</b><span>Fire</span></a>
-      <a class="tab" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI">{{ICON:message-chatbot}}<b>A</b><span>Agent</span></a>
-      <a class="tab" href="#R" style="--c:var(--ok)" title="R · Reference">{{ICON:books}}<b>R</b><span>Ref</span></a>
-      <a class="tab" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard">{{ICON:gauge}}<b>I</b><span>ICTC</span></a>
-      <a class="tab" href="#P" style="--c:var(--fire2)" title="P · Presentation">{{ICON:presentation}}<b>P</b><span>PT</span></a>
+      <a class="tab" href="#P" style="--c:var(--fire2)" title="P · Presentation" aria-label="P · Presentation">{{ICON:presentation}}</a>
+      <a class="tab" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI" aria-label="A · Claude Agent AI">{{ICON:message-chatbot}}</a>
+      <a class="tab" href="#R" style="--c:var(--ok)" title="R · Reference" aria-label="R · Reference">{{ICON:books}}</a>
+      <a class="tab" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard" aria-label="I · ICTC DashBoard">{{ICON:gauge}}</a>
+      <a class="tab" href="#F" style="--c:var(--fire)" title="F · Fire Data" aria-label="F · Fire Data">{{ICON:flame}}</a>
     </nav>
   </div>
 </header>
 <div class="page-wrapper"><div class="page-body"><div class="container-xl" id="main">
 
 <section id="home">
-  <div class="row row-cards">
-    <div class="col-lg-4">
-      <div class="glass hero hud shine" id="hero">
-        <div class="bg" id="hero-bg"></div>
-        <canvas class="embers" id="embers"></canvas>
-        <div class="name lg"><b>권유진</b><small>INCHEON FIRE<br>INSTRUCTOR</small><i></i></div>
-        <div class="tele"><b id="clock">--:--:--</b> KST<br><span class="geo">37.45N 126.70E<br></span><span id="sys">DEPLOY · ···</span></div>
-        <div class="rays" style="--fy:91%" aria-hidden="true"><i></i><i></i><i></i></div><div class="ring"></div><div class="stage"></div><canvas class="meta" id="meta" aria-hidden="true"></canvas>
-        <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
-        <div class="sweep"></div>
-      </div>
-    </div>
-    <div class="col-lg-8">
-      <div class="row row-cards">
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#F" style="--c:var(--fire)" title="F · Fire Data — 인천 · 전국 화재 통계"><div class="ic">{{ICON:flame}}</div><div class="lt">F</div><div class="nm">Fire Data</div><div class="ds">인천 · 전국 화재 통계</div><div class="ct">48<small>대형화재</small></div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#A" style="--c:var(--vio)" title="A · Claude Agent AI — API 크레딧으로 대화"><div class="ic">{{ICON:message-chatbot}}</div><div class="lt">A</div><div class="nm">Claude Agent AI</div><div class="ds">내 API 크레딧으로 대화</div><div class="ct wait" id="h-a">{{ICON:key}}키 필요</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#R" style="--c:var(--ok)" title="R · Reference — eh 자료실"><div class="ic">{{ICON:books}}</div><div class="lt">R</div><div class="nm">Reference</div><div class="ds">eh 자료실 링크 · 그림</div><div class="ct" id="h-r">·</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#I" style="--c:var(--run)" title="I · ICTC DashBoard — 현장지휘관 대시보드"><div class="ic">{{ICON:gauge}}</div><div class="lt">I</div><div class="nm">ICTC DashBoard</div><div class="ds">현장지휘관 대시보드</div><div class="ct wait" id="h-i">·</div></a></div>
-        <div class="col-6 col-md-4"><a class="glass folder tilt" href="#P" style="--c:var(--fire2)" title="P · Presentation — 교안"><div class="ic">{{ICON:presentation}}</div><div class="lt">P</div><div class="nm">Presentation</div><div class="ds">교안 목록 · 발표</div><div class="ct" id="h-p">·</div></a></div>
-        <div class="col-6 col-md-4"><div class="glass kpi" id="kpi-deploy" title="test0 마지막 배포"><div class="ic">{{ICON:rocket}}</div><div><div class="v" id="k-deploy" style="font-size:20px">·</div><div class="l" id="l-deploy">교안 사이트 배포</div><div class="dots" id="d-deploy"></div></div></div></div>
-        <div class="col-12"><div class="glass hud" style="--c:var(--cyan)"><div class="cloud-cap"><b>LINKS</b><span class="hint-pc">끌어서 돌리기 · 눌러서 열기</span></div><div id="cloud" role="navigation" aria-label="바로 가기"></div></div></div>
-        <div class="col-12"><div class="glass jobs hud" id="status"><h3>{{ICON:robot}}자동 작업</h3><div id="st-list"><a>불러오는 중…</a></div></div></div>
-      </div>
-    </div>
+  <div class="glass hero hud shine" id="hero">
+    <div class="bg" id="hero-bg"></div>
+    <canvas class="embers" id="embers"></canvas>
+    <div class="name lg"><b>권유진</b><small>INCHEON FIRE<br>INSTRUCTOR</small><i></i></div>
+    <div class="tele"><b id="clock">--:--:--</b> KST<br><span class="geo">37.45N 126.70E<br></span><span id="sys">DEPLOY · ···</span></div>
+    <div class="rays" style="--fy:91%" aria-hidden="true"><i></i><i></i><i></i></div><div class="ring"></div><div class="stage"></div><canvas class="meta" id="meta" aria-hidden="true"></canvas>
+    <img class="char" id="char" src="assets/kyj.webp" alt="권유진 교관" width="700" height="2036" decoding="async" fetchpriority="high">
+    <div id="cloud" role="navigation" aria-label="바로 가기"></div>
+    <div class="hint-pc cloud-hint">끌어서 돌리기 · 눌러서 열기</div>
+    <div class="sweep"></div>
   </div>
 </section>
 
@@ -410,23 +406,23 @@ const STATE_KO = {ok: "성공", run: "진행 중", bad: "실패", none: "기록 
 
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
 function renderHome(d){
-  $("h-p").innerHTML = d.decks ? `${d.decks.length}<small>교안</small>` : errIc(d.errors.decks);
+  ($("h-p") || {}).innerHTML = d.decks ? `${d.decks.length}<small>교안</small>` : errIc(d.errors.decks);
   const latest = {};
   for(const r of d.runs || []){ if(/probe/i.test(r.name)) continue; if(!latest[r.name] || new Date(r.at) > new Date(latest[r.name].at)) latest[r.name] = r; }
   const dep = latest["Deploy to GitHub Pages"];
   if(dep){
     const s = state(dep);
-    $("kpi-deploy").style.setProperty("--c", COLOR[s]);
-    $("k-deploy").textContent = STATE_KO[s];
-    $("l-deploy").textContent = `교안 사이트 배포 · ${ago(dep.at)}`;
+    $("kpi-deploy")?.style.setProperty("--c", COLOR[s]);
+    ($("k-deploy") || {}).textContent = STATE_KO[s];
+    ($("l-deploy") || {}).textContent = `교안 사이트 배포 · ${ago(dep.at)}`;
     $("sys").textContent = `DEPLOY · ${STATE_KO[s]} ${ago(dep.at)}`;
-    $("kpi-deploy").title = `test0 마지막 배포: ${STATE_KO[s]} · ${new Date(dep.at).toLocaleString("ko-KR")}`;
-    $("d-deploy").innerHTML = (d.runs || []).filter(r => r.name === dep.name).slice(0, 6).map(r => `<b class="on" style="--c:${COLOR[state(r)]}"></b>`).join("");
-  } else $("k-deploy").innerHTML = errIc(d.errors.runs || "기록 없음");
+    if($("kpi-deploy")) $("kpi-deploy").title = `test0 마지막 배포: ${STATE_KO[s]} · ${new Date(dep.at).toLocaleString("ko-KR")}`;
+    ($("d-deploy") || {}).innerHTML = (d.runs || []).filter(r => r.name === dep.name).slice(0, 6).map(r => `<b class="on" style="--c:${COLOR[state(r)]}"></b>`).join("");
+  } else ($("k-deploy") || {}).innerHTML = errIc(d.errors.runs || "기록 없음");
   const iconFor = n => /deploy/i.test(n) ? "rocket" : /morning/i.test(n) ? "sun" : /strategy/i.test(n) ? "chess-knight" : /market/i.test(n) ? "chart-candle" : /study/i.test(n) ? "book" : /guestbook/i.test(n) ? "notebook" : "robot";
   const rows = Object.values(latest).sort((a, b) => (state(b) === "bad") - (state(a) === "bad") || new Date(b.at) - new Date(a.at));
   const week = d.commits ? d.commits.filter(t => Date.now() - new Date(t) < 7 * 864e5).length : null;
-  $("st-list").innerHTML = (d.runs ? rows.map(r => { const s = state(r); return `<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICONS[iconFor(r.name)]}<span>${esc(r.name)}</span><span class="st ${s}">${STATE_KO[s]}</span><time datetime="${esc(r.at)}" title="${new Date(r.at).toLocaleString("ko-KR")}">${ago(r.at)}</time></a>`; }).join("") : `<a>${errIc(d.errors.runs)} 작업 기록을 못 받았습니다</a>`)
+  ($("st-list") || {}).innerHTML = (d.runs ? rows.map(r => { const s = state(r); return `<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICONS[iconFor(r.name)]}<span>${esc(r.name)}</span><span class="st ${s}">${STATE_KO[s]}</span><time datetime="${esc(r.at)}" title="${new Date(r.at).toLocaleString("ko-KR")}">${ago(r.at)}</time></a>`; }).join("") : `<a>${errIc(d.errors.runs)} 작업 기록을 못 받았습니다</a>`)
     + (week != null ? `<a href="https://github.com/kwonyujin119/test0/commits/main" target="_blank" rel="noopener">${ICONS["git-commit"]}<span>test0 커밋 (7일)</span><time>${week}회</time></a>` : "");
 }
 
@@ -561,7 +557,7 @@ function more(){
 
 // ── I: 교관 PC 의 파일을 i/index.html 로 올리면 여기 그대로 보인다 ──
 let iOk = null;
-async function checkI(){ if(iOk === null){ try{ iOk = (await fetch("i/index.html", {method: "HEAD"})).ok; }catch(e){ iOk = false; } } $("h-i").innerHTML = iOk ? ICONS["circle-check"] + "열림" : ICONS.clock + "준비 중"; return iOk; }
+async function checkI(){ if(iOk === null){ try{ iOk = (await fetch("i/index.html", {method: "HEAD"})).ok; }catch(e){ iOk = false; } } ($("h-i") || {}).innerHTML = iOk ? ICONS["circle-check"] + "열림" : ICONS.clock + "준비 중"; return iOk; }
 async function renderI(){
   const ok = await checkI();
   $("i-body").innerHTML = ok ? `<div class="glass hud shine iwrap" style="--c:var(--run)"><div class="rays" style="--fy:0%" aria-hidden="true"><i></i><i></i><i></i></div><iframe class="full" src="i/index.html" title="현장지휘관 대시보드" loading="lazy"></iframe><span class="sb" aria-hidden="true"></span></div><div class="text-end mt-2"><a class="chip" href="i/index.html" target="_blank" rel="noopener">새 창으로</a></div>`
@@ -741,18 +737,20 @@ function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glo
 function iconCloud(el, items, {words = false} = {}){
   el.classList.add("cloud"); if(words) el.classList.add("words");
   const flat = matchMedia("(hover: none)").matches;
-  el.innerHTML = items.map((it, i) => `<a class="ci" href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" draggable="false" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
-  if(flat){ el.classList.add("flat"); return () => {}; }
+  el.innerHTML = items.map((it, i) => `<a class="ci${it.big ? " big" : ""}" href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" draggable="false" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
   const nodes = [...el.children], N = nodes.length;
-  const P = nodes.map((_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; return [Math.cos(t) * r, y, Math.sin(t) * r]; });
-  let ax = -.25, ay = 0, vx = 0, vy = .0045, hold = false, drag = null, moved = 0, run = false;
+  // 큰 아이콘은 구 위에 고르게 흩어 놓는다
+  const bigs = items.map((it, i) => it.big ? i : -1).filter(i => i >= 0), rest = items.map((it, i) => it.big ? -1 : i).filter(i => i >= 0), slot = [];
+  for(let k = 0, b = 0, r = 0; k < N; k++) slot[(b < bigs.length && k % Math.round(N / bigs.length) === Math.round(N / bigs.length / 2)) ? bigs[b++] : rest[r++] ?? bigs[b++]] = k;
+  const P = nodes.map((_, j) => { const i = slot[j] ?? j, y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; return [Math.cos(t) * r, y, Math.sin(t) * r]; });
+  let ax = -.22, ay = 0, vx = 0, vy = .01, hold = false, drag = null, moved = 0, run = false;
   const draw = () => {
-    const RX = Math.min(el.clientWidth * .4, 420), RY = el.clientHeight * .38, cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
+    const RX = Math.min(el.clientWidth * .42, 520), RY = el.clientHeight * .4, cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
     nodes.forEach((n, i) => { const [x, y, z] = P[i], x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx, k = (z2 + 1) / 2;
-      n.style.transform = `translate3d(${x1 * RX - (words ? n.offsetWidth / 2 : 0)}px,${y2 * RY - (words ? n.offsetHeight / 2 : 0)}px,0) scale(${.62 + .5 * k})`; n.style.opacity = .28 + .72 * k; n.style.zIndex = 10 + Math.round(k * 10); });
+      n.style.transform = `translate3d(${x1 * RX - (words ? n.offsetWidth / 2 : 0)}px,${y2 * RY - (words ? n.offsetHeight / 2 : 0)}px,0) scale(${.62 + .5 * k})`; n.style.opacity = .28 + .72 * k; n.style.zIndex = 4 + Math.round(k * 20); });
   };
   let lt = 0;
-  const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .0045) vy *= .97; } draw(); };
+  const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < 33) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .01) vy *= .97; else if(Math.abs(vy) < .01) vy = Math.sign(vy || 1) * .01; } draw(); };
   el.addEventListener("pointerenter", () => hold = true); el.addEventListener("pointerleave", () => { hold = false; });
   el.addEventListener("focusin", () => hold = true); el.addEventListener("focusout", () => hold = false);
   el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId, cap: false}; moved = 0; });
@@ -765,9 +763,10 @@ function iconCloud(el, items, {words = false} = {}){
   return start;
 }
 
-// 홈 아이콘 클라우드: 교안 도구 8 + eh 자료실 6
+// 홈 아이콘 클라우드: 폴더 5(크게) + 교안 도구 8 + eh 자료실 6
 const EHV = v => `https://kwonyujin119.github.io/eh/#view=${v}`;
 const homeCloud = iconCloud($("cloud"), [
+  ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
   ...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
   ...[["trucks", "firetruck", "소방차 그림", "var(--fire)"], ["firefighters", "helmet", "소방관 그림", "var(--fire2)"], ["symbols", "shield-star", "심벌", "var(--run)"], ["made", "cube", "만든 이미지", "var(--vio)"], ["fx", "atom", "3D · 효과", "var(--cyan)"], ["links", "link", "링크 모음", "var(--ok)"]].map(([v, ic, label, c]) => ({href: EHV(v), html: ICONS[ic], label, c, ext: 1})),
 ]);
@@ -777,9 +776,9 @@ function setBusy(on){ const c = document.querySelector(".chat"); c.classList.tog
 
 // 시작: 화면을 먼저 그리고, 데이터는 나중에 채운다
 show();
-fetch(`${EH}/data/references.json`).then(r => r.json()).then(d => { $("h-r").innerHTML = `${d.items.length}<small>링크</small>`; }).catch(() => {});
+fetch(`${EH}/data/references.json`).then(r => r.json()).then(d => { ($("h-r") || {}).innerHTML = `${d.items.length}<small>링크</small>`; }).catch(() => {});
 checkI();
-if(localStorage.getItem("map-claude-key")) $("h-a").innerHTML = ICONS.key + "키 저장됨";
+if(localStorage.getItem("map-claude-key")) ($("h-a") || {}).innerHTML = ICONS.key + "키 저장됨";
 load(false).then(d => { D = d; renderHome(d); if(!$("P").hidden && !done.P) done.P = renderP(d); });
 </script>
 </body>
