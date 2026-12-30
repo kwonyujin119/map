@@ -2,21 +2,28 @@
 
 권유진 대시보드 — https://kwonyujin119.github.io/map/
 
-`kwonyujin119/test0` 의 교안 · 문서 · 커밋 · 자동 작업(Actions) 상태를 글자 없이 아이콘 · 숫자 · 3D 차트로 보여 줍니다. 마우스를 올리면 이름과 값이 나옵니다.
+폴더 다섯 개(주소 끝 `#F` `#A` `#R` `#I` `#P`):
 
-## 쓴 공개 라이브러리(저장소 안 `vendor/` 에 그대로 넣음, CDN 없음)
+| 폴더 | 내용 | 자료 |
+|---|---|---|
+| F · Fire Data | 인천 화재 통계 2020–2025(소방서별 3D, 연도별, 대형화재 48건) · 전국 10년 | `data/fire.json` (test0 교안 1002 · 002 에서 옮김) |
+| A · Claude Agent AI | 내 Claude API 키로 대화(Opus 5.6 · Sonnet 5.6 · Haiku 5.5) | 키는 브라우저 localStorage 에만 저장, 요청은 api.anthropic.com 으로만 |
+| R · Reference | eh 자료실의 링크 124개 · 이미지 | kwonyujin119.github.io/eh/data/*.json 을 그때그때 읽음 |
+| I · ICTC DashBoard | 현장지휘관 대시보드 v29 공개용 | `i/index.html` 로 올리면 그대로 보임(아직 없음) |
+| P · Presentation | test0 교안 · 문서 · 커밋 | 공개 GitHub API(비로그인 시간당 60회, 5분 기억) |
 
-| 라이브러리 | GitHub ★(2026-12-30) | 라이선스 | 쓰는 곳 |
+## 쓴 공개 라이브러리(`vendor/`, CDN 없음)
+
+| 라이브러리 | ★(2026-12-30) | 라이선스 | 쓰는 곳 |
 |---|---|---|---|
-| [Tabler](https://github.com/tabler/tabler) 1.8.2 | 42k | MIT | 대시보드 기본 스타일(어두운 테마) |
-| [Tabler Icons](https://github.com/tabler/tabler-icons) 3.56.0 | — | MIT | 아이콘(페이지 안에 SVG 로 넣음) |
-| [Apache ECharts](https://github.com/apache/echarts) 6.1.0 | 68k | Apache-2.0 | 차트 |
-| [ECharts GL](https://github.com/ecomfe/echarts-gl) 2.1.0 | 2.7k | BSD-3-Clause | 3D 막대 차트 |
+| [Tabler](https://github.com/tabler/tabler) 1.8.2 | 42k | MIT | 화면 틀(가로 내비 · 카드 · 격자). 쓰는 규칙만 남김 |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) 3.56.0 | 20k+ | MIT | 아이콘(페이지 안 SVG) |
+| [Apache ECharts](https://github.com/apache/echarts) 6.1.0 | 68k | Apache-2.0 | 차트(F · P 를 열 때만 불러옴) |
+| [ECharts GL](https://github.com/ecomfe/echarts-gl) 2.1.0 | 2.7k | BSD-3-Clause | 3D 막대 |
+| [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) 1.25.0 | — | MIT | A 채팅(A 를 열 때만 불러옴) |
 
-## 고치는 법
+## 다시 만드는 법
 
-`src/index.template.html` 을 고친 뒤 Tabler Icons 의 outline 폴더를 주고 `python3 src/build.py <icons/outline 폴더>` 를 실행하면 `index.html` 이 다시 만들어집니다.
-
-## 데이터
-
-브라우저가 공개 GitHub API 와 test0 의 Pages 파일에서 직접 읽습니다(서버 · 키 없음). 5분 동안 기억해 둡니다. GitHub 비로그인 조회 한도는 시간당 60회입니다.
+- `src/index.template.html` 을 고친 뒤 `python3 src/build.py <tabler-icons/icons/outline 폴더>` → `index.html`
+- CSS 줄이기: `node src/purge.mjs vendor/tabler-1.8.2.min.css index.html vendor/tabler.purged.css` (purgecss 필요)
+- 채팅 묶음: `npx esbuild src/chat.js --bundle --format=esm --minify --outfile=vendor/claude-chat.js` (@anthropic-ai/sdk 필요)
