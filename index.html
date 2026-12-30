@@ -225,6 +225,7 @@ canvas.think{display:block;width:72px;height:28px}
 .cloud.flat .ci{position:static;margin:0;width:auto;height:72px;display:flex;flex-direction:column;gap:6px}
 .cloud.flat .ci .tip{position:static;transform:none;opacity:1;background:none;border:0;padding:0;font-size:12px;color:#c9d3ef;white-space:normal;text-align:center;line-height:1.2}
 .cloud .ci .tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(6,10,24,.9);border:1px solid var(--edge2);opacity:0;pointer-events:none;transition:opacity .2s}
+.cloud .ci:focus{opacity:1!important;z-index:99!important;outline:2px solid var(--c,var(--cyan));outline-offset:3px}
 .cloud .ci:hover,.cloud .ci:focus-visible{border-color:var(--c,var(--cyan));box-shadow:0 0 26px -4px var(--c,var(--cyan))}
 .cloud .ci:hover .tip,.cloud .ci:focus-visible .tip{opacity:1}
 .cloud.words .ci{display:inline-flex;align-items:baseline;width:auto;height:auto;margin:0;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;transform-origin:0 0}
@@ -740,7 +741,7 @@ function metaballs(cv, {n = 7, core = [255, 122, 47], hot = [255, 214, 140], glo
 function iconCloud(el, items, {words = false} = {}){
   el.classList.add("cloud"); if(words) el.classList.add("words");
   const flat = matchMedia("(hover: none)").matches;
-  el.innerHTML = items.map((it, i) => `<a class="ci" href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
+  el.innerHTML = items.map((it, i) => `<a class="ci" href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ""} aria-label="${esc(it.label)}" draggable="false" data-i="${i}" style="--c:${it.c || "var(--cyan)"}">${it.html}${words ? "" : `<span class="tip">${esc(it.label)}</span>`}</a>`).join("");
   if(flat){ el.classList.add("flat"); return () => {}; }
   const nodes = [...el.children], N = nodes.length;
   const P = nodes.map((_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; return [Math.cos(t) * r, y, Math.sin(t) * r]; });
@@ -757,14 +758,14 @@ function iconCloud(el, items, {words = false} = {}){
   el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId, cap: false}; moved = 0; });
   el.addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); if(moved > 6 && !drag.cap){ try{ el.setPointerCapture(drag.id); }catch(_){} drag.cap = true; } ay += dx * .008; ax -= dy * .008; vy = dx * .0012 || vy; vx = -dy * .0012; drag.x = e.clientX; drag.y = e.clientY; draw(); });
   const end = () => { drag = null; }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-  el.addEventListener("click", e => { if(moved > 6){ e.preventDefault(); e.stopPropagation(); } }, true);
+  el.addEventListener("click", e => { if(moved > 6 && e.detail){ e.preventDefault(); e.stopPropagation(); } moved = 0; }, true);
   const start = () => { draw(); if(reduce || run || !el.offsetParent) return; run = true; requestAnimationFrame(tick); };
   el._go = start; io?.observe(el);
   document.addEventListener("visibilitychange", start); addEventListener("resize", draw);
   return start;
 }
 
-// 홈 아이콘 클라우드: 폴더 5 + 교안 도구 8 + eh 자료실 6
+// 홈 아이콘 클라우드: 교안 도구 8 + eh 자료실 6
 const EHV = v => `https://kwonyujin119.github.io/eh/#view=${v}`;
 const homeCloud = iconCloud($("cloud"), [
   ...[["https://kwonyujin119.github.io/test0/", "layout-dashboard", "교안 목록"], ["https://kwonyujin119.github.io/test0/editor.html", "edit", "교안 편집기"], ["https://kwonyujin119.github.io/test0/present.html", "player-play", "발표"], ["https://kwonyujin119.github.io/test0/quiz.html", "help-hexagon", "퀴즈"], ["https://kwonyujin119.github.io/test0/videos.html", "movie", "영상"], ["https://kwonyujin119.github.io/eh/", "photo", "eh 자료실"], ["https://github.com/kwonyujin119/test0", "brand-github", "GitHub test0"], ["https://github.com/kwonyujin119/map", "sparkles", "GitHub map"]].map(([href, ic, label]) => ({href, html: ICONS[ic], label, ext: 1})),
