@@ -66,6 +66,10 @@ section[hidden]{display:none!important}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
 .hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
+/* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
+#home .hero{height:calc(100vh - 110px);height:calc(100dvh - 110px);min-height:440px}
+#home .hero .char{height:min(600px,calc(100dvh - 150px));min-height:380px}
+#home .hero #cloud{inset:24px 0 0 0}
 .hero .sweep{position:absolute;left:0;right:0;height:120px;top:-120px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(71,209,255,.10),rgba(71,209,255,.28) 50%,transparent 52%);mix-blend-mode:screen;animation:sweep 1.6s var(--ease) .3s 1 both}
 @keyframes sweep{0%{top:-120px}100%{top:105%}}
 .hero .name{position:absolute;top:16px;left:16px;z-index:30;padding:10px 14px 12px;border-radius:14px}
