@@ -27,3 +27,11 @@
 - `src/index.template.html` 을 고친 뒤 `python3 src/build.py <tabler-icons/icons/outline 폴더>` → `index.html`
 - CSS 줄이기: `node src/purge.mjs vendor/tabler-1.8.2.min.css index.html vendor/tabler.purged.css` (purgecss 필요)
 - 채팅 묶음: `npx esbuild src/chat.js --bundle --format=esm --minify --outfile=vendor/claude-chat.js` (@anthropic-ai/sdk 필요)
+
+## 2100 디자인 (v3)
+
+- 우주 배경: WebGL 셰이더 한 장(성운 · 별 3겹 · 주황 대기 행성). 그림 파일 없음, 마우스로 시차, 탭이 숨으면 멈춤, 30fps 제한.
+- 글꼴: Orbitron 700/900 · JetBrains Mono 500 (SIL OFL 1.1, `vendor/fonts/`).
+- 효과: 유리 판 + 마우스를 따라가는 빛, HUD 모서리, 폴더 타일 테두리 빔, 캐릭터 둘레 3D 궤도 구슬, 스캔 빛, 제목 글자 스크램블, 독 확대, 화면 전환(View Transitions), 단축키 H F A R I P.
+- 효과 기법 출처: eh 허브 「3D·효과」 탭(보더 빔 5-46, 독 확대 5-47, 텍스트 스크램블 5-52, 레이더 스캔 5-73, 궤도 아이콘 5-71, 스포트라이트 카드 5-78).
+- `prefers-reduced-motion` 이면 모두 멈춘 화면.
