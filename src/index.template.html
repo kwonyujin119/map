@@ -89,7 +89,7 @@ html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
 .fab.open .fab-menu > *:hover,.fab.open .fab-menu > *:focus-visible{transform:translate(var(--x),var(--y)) scale(1.12)}
 /* 잠금: 잠그면 해제 전까지 모든 링크 · 아이콘 · 단축키가 멈춘다 */
 .fab-menu > .fab-lock{font:inherit;cursor:pointer;padding:0}
-.fab-lock b{font:800 10px var(--font,inherit)!important}
+.fab-lock svg{width:24px!important;height:24px!important}
 .fab-lock .lk-on{display:none}
 html[data-lock] .fab-lock{--c:#ff5a5a!important}html[data-lock] .fab-lock .lk-on{display:contents}html[data-lock] .fab-lock .lk-off{display:none}
 html[data-lock] .fab-btn{color:#ff5a5a;border-color:rgba(255,90,90,.6);box-shadow:0 0 28px -4px #ff5a5a,inset 0 1px 0 rgba(255,255,255,.3)}
@@ -318,7 +318,7 @@ canvas.think{display:block;width:72px;height:28px}
     <a href="#R" style="--c:var(--ok)" title="R · Reference" aria-label="R · Reference">{{ICON:books}}<b>R</b></a>
     <a href="#I" style="--c:var(--run)" title="I · ICTC DashBoard" aria-label="I · ICTC DashBoard">{{ICON:gauge}}<b>I</b></a>
     <a href="#F" style="--c:var(--fire)" title="F · Fire Data" aria-label="F · Fire Data">{{ICON:flame}}<b>F</b></a>
-    <button type="button" class="fab-lock" id="fab-lock" style="--c:#c9d3ef" title="잠그기" aria-label="잠그기" aria-pressed="false"><span class="lk-off">{{ICON:lock-open}}</span><span class="lk-on">{{ICON:lock}}</span><b>잠금</b></button>
+    <button type="button" class="fab-lock" id="fab-lock" style="--c:#c9d3ef" title="잠그기" aria-label="잠그기" aria-pressed="false"><span class="lk-off">{{ICON:lock-open}}</span><span class="lk-on">{{ICON:lock}}</span></button>
   </nav>
   <button type="button" class="fab-btn" id="fab-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="fab-menu">{{ICON:home}}</button>
 </div>
