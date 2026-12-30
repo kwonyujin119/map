@@ -56,8 +56,10 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .tilt{transform-style:preserve-3d;transition:transform .35s var(--ease)}
 .tilt>*{transform:translateZ(24px)}
 section[hidden]{display:none!important}
-.enter>*{animation:rise .4s var(--ease) both}
-.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}
+.glass.ref,.glass.deck{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,15,34,.82)}
+#r-list>div,#p-list>div:not(.band-h){content-visibility:auto;contain-intrinsic-size:auto 96px}
+.enter>*{animation:rise .22s var(--ease) both}
+.enter>*:nth-child(2){animation-delay:.02s}.enter>*:nth-child(3){animation-delay:.04s}.enter>*:nth-child(4){animation-delay:.06s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .sec-h{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
 .sec-h .lt{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font:900 24px var(--orb);color:#050814;background:linear-gradient(145deg,#fff 0%,var(--c) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 12px 34px -8px var(--c)}
@@ -258,7 +260,7 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
 .keys[hidden]{display:none}
 @media (hover:none),(max-width:760px){.keys{display:none}}
 @media (max-width:640px){.hero{min-height:600px}.hero .char{height:430px}.hero .name b{font-size:20px}.hero .name small{font-size:12px}.hero .tele{font-size:12px}.hero .tele .geo{display:none}.hero .ring{width:240px}}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ── 효과 7종: 메타볼 · 아이콘 클라우드 · 하이퍼 텍스트 · 샤인 보더 · 유리판 · 오로라(배경 셰이더) · 빛줄기 모임 ── */
 /* 유리판(리퀴드 글래스): 굴절은 Chromium 에서만, 나머지는 흐림 + 반사광 */
@@ -460,17 +462,16 @@ async function j(url){
 const errIc = msg => `<span class="err-ic" title="${esc(msg)}">!</span>`;
 
 // ── 홈 · P 데이터(GitHub, 5분 기억) ──
-async function load(force){
+async function load(force, part){
   if(!force){ try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if(c && Date.now() - c.at < CACHE_MS) return c; }catch(e){} }
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const tasks = {
     decks: j(`${API}/contents/decks?ref=main`).then(a => a.filter(f => f.type === "file" && f.name.endsWith(".json")).map(f => f.name.slice(0, -5))),
     commits: (async () => { const all = []; for(let p = 1; p <= 6; p++){ const part = await j(`${API}/commits?sha=main&since=${since}&per_page=100&page=${p}`); all.push(...part.map(c => c.commit.author.date)); if(part.length < 100) break; } return all; })(),
-    runs: j(`${API}/actions/runs?per_page=100`).then(r => r.workflow_runs.map(w => ({name: w.name, s: w.status, c: w.conclusion, at: w.created_at, url: w.html_url}))),
     docs: j(`${SITE}/documents/index.json?t=${Date.now()}`).then(d => (d.items || []).length),
   };
   const out = {at: Date.now(), errors: {}};
-  await Promise.all(Object.entries(tasks).map(([k, p]) => p.then(v => { out[k] = v; }).catch(e => { out.errors[k] = e.message; })));
+  await Promise.all(Object.entries(tasks).map(([k, p]) => p.then(v => { out[k] = v; }).catch(e => { out.errors[k] = e.message; }).then(() => { if(k === "decks") part?.(out); })));
   try{ localStorage.setItem(CACHE_KEY, JSON.stringify(out)); }catch(e){}
   return out;
 }
@@ -514,8 +515,8 @@ function renderHome(d){
 const BAND_C = {0: "#47d1ff", 100: "#ff7a2f", 200: "#ffd43b", 300: "#3ee08f", 400: "#5aa9ff", 500: "#b28cff", 600: "#ff6bb5", 700: "#2fe0d0", 800: "#c8f25a", 900: "#ff5468", 1000: "#ffb36b", 2000: "#e6ecff"};
 async function renderP(d){
   if(d.decks) countUp($("k-decks"), d.decks.length); else $("k-decks").innerHTML = errIc(d.errors.decks);
-  if(typeof d.docs === "number") countUp($("k-docs"), d.docs); else $("k-docs").innerHTML = errIc(d.errors.docs);
-  if(d.commits) countUp($("k-week"), d.commits.filter(t => Date.now() - new Date(t) < 7 * 864e5).length); else $("k-week").innerHTML = errIc(d.errors.commits);
+  if(typeof d.docs === "number") countUp($("k-docs"), d.docs); else if(d.errors.docs) $("k-docs").innerHTML = errIc(d.errors.docs);
+  if(d.commits) countUp($("k-week"), d.commits.filter(t => Date.now() - new Date(t) < 7 * 864e5).length); else if(d.errors.commits) $("k-week").innerHTML = errIc(d.errors.commits);
   if(d.decks){
     const band = n => n < 0 ? -1 : n >= 1000 ? Math.floor(n / 1000) * 1000 : Math.floor(n / 100) * 100;
     const sorted = [...d.decks].sort((a, b) => deckNo(b) - deckNo(a)), cnt = {};
@@ -653,9 +654,16 @@ function show(){
   hyper(cur.querySelector(".sec-h h2"));
   const first = cur.querySelector(".row");
   if(first){ first.classList.remove("enter"); void first.offsetWidth; first.classList.add("enter"); }
-  requestAnimationFrame(() => Object.values(charts).forEach(c => c.resize()));
+  if(sec === "F") requestAnimationFrame(() => Object.values(charts).forEach(c => { const d = c.getDom(); if(d.clientWidth && (d.clientWidth !== c.getWidth() || d.clientHeight !== c.getHeight())) c.resize(); }));
 }
-addEventListener("hashchange", () => { if(document.startViewTransition && !reduce){ const t = document.startViewTransition(show); t.ready.catch(() => {}); t.finished.catch(() => {}); } else show(); });
+addEventListener("hashchange", show);
+// 한가할 때 미리 받아 두기: 첫 이동에서 기다리지 않게 차트 부품 · 화재 자료 · 자료실 목록을 받아 두고 교안 목록을 그려 둔다(데이터 절약 모드면 하지 않음)
+const idle = (f, t) => window.requestIdleCallback ? requestIdleCallback(f, {timeout: t}) : setTimeout(f, t);
+function warm(){
+  if(navigator.connection?.saveData) return;
+  idle(() => { need("vendor/echarts-6.1.0.min.js").catch(() => { delete loaded["vendor/echarts-6.1.0.min.js"]; }); fetch("data/fire.json").catch(() => {}); fetch(`${EH}/data/gallery.json`).catch(() => {}); }, 1000);
+  idle(() => { if(D && !done.P) showP(D, true); }, 2500);
+}
 
 // ── 3D 기울이기 · 불티 ──
 function tilt(el, max){
@@ -1119,7 +1127,7 @@ function lockToast(msg = "잠겨 있습니다 · 자물쇠를 눌러 해제"){ l
     for(const k of [0, .25, -.25, .5, -.5, .75, -.75]){ const p = arc(b0 + k); if(fits(p)){ pts = p; break; } }
     if(!pts){ const up = cy > innerHeight / 2, side = cx > innerWidth / 2 ? -1 : 1, rows = Math.max(1, Math.floor(((up ? cy : innerHeight - cy) - 40) / 58));
       pts = items.map((_, i) => [side * Math.floor(i / rows) * 58, (up ? -1 : 1) * (i % rows + 1) * 58]); }
-    items.forEach((a, i) => { a.style.setProperty("--x", pts[i][0] + "px"); a.style.setProperty("--y", pts[i][1] + "px"); a.style.transitionDelay = (reduce ? 0 : i * 30) + "ms"; }); };
+    items.forEach((a, i) => { a.style.setProperty("--x", pts[i][0] + "px"); a.style.setProperty("--y", pts[i][1] + "px"); a.style.transitionDelay = (reduce ? 0 : i * 12) + "ms"; }); };
   const setOpen = on => { fan(); fab.classList.toggle("open", on); menu.hidden = !on; btn.setAttribute("aria-expanded", on); btn.setAttribute("aria-label", on ? "홈으로" : "메뉴 열기"); };
   let d = null;
   btn.addEventListener("pointerdown", e => { d = {x: e.clientX, y: e.clientY, ox: fab.getBoundingClientRect().left, oy: fab.getBoundingClientRect().top, moved: 0, id: e.pointerId}; });
@@ -1139,7 +1147,11 @@ show();
 fetch(`${EH}/data/references.json`).then(r => r.json()).then(d => { ($("h-r") || {}).innerHTML = `${d.items.length}<small>링크</small>`; }).catch(() => {});
 checkI();
 if(localStorage.getItem("map-claude-key")) ($("h-a") || {}).innerHTML = ICONS.key + "키 저장됨";
-load(false).then(d => { D = d; renderHome(d); if(!$("P").hidden && !done.P) done.P = renderP(d); });
+// 교안: 지난번에 받아 둔 목록을 바로 쓰고, 새 목록은 뒤에서 받아 바뀌었을 때만 다시 그린다
+const showP = (d, pre) => { D = d; if(pre || done.P || !$("P").hidden) done.P = renderP(d).catch(e => { console.error(e); done.P = null; }); };
+try{ const old = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if(old?.decks) showP(old); }catch(_){}
+load(false, d => { if(!D) showP(d); }).then(d => { const same = D && D !== d && d.decks && JSON.stringify([D.decks, D.docs, D.commits?.length]) === JSON.stringify([d.decks, d.docs, d.commits?.length]); if(!d.decks && D?.decks) return; renderHome(d); if(same) D = d; else showP(d); });
+if(document.readyState === "complete") warm(); else addEventListener("load", warm);
 </script>
 <script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
