@@ -9,6 +9,9 @@ import java.io.InputStream;
 public final class HoodEar {
     public static final int RATE = 16000, WIN = 17600, HOP = 1280;
     private static final int FRAME = 400, STEP = 160, NFFT = 512, MEL = 40, FRAMES = (WIN - FRAME) / STEP + 1;
+    private static final float QUIET = 40;      // 16비트 소리의 세기. 조용한 방의 잡음보다 크고 먼 말소리보다 작다
+    private final float[] loud = new float[WIN / HOP + 1];
+    private int at;
     private final float[][] fb = new float[MEL][];
     private final int[] fb0 = new int[MEL];
     private final float[] hann = new float[FRAME];
@@ -45,10 +48,12 @@ public final class HoodEar {
     /** 새 소리 HOP(80ms) 만큼을 넣고 지금 점수를 돌려준다. */
     public float push(short[] pcm) {
         System.arraycopy(ring, HOP, ring, 0, WIN - HOP);
-        for (int i = 0; i < HOP; i++) ring[WIN - HOP + i] = pcm[i] / 32768f;
+        double e = 0; for (int i = 0; i < HOP; i++) { ring[WIN - HOP + i] = pcm[i] / 32768f; e += (double) pcm[i] * pcm[i]; }
+        loud[at = (at + 1) % loud.length] = (float) Math.sqrt(e / HOP);
         int nw = HOP / STEP; System.arraycopy(mel, nw, mel, 0, FRAMES - nw);
         for (int i = FRAMES - nw; i < FRAMES; i++) mel[i] = frame(i * STEP);
-        return score();
+        float top = 0; for (float v : loud) if (v > top) top = v;
+        return top < QUIET ? 0 : score();      // 거의 아무 소리도 없으면 계산하지 않는다(헛들음 방지, 배터리 절약)
     }
     private float[] frame(int at) {
         java.util.Arrays.fill(re, 0); java.util.Arrays.fill(im, 0);
