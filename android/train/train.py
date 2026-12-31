@@ -31,8 +31,29 @@ def noise(n):
     return (w/(w.std()+1e-9)).astype('f4')
 def warp(x):
     r=rng.uniform(.86,1.16);n=int(len(x)/r);return np.interp(np.arange(n)*r,np.arange(len(x)),x).astype('f4')
+def sound():      # 말이 아닌 소리: 신호음 · 벨 · 사이렌 · 가락 · 두드림 · 바람
+    k=rng.integers(7);t=np.arange(WIN)/SR;y=np.zeros(WIN)
+    if k<=1:
+        f=np.exp(rng.uniform(np.log(120),np.log(5000)));per=rng.uniform(.12,2.5);on=per*rng.uniform(.05,.8);g=(((t+rng.uniform(0,per))%per)<on).astype('f4');w=int(rng.integers(1,200));g=np.convolve(g,np.ones(w)/w,'same')
+        for h in range(1,rng.integers(1,6)+1):y+=np.sin(2*np.pi*f*h*t+rng.uniform(0,6))*rng.uniform(0,1)**(h-1)
+        if rng.random()<.4:y+=np.sin(2*np.pi*f*rng.uniform(1.02,1.6)*t)
+        y*=g
+    elif k==2:y=np.sin(2*np.pi*np.cumsum(rng.uniform(300,2500)*(1+rng.uniform(.05,.7)*np.sin(2*np.pi*rng.uniform(.2,9)*t+rng.uniform(0,6))))/SR)
+    elif k==3:
+        a=0
+        while a<WIN:
+            f=220*2**(rng.integers(-12,30)/12);u=np.arange(min(WIN-a,int(rng.uniform(.1,.8)*SR)))/SR;y[a:a+len(u)]+=sum(np.sin(2*np.pi*f*h*u)/h**rng.uniform(.5,2) for h in range(1,6))*np.exp(-u*rng.uniform(1,15));a+=int(rng.uniform(.06,.5)*SR)
+    elif k==4:
+        for _ in range(rng.integers(1,7)):a=rng.integers(0,WIN-400);n=min(WIN-a,int(rng.uniform(100,4000)));z=rng.normal(size=n);w=int(rng.integers(1,40));y[a:a+n]+=np.convolve(z,np.ones(w)/w,'same')[:n]*np.exp(-np.arange(n)/(n/rng.uniform(3,9)))*rng.uniform(.2,1)
+    elif k==5:
+        for _ in range(rng.integers(1,5)):a=rng.integers(0,WIN-900);n=min(WIN-a,int(rng.uniform(800,6000)));f=rng.uniform(50,400);u=np.arange(n)/SR;y[a:a+n]+=np.sin(2*np.pi*f*u*np.exp(-u*rng.uniform(0,6)))*np.exp(-u*rng.uniform(5,50))
+    else:y=noise(WIN)*np.convolve(rng.uniform(0,1,WIN//800+2).repeat(800)[:WIN],np.ones(400)/400,'same')
+    if rng.random()<.25:y=y/(abs(y).max()+1e-9)*.5+LONG[(q:=rng.integers(len(LONG)-WIN)):q+WIN]*rng.uniform(.3,1)
+    return (y/(abs(y).max()+1e-9)*.5).astype('f4')
 def sample():
     y=np.zeros(WIN+4000,'f4');t=rng.random();lab=0;end=WIN
+    if rng.random()<.24:t=.8;y[:WIN]=sound()
+    else:end=0
     if t<.36:
         x=warp(P[rng.integers(len(P))]);lab=1;e=WIN-int(rng.uniform(0,.24)*SR)
         c=rng.random()
@@ -47,6 +68,7 @@ def sample():
     elif t<.66:
         x=warp(N[rng.integers(len(N))]);e=WIN-int(rng.uniform(-.1,.3)*SR);a=max(0,e-len(x));y[a:e]+=x[-(e-a):]
         if rng.random()<.3 and a>2000:y[:a-800]+=LONG[(k:=rng.integers(len(LONG)-WIN)):k+a-800]
+    elif end:pass
     elif t<.94:
         k=rng.integers(len(LONG)-WIN-4000);y[:WIN]=warp(LONG[k:k+int(WIN*1.2)])[:WIN]
     y=y[:WIN]
@@ -54,7 +76,7 @@ def sample():
         n=int(rng.uniform(.05,.35)*SR);ir=rng.normal(size=n)*np.exp(-np.arange(n)/(n/5));ir*=rng.uniform(.1,.5)/(np.sqrt((ir**2).sum())+1e-9);ir[0]=1;m=1<<16;y=np.fft.irfft(np.fft.rfft(y,m)*np.fft.rfft(ir,m),m)[:WIN]
     if rng.random()<.5:      # 마이크 음색
         f=np.fft.rfft(y);q=np.linspace(0,1,len(f));g=np.interp(q,np.linspace(0,1,7),rng.uniform(-9,9,7));y=np.fft.irfft(f*10**(g/20),WIN)
-    s=np.sqrt((y**2).mean())+1e-4;y=y+noise(WIN)*(s*10**(-rng.uniform(4,36)/20) if t<.94 else .02)
+    s=np.sqrt((y**2).mean())+1e-4;y=y+noise(WIN)*(s*10**(-rng.uniform(4,36)/20) if t<.94 else .02)*(rng.random()>.08)
     if rng.random()<.12:y[:rng.integers(WIN)]*=1e-3      # 막 켜졌을 때의 빈 소리
     return (y*10**(rng.uniform(-26,6)/20)).astype('f4'),lab
 class Net(nn.Module):
@@ -69,9 +91,9 @@ def pool(seed,n):
 if __name__=='__main__':
     from multiprocessing import Pool
     torch.set_num_threads(1);T=float(sys.argv[1]);t0=time.time();par=int(sys.argv[2])
-    with Pool(4) as pl:R=pl.starmap(pool,[(100+i,1500) for i in range(par)])
+    with Pool(4) as pl:R=pl.starmap(pool,[(int(sys.argv[4])+i,1500) for i in range(par)])
     X=torch.tensor(np.concatenate([r[0] for r in R]));Y=torch.tensor(np.concatenate([r[1] for r in R]));print('표본',X.shape,time.time()-t0,flush=True);torch.set_num_threads(4)
-    n=Net();print('크기',sum(p.numel() for p in n.parameters()));o=torch.optim.AdamW(n.parameters(),2e-3,weight_decay=.01);E=int(sys.argv[3]);st=len(X)//256;sch=torch.optim.lr_scheduler.OneCycleLR(o,4e-3,E*st)
+    n=Net();len(sys.argv)>5 and n.load_state_dict(torch.load(sys.argv[5]));print('크기',sum(p.numel() for p in n.parameters()));o=torch.optim.AdamW(n.parameters(),2e-3,weight_decay=.01);E=int(sys.argv[3]);st=len(X)//256;sch=torch.optim.lr_scheduler.OneCycleLR(o,float(sys.argv[6]) if len(sys.argv)>6 else 4e-3,E*st)
     for e in range(E):
         q=torch.randperm(len(X));tot=0;n.train()
         for i in range(st):

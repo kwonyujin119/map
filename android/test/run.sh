@@ -9,9 +9,10 @@ adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb push hood.raw s
 adb shell "pm grant $P android.permission.RECORD_AUDIO; pm grant $P android.permission.POST_NOTIFICATIONS; appops set $P SYSTEM_ALERT_WINDOW allow; am start -n $P/.MainActivity"; sleep 12; shot setup
 adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look
 adb shell "locksettings set-pin 1234; input keyevent KEYCODE_SLEEP"; sleep 8; ok "화면 꺼짐" "$(wake)" Asleep; adb logcat -c
-play say; sleep 12; ok "다른 말에는 안 켜짐" "$(wake)" Asleep
+adb shell dumpsys window | grep -oE "isKeyguardShowing=[a-z]*|KeyguardServiceDelegate|showing=[a-z]*|mKeyguardOccluded=[a-z]*|occluded=[a-z]*" | sort | uniq -c
+adb logcat -c; sleep 10; ok "가만히 있을 때 안 켜짐" "$(wake)" Asleep; play say; sleep 12; ok "다른 말에는 안 켜짐" "$(wake)" Asleep
 play hood; sleep 9; ok "후드에 화면 켜짐" "$(wake)" Awake; shot call; look
 ok "잠금은 그대로" "$(adb shell dumpsys window | grep -o 'isKeyguardShowing=[a-z]*' | head -1)" isKeyguardShowing=true
-adb shell dumpsys window | grep mCurrentFocus | sort -u; adb logcat -d -s MAPT AndroidRuntime | tail -30; adb logcat -d | grep -iE "SpeechRecognizer|crash detected" | tail -8
+adb shell dumpsys window | grep mCurrentFocus | sort -u; adb logcat -d -s MAPT AndroidRuntime | grep -v score | tail -12; echo "계산 시간(ms) $(adb logcat -d -s MAPT | grep -o 'ms .*' | cut -d' ' -f2 | sort -n | awk '{a[NR]=$1} END{print a[int(NR/2)+1]}')"; adb shell dumpsys window | grep -oE 'showing=[a-z]*|occluded=[a-z]*|mKeyguardOccluded=[a-z]*' | sort | uniq -c; adb logcat -d | grep -iE "SpeechRecognizer|crash detected" | tail -8
 sleep 12; look; shot after; adb shell dumpsys activity services $P/.EarService | grep -o isForeground=true
 exit $fail
