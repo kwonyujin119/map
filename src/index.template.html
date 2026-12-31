@@ -145,6 +145,10 @@ html[data-lock] .fab-lock{--c:#ff5a5a!important}html[data-lock] .fab-lock .lk-on
 html[data-lock] .fab-btn{color:#ff5a5a;border-color:rgba(255,90,90,.6);box-shadow:0 0 28px -4px #ff5a5a,inset 0 1px 0 rgba(255,255,255,.3)}
 html[data-lock] a,html[data-lock] .cloud .ci{cursor:not-allowed}
 html[data-lock] .cloud .ci,html[data-lock] .fab-menu > a{filter:grayscale(.85) brightness(.75)}
+.inst{position:fixed;left:24px;bottom:24px;z-index:150;height:48px;padding:0 18px 0 14px;border-radius:24px;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;line-height:1;color:#fff;border:1px solid color-mix(in srgb,var(--cyan) 60%,transparent);background:rgba(7,14,32,.82);box-shadow:0 0 26px -6px var(--cyan),0 10px 24px -12px #000;transition:transform .2s,box-shadow .2s}
+.inst[hidden]{display:none}.inst svg{width:22px;height:22px;color:var(--cyan)}
+.inst:hover{transform:translateY(-2px);box-shadow:0 0 34px -2px var(--cyan)}.inst:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lockdlg .lk-ic.ins-ic svg{color:var(--cyan)}.lockdlg ol{margin:0;padding-left:20px;text-align:left;font-size:15px;line-height:1.6}.lockdlg .ins-n{margin:0;font-size:13px;color:var(--dim,#9fb0d8)}
 .lockdlg{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(2,4,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .lockdlg[hidden]{display:none}
 .lockdlg form{width:min(320px,calc(100vw - 32px));padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -392,6 +396,16 @@ canvas.think{display:block;width:72px;height:28px}
     <input id="lock-in" type="password" inputmode="numeric" aria-label="해제 코드" placeholder="해제 코드" autocomplete="off">
     <small id="lock-msg" role="status" aria-live="polite"></small>
     <div class="lk-b"><button type="button" id="lock-no">취소</button><button type="submit">해제</button></div>
+  </form>
+</div>
+<button type="button" class="inst" id="inst" hidden>{{ICON:download}}<span>앱 설치</span></button>
+<div class="lockdlg" id="insdlg" role="dialog" aria-modal="true" aria-labelledby="ins-t" hidden>
+  <form class="glass" id="ins-form">
+    <div class="lk-ic ins-ic">{{ICON:download}}</div>
+    <b id="ins-t">앱으로 설치하기</b>
+    <ol id="ins-how"></ol>
+    <p class="ins-n" id="ins-n"></p>
+    <div class="lk-b"><button type="submit" id="ins-ok">확인</button></div>
   </form>
 </div>
 <div class="fab" id="fab">
@@ -1584,6 +1598,33 @@ const showP = (d, pre) => { D = d; if(pre || done.P || !$("P").hidden) done.P = 
 try{ const old = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if(old?.decks) showP(old); }catch(_){}
 load(false, d => { if(!D) showP(d); }).then(d => { const same = D && D !== d && d.decks && JSON.stringify([D.decks, D.docs, D.commits?.length]) === JSON.stringify([d.decks, d.docs, d.commits?.length]); if(!d.decks && D?.decks) return; renderHome(d); if(same) D = d; else showP(d); });
 if(document.readyState === "complete") warm(); else addEventListener("load", warm);
+</script>
+<script>
+// ── 앱 설치 단추: 홈에만 보인다. 브라우저가 설치 창을 내주면 바로 띄우고, 아니면 브라우저별 방법을 알려 준다. 앱으로 열었거나 설치한 뒤에는 숨긴다 ──
+(() => {
+  const bt = document.getElementById("inst"), dlg = document.getElementById("insdlg"), KEY = "map-installed", ua = navigator.userAgent, app = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)");
+  let ask = null, has = false; try{ has = !!localStorage.getItem(KEY); }catch(_){}
+  const mark = v => { has = v; try{ v ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); }catch(_){} view(); };
+  const view = () => { bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
+  const how = () => {
+    if(/iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return ["아래쪽 공유 단추를 누릅니다", "‘홈 화면에 추가’를 누릅니다"];
+    if(/SamsungBrowser/.test(ua)) return ["오른쪽 아래 메뉴(줄 세 개)를 누릅니다", "‘현재 페이지 추가’를 누릅니다", "‘홈 화면’을 고릅니다"];
+    if(/Android/.test(ua) && /Chrome/.test(ua) && !/; wv\)|KAKAOTALK/i.test(ua)) return ["오른쪽 위 점 세 개를 누릅니다", "‘홈 화면에 추가’를 누릅니다", "‘설치’를 누릅니다"];
+    if(/Edg\//.test(ua)) return ["오른쪽 위 점 세 개를 누릅니다", "‘앱’ 메뉴를 엽니다(안 보이면 ‘추가 도구’ 안)", "‘이 사이트를 앱으로 설치’를 누릅니다"];
+    if(/Chrome\//.test(ua) && !/Whale|OPR|KAKAOTALK/i.test(ua)) return ["오른쪽 위 점 세 개를 누릅니다", "‘전송, 저장, 공유’를 엽니다", "‘페이지를 앱으로 설치’를 누릅니다"];
+    if(/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Firefox/.test(ua)) return ["위쪽 메뉴에서 ‘파일’을 엽니다", "‘Dock에 추가’를 누릅니다"];
+    return ["이 주소를 크롬이나 엣지로 엽니다", "‘앱 설치’를 다시 누릅니다"];
+  };
+  const close = () => { dlg.hidden = true; bt.focus(); };
+  const guide = () => { const ol = document.getElementById("ins-how"); ol.replaceChildren(...how().map(t => Object.assign(document.createElement("li"), {textContent: t}))); document.getElementById("ins-n").textContent = `이미 설치했다면 ${/Android|iPhone|iPad/.test(ua) ? "홈 화면" : "바탕 화면이나 시작 메뉴"}의 [MAP]으로 여세요.`; dlg.hidden = false; document.getElementById("ins-ok").focus(); };
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; mark(false); });
+  addEventListener("appinstalled", () => { ask = null; mark(true); });
+  bt.addEventListener("click", async () => { if(!ask) return guide(); const e = ask; ask = null; try{ await e.prompt(); if((await e.userChoice).outcome === "accepted") mark(true); }catch(_){ guide(); } });
+  document.getElementById("ins-form").addEventListener("submit", e => { e.preventDefault(); close(); });
+  dlg.addEventListener("click", e => { if(e.target === dlg) close(); });
+  dlg.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } });
+  new MutationObserver(view).observe(document.getElementById("home"), {attributes: true, attributeFilter: ["hidden"]}); app.addEventListener("change", view); view();
+})();
 </script>
 <script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>

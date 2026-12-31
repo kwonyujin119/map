@@ -48,3 +48,4 @@
 - 후드 구체 디자인: [ElevenLabs UI](https://github.com/elevenlabs/ui) Orb(MIT, ★2.5k)의 꽃잎 · 고리 · 색띠 구조를 바탕으로 불꽃 모양 셰이더를 새로 씀
 - 후드 목소리(`assets/voice/`): 공개 음성 모델 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)로 미리 만든 합성 음성 120개. 문구를 바꾸면 `src/voice.py` 로 다시 만든다. 녹음이 없는 문구는 브라우저 음성이 대신 읽는다
 - 버전 아이콘(`assets/ver/`): 유니버스 · 파이어 · 사이버 버전의 전체 화면을 찍어 줄인 그림
+- 앱 설치 단추: 홈 왼쪽 아래. 크롬 · 엣지는 설치 창이 바로 뜨고, 다른 브라우저는 설치 방법을 보여 준다. 설치한 뒤와 앱 안에서는 숨는다
