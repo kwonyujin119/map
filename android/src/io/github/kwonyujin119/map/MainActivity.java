@@ -16,6 +16,7 @@ public class MainActivity extends Activity {
     private SpeechRecognizer sr;
     private int turn;                       // 지금 듣기 번호. 지난 듣기의 응답은 버린다
     private volatile boolean pending;
+    private long rung = -9000;
     private static long crash = -60000;
     private boolean loaded, front, broken;
 
@@ -45,7 +46,8 @@ public class MainActivity extends Activity {
 
     /** "후드"로 불려 왔을 때만 잠금 화면 위에 띄운다. 화면을 떠나면 다시 잠금 뒤로 돌아간다. */
     private void wake(Intent i) {
-        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); pending = true; setShowWhenLocked(true); setTurnScreenOn(true);
+        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); long n = SystemClock.elapsedRealtime(); if (n - rung > 4000) pending = true; rung = n;      // 화면 띄우기와 알림이 함께 들어와도 한 번만 대답한다
+         setShowWhenLocked(true); setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); new Handler(Looper.getMainLooper()).postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 60000);
         getSystemService(NotificationManager.class).cancel(2);
     }
