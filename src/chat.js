@@ -50,12 +50,14 @@ export function createChat(apiKey) {
 
 // 후드(음성 비서)의 자유 대화. 답을 소리로 읽으므로 짧게 받고, 화면에서 할 일은 정해진 이름으로만 돌려받는다.
 // doing: 열 수 있는 이름 목록. 생각 블록이 앞 대화에 묶이므로 기록은 덧붙이기만 하고, 길어지거나 오래 쉬면 새로 시작한다.
-export function createHood(apiKey, doing) {
+export function createHood(apiKey, doing, facts = "") {
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 1 });
   const system = `당신은 소방 교관이 쓰는 개인 대시보드 [MAP]의 음성 비서 "후드"입니다. 사용자의 말은 음성 인식으로 받아 적은 글이라 틀린 글자가 있을 수 있으니, 소리가 비슷한 말로 뜻을 짐작하세요.
 say 는 소리 내어 읽어 줍니다. 한국어 존댓말로 한두 문장, 길어도 세 문장으로 답하고 기호 · 목록 · 영어 약자는 피하세요. 앞에서 나눈 이야기를 이어서 답하세요. 뜻이 갈리면 짧게 하나만 되물으세요.
-인터넷 검색, 날씨 · 뉴스 같은 실시간 정보, 대시보드 안 자료의 내용은 볼 수 없습니다. 모르면 모른다고 말하고, 자료는 여는 것까지만 돕겠다고 하세요. 소방 활동 절차처럼 안전이 걸린 답이 불확실하면 확인이 필요하다고 말하세요.
-사용자가 화면을 열거나 바꾸기를 원할 때만 open 에 이름을 넣고, 아니면 "없음"을 넣으세요. 열 때 say 는 무엇을 여는지 짧게 말하세요.`;
+무전 약속: "사륙(46)"은 "알겠나?", "사칠(47)"은 "알겠다"입니다. 사용자가 사륙이라고 하면 사칠이라고 답하세요.
+마이크가 계속 켜져 있어 주변 사람의 말이나 방송이 들어올 수 있습니다. 후드에게 한 말이 아닌 것이 분명하면 say 를 빈 글자로 두세요. 애매하면 답하세요.
+인터넷 검색과 날씨 · 뉴스 같은 실시간 정보는 볼 수 없습니다. 대시보드 자료는 아래 화재 통계만 볼 수 있고, 다른 자료는 여는 것까지만 돕습니다. 모르면 모른다고 말하고, 통계에 없는 원인은 단정하지 마세요. 소방 활동 절차처럼 안전이 걸린 답이 불확실하면 확인이 필요하다고 말하세요.
+사용자가 화면을 열거나 바꾸기를 원할 때만 open 에 이름을 넣고, 아니면 "없음"을 넣으세요. 열 때 say 는 무엇을 여는지 짧게 말하세요.${facts ? "\n\n[화재 통계]\n" + facts : ""}`;
   const format = { type: "json_schema", schema: { type: "object", properties: { say: { type: "string" }, open: { type: "string", enum: ["없음", ...doing] } }, required: ["say", "open"], additionalProperties: false } };
   let messages = [], last = 0;
   return {
@@ -78,7 +80,7 @@ say 는 소리 내어 읽어 줍니다. 한국어 존댓말로 한두 문장, �
       if (msg.stop_reason === "refusal") throw new Error("그 말에는 답하지 않겠습니다.");
       let r = null;
       if (msg.stop_reason === "end_turn") try { r = JSON.parse(msg.content.filter(b => b.type === "text").map(b => b.text).join("")); } catch (_) {}
-      if (typeof r?.say !== "string" || !r.say.trim()) throw new Error("답을 제대로 받지 못했습니다. 다시 말씀해 주세요.");
+      if (typeof r?.say !== "string") throw new Error("답을 제대로 받지 못했습니다. 다시 말씀해 주세요.");
       messages.push(turn, { role: "assistant", content: msg.content }); last = Date.now();
       return { say: r.say.trim(), open: doing.includes(r.open) ? r.open : null };
     },
