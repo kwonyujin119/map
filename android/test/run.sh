@@ -15,4 +15,5 @@ play hood; sleep 9; ok "후드에 화면 켜짐" "$(wake)" Awake; shot call; loo
 ok "잠금은 그대로" "$(adb shell dumpsys window | grep -oE ' showing=[a-z]*' | head -1)" " showing=true"
 adb shell dumpsys window | grep mCurrentFocus | sort -u; adb logcat -d -s MAPT AndroidRuntime | grep -v score | tail -12; echo "계산 시간(ms) $(adb logcat -d -s MAPT | grep -o 'ms .*' | cut -d' ' -f2 | sort -n | awk '{a[NR]=$1} END{print a[int(NR/2)+1]}')"; adb shell dumpsys window | grep -oE 'showing=[a-z]*|occluded=[a-z]*|mKeyguardOccluded=[a-z]*' | sort | uniq -c; adb logcat -d | grep -iE "SpeechRecognizer|crash detected" | tail -8
 sleep 12; look; shot after; adb shell dumpsys activity services $P/.EarService | grep -o isForeground=true
+adb logcat -d | grep -E "ANR in|Reason: |Load: |Input dispatching|TOTAL:|% [0-9]+/" | head -14 | sed "s/^/원인 /"
 exit $fail

@@ -1770,7 +1770,7 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   let ask = null, has = false; try{ has = !!localStorage.getItem(KEY); }catch(_){}
   const mark = v => { has = v; try{ v ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); }catch(_){} view(); };
   // 안드로이드: 화면이 꺼져 있어도 "후드"로 열리는 앱(app/map.apk)을 받는다. 앱 안에서는 그 설정을 여는 단추가 된다
-  const NAT = window.MapNative, DROID = false;
+  const NAT = window.MapNative, DROID = !NAT && /Android/.test(ua);
   if(NAT) bt.querySelector("span").textContent = "후드 부르기 설정"; else if(DROID) bt.querySelector("span").textContent = "후드 앱 받기";
   const apk = () => { const a = Object.assign(document.createElement("a"), {href: "app/map.apk", download: "map.apk"}); document.body.append(a); a.click(); a.remove(); document.getElementById("ins-how").replaceChildren(...["내려받은 map.apk 를 엽니다", "‘출처를 알 수 없는 앱’ 설치를 허용합니다", "막히면 폰 설정에서 ‘보안 위험 자동 차단’을 잠시 끕니다", "앱을 열고 설정 화면의 네 가지를 모두 켭니다", "A 폴더에 클로드 키를 다시 넣습니다"].map(t => Object.assign(document.createElement("li"), {textContent: t}))); document.getElementById("ins-n").textContent = "설치한 뒤 예전 [MAP] 아이콘은 지워도 됩니다."; dlg.hidden = false; document.getElementById("ins-ok").focus(); };
   const view = () => { if(NAT || DROID){ bt.hidden = document.getElementById("home").hidden; return; } bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
