@@ -63,7 +63,7 @@ public class EarService extends Service {
         free(rec);
     }
     static final int NEED = 3;
-    static float threshold(Context c) { return new float[]{.95f, .91f, .88f, .8f, .7f}[Math.max(0, Math.min(4, pref(c).getInt(SENSE, 2)))]; }
+    static float threshold(Context c) { return new float[]{.88f, .7f, .6f, .5f, .4f}[Math.max(0, Math.min(4, pref(c).getInt(SENSE, 2)))]; }
     private static void free(AudioRecord r) { if (r == null) return; try { r.stop(); } catch (RuntimeException ignored) { } r.release(); }
     private static void nap(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
 

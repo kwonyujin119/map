@@ -69,6 +69,12 @@ def sample():
         x=warp(N[rng.integers(len(N))]);e=WIN-int(rng.uniform(-.1,.3)*SR);a=max(0,e-len(x));y[a:e]+=x[-(e-a):]
         if rng.random()<.3 and a>2000:y[:a-800]+=LONG[(k:=rng.integers(len(LONG)-WIN)):k+a-800]
     elif end:pass
+    elif t<.94 and rng.random()<.6:      # 문장 끝(또는 가운데서 끊김) 뒤에 조용해지는 것
+        x=warp(S_[rng.integers(len(S_))])
+        if rng.random()<.5:x=x[:int(len(x)*rng.uniform(.3,1))]
+        e=WIN-int(rng.uniform(-.1,.55)*SR);x=x[-e:] if e<=len(x) else x;a=max(0,e-len(x));y[a:a+len(x)]+=x
+        if rng.random()<.4 and e<WIN-800:z=sound() if rng.random()<.5 else noise(WIN)*.05;y[e:WIN]+=z[:WIN-e]*rng.uniform(.05,1)
+        if e<WIN and rng.random()<.25:q=e+int(rng.uniform(.1,.4)*SR);q<WIN and np.add(y[q:WIN],LONG[(k:=rng.integers(len(LONG)-WIN)):k+WIN-q],out=y[q:WIN])
     elif t<.94:
         k=rng.integers(len(LONG)-WIN-4000);y[:WIN]=warp(LONG[k:k+int(WIN*1.2)])[:WIN]
     y=y[:WIN]
