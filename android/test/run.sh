@@ -7,7 +7,7 @@ shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 360x 
 play(){ adb shell "cp /data/local/tmp/$1.raw $D/a.raw; chmod 666 $D/a.raw; touch $D/go; chmod 666 $D/go"; }
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb push hood.raw say.raw /data/local/tmp/ >/dev/null
 adb shell "pm grant $P android.permission.RECORD_AUDIO; pm grant $P android.permission.POST_NOTIFICATIONS; appops set $P SYSTEM_ALERT_WINDOW allow; am start -n $P/.MainActivity"; sleep 12; shot setup
-adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look
+adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look; adb logcat -d -s MAPT | tail -25; adb pull $D/mic.raw /tmp/mic.raw >/dev/null 2>&1 && echo "소리 $(gzip -c /tmp/mic.raw | base64 -w0)"
 adb shell "locksettings set-pin 1234; input keyevent KEYCODE_SLEEP"; sleep 8; ok "화면 꺼짐" "$(wake)" Asleep; adb logcat -c
 adb shell dumpsys window | grep -oE "isKeyguardShowing=[a-z]*|KeyguardServiceDelegate|showing=[a-z]*|mKeyguardOccluded=[a-z]*|occluded=[a-z]*" | sort | uniq -c
 adb logcat -c; sleep 10; ok "가만히 있을 때 안 켜짐" "$(wake)" Asleep; play say; sleep 12; ok "다른 말에는 안 켜짐" "$(wake)" Asleep
