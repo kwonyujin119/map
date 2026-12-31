@@ -8,7 +8,7 @@ import numpy as np, sherpa_onnx as so
 M, SID = sys.argv[1].rstrip("/") + "/", 8
 D, U = " 일이삼사오육칠팔구", ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"]
 num = lambda n: "영" if n == 0 else (("" if n < 20 else D[n // 10]) + ("십" if n >= 10 else "") + (D[n % 10] if n % 10 else ""))
-READ = [("인천소방학교 · 41 플랫폼", "인천소방학교 사일 플랫폼"), ("eh 자료실", "이에이치 자료실"), ("GitHub test0를", "깃허브 테스트를"), ("GitHub map를", "깃허브 맵을"), ("47", "사칠"), ("3D · ", "쓰리디 "), ("DPV", "디피브이")]
+READ = [("인천소방학교 · 41 플랫폼", "인천소방학교 사일 플랫폼"), ("eh 자료실", "이에이치 자료실"), ("GitHub test0를", "깃허브 테스트를"), ("GitHub map를", "깃허브 맵을"), ("GitHub test0", "깃허브 테스트"), ("GitHub map", "깃허브 맵"), ("47", "사칠"), ("3D · ", "쓰리디 "), ("DPV", "디피브이")]
 def read(t):
     for a, b in READ: t = t.replace(a, b)
     t = re.sub(r"(\d+)시", lambda m: (U[int(m[1])] if int(m[1]) <= 12 else num(int(m[1]))) + " 시", t)
