@@ -71,7 +71,7 @@ section[hidden]{display:none!important}
 .hero .stage{position:absolute;left:50%;bottom:30px;width:250px;height:64px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;background:radial-gradient(closest-side,rgba(71,209,255,.6),rgba(71,209,255,.08) 70%,transparent);box-shadow:0 0 70px 14px rgba(71,209,255,.22)}
 .hero .ring{position:absolute;left:50%;bottom:22px;width:310px;height:82px;transform:translateX(-50%) rotateX(74deg);border-radius:50%;border:1.5px dashed rgba(71,209,255,.5);animation:spin 18s linear infinite}
 @keyframes spin{to{transform:translateX(-50%) rotateX(74deg) rotateZ(360deg)}}
-.hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transition:transform .3s var(--ease);z-index:3}
+.hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transform-origin:50% 100%;will-change:transform;z-index:3}
 .hero .fo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 /* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
 #home .hero{background:rgba(6,10,24,.14);backdrop-filter:none;-webkit-backdrop-filter:none;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
@@ -170,11 +170,10 @@ html[data-ver="fire"] .hero .char{filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)
 html[data-ver="fire"] .hero .stage{background:radial-gradient(closest-side,rgba(255,122,47,.7),rgba(255,90,30,.1) 70%,transparent);box-shadow:0 0 80px 18px rgba(255,110,40,.3)}
 html[data-ver="fire"] .hero .ring{border-color:rgba(255,150,70,.55)}
 /* V. Cyber 홀로그램: 캐릭터 윤곽대로 잘라 낸 막(주사선 · 훑는 빛 · 색 어긋남)과 몸을 훑고 오르는 빛 고리 */
-#rig{position:absolute;z-index:3;pointer-events:none;display:none;transition:transform .3s var(--ease);filter:drop-shadow(0 0 18px rgba(0,240,255,.5))}
+#rig{position:absolute;z-index:3;pointer-events:none;display:none;will-change:transform;filter:drop-shadow(0 0 18px rgba(0,240,255,.5))}
 #rig.gl{filter:drop-shadow(-7px 0 0 rgba(0,240,255,.5)) drop-shadow(7px 0 0 rgba(255,40,190,.5))}
 .hero.rigged #rig{display:block}.hero.rigged .char{visibility:hidden}.hero.rigged :is(#holo,#holo-b) .sk{display:none}
-.alive{animation:alive 5.2s ease-in-out infinite}@keyframes alive{0%,100%{translate:0 0;rotate:0deg;scale:1}25%{translate:-3px 0;rotate:-.5deg}50%{scale:1.008}75%{translate:3px 0;rotate:.5deg}}
-#holo,#holo-b{position:absolute;z-index:3;pointer-events:none;display:none;transition:transform .3s var(--ease)}
+#holo,#holo-b{position:absolute;z-index:3;pointer-events:none;display:none}
 #holo-b{z-index:2}
 html[data-ver="cyber"] :is(#holo,#holo-b){display:block}
 :is(#holo,#holo-b) i{position:absolute;inset:0;display:block}
@@ -750,9 +749,6 @@ function tilt(el, max){
   el.addEventListener("pointerleave", () => { el.style.transform = ""; });
 }
 document.querySelectorAll(".folder.tilt").forEach(el => tilt(el, 12));
-if(!reduce){ const hero = $("hero"), ch = $("char");
-  hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; ch.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 8}deg) translateZ(20px)`; $("holo").style.transform = $("holo-b").style.transform = ch.style.transform; if($("rig")) $("rig").style.transform = ch.style.transform; });
-  hero.addEventListener("pointerleave", () => { ch.style.transform = $("holo").style.transform = $("holo-b").style.transform = ""; if($("rig")) $("rig").style.transform = ""; }); }
 const ember = (() => {
   const cv = $("embers"), ctx = cv.getContext("2d"); let W = 0, H = 0, P = [], running = false;
   const size = () => { W = cv.width = cv.offsetWidth * devicePixelRatio; H = cv.height = cv.offsetHeight * devicePixelRatio; };
@@ -964,69 +960,89 @@ const homeCloud = iconCloud($("cloud"), [
 ]);
 // 판 바꾸기: V. Space(기본) ↔ V. Fire. 홈에서 오른쪽→왼쪽으로 빠르게 밀면 Fire, 왼쪽→오른쪽이면 Space.
 // ── 캐릭터 몸짓 ──
-// 47 AI(사이버 버전)는 머리 · 팔 · 태블릿 조각(assets/47rig.webp, 원본 그림에서 잘라 냄)을 관절에서 돌려 움직인다.
-// 교관 그림(유니버스 · 파이어)은 실제 얼굴이 든 사진풍 그림이라 몸을 고쳐 그리지 않고, 그림 전체를 기울이고 다가오고 옮겨 움직인다.
+// 47 AI(사이버 버전)는 머리 · 팔 · 태블릿 조각(assets/47rig.webp, 원본 그림에서 잘라 냄)을 관절에서 돌리고, 몸통은 가로 띠로 나눠 발을 딛은 채 부드럽게 휘게 그린다.
+// 교관 그림(유니버스 · 파이어)은 실제 얼굴이 든 사진풍 그림이라 몸을 고쳐 그리지 않고, 발끝을 축으로 그림 전체를 움직인다.
+// 자연스러움의 규칙: 목표를 한 번 걸러(천천히 출발) 관절마다 다른 용수철로 따라가게 하고(몸 → 머리 → 팔 → 손 차례), 앞 관절의 빠르기가 다음 관절을 끌고 간다.
 (() => {
-  const root = document.documentElement, hero = $("hero"), img = $("char"); if(!hero || !img || reduce) return;
-  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock;
-  // 47 AI 조각: [시트 x, y, 너비, 높이, 원본에서의 x, y]
-  const SP = {body: [0, 0, 369, 580, 0, 140], head: [370, 0, 250, 230, 80, 0], blink: [622, 0, 250, 230, 80, 0], up: [370, 232, 99, 185, 270, 185], lo: [472, 232, 99, 210, 270, 275], tab: [574, 232, 112, 150, 0, 215]};
-  const W = 369, H = 720, PADX = 150, PADY = 90, D = Math.PI / 180;
+  const root = document.documentElement, hero = $("hero"), img = $("char"), aura = $("aura"), rings = [$("holo"), $("holo-b")]; if(!hero || !img || reduce) return;
+  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock, cyber = () => root.dataset.ver === "cyber";
+  const SP = {body: [0, 0, 369, 580, 0, 140], head: [370, 0, 250, 230, 80, 0], blink: [622, 0, 250, 230, 80, 0], up: [370, 232, 99, 185, 270, 185], lo: [472, 232, 99, 210, 270, 275], tab: [574, 232, 112, 150, 0, 215]};      // [시트 x, y, 너비, 높이, 원본 x, y]
+  const W = 369, H = 720, PADX = 150, PADY = 90, D = Math.PI / 180, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const cv = document.createElement("canvas"); cv.id = "rig"; cv.setAttribute("aria-hidden", "true"); img.after(cv); cv.style.transformOrigin = `50% ${(PADY + H / 2) / (H + PADY) * 100}%`; const cx = cv.getContext("2d"), sheet = new Image(); let ok = false, K = 1;
   sheet.onload = () => { ok = true; fit(); go(); };
   const fit = () => { const w = img.offsetWidth, h = img.offsetHeight; if(!w) return; const k = Math.min(w / W, h / H), l = img.offsetLeft + (w - W * k) / 2, t = img.offsetTop + (h - H * k) / 2; Object.assign(cv.style, {left: l - PADX * k + "px", top: t - PADY * k + "px", width: (W + PADX * 2) * k + "px", height: (H + PADY) * k + "px"}); K = Math.min(1.6, k * Math.min(2, devicePixelRatio || 1)); cv.width = Math.round((W + PADX * 2) * K); cv.height = Math.round((H + PADY) * K); };
-  // 자세: h 머리 기울기 · hx/hy 머리 옮김 · u 위팔 · l 앞팔 · t 태블릿 팔 · y 뜀 · lean 몸 기울기 · sq 눌림 · e 웃는 눈
-  const REST = {h: 0, hx: 0, hy: 0, u: 0, l: 0, t: 0, y: 0, lean: 0, sq: 0, e: 0}, P = {...REST}, V = Object.fromEntries(Object.keys(REST).map(k => [k, 0]));
-  // 몸짓: 시각(초)마다 갈 자세. 그 사이는 용수철처럼 따라간다
-  const wag = (a, b, n, t0, d, o) => Array.from({length: n}, (_, i) => [t0 + i * d, {...o, l: i % 2 ? a : b}]);
+
+  // 용수철 묶음: 값 이름 → [빠르기, 감쇠]
+  const rigOf = cfg => { const ks = Object.keys(cfg), zero = () => Object.fromEntries(ks.map(k => [k, 0])), P = zero(), V = zero(), G = zero(); return {P, V, G, step(goal, dt, soft = 10){ for(let n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; n--;) for(const k of ks){ const [w, z] = cfg[k]; G[k] += ((goal[k] || 0) - G[k]) * (1 - Math.exp(-h * (k === "y" ? 40 : soft))); V[k] += ((G[k] - P[k]) * w * w - 2 * z * w * V[k]) * h; P[k] += V[k] * h; } }}; };
+  // h 머리 기울기 · hx/hy 머리 옮김 · u 위팔 · l 앞팔 · t 태블릿 팔 · y 뜀 · lean 윗몸 기울기 · sway 엉덩이 무게 옮김 · sq 무릎 굽힘 · e 웃는 눈
+  const R = rigOf({h: [9, .62], hx: [8, .75], hy: [10, .6], u: [10, .68], l: [11, .5], t: [8, .55], y: [16, .85], lean: [6.5, .7], sway: [4.5, .85], sq: [13, .6], e: [14, 1]}), P = R.P, V = R.V;
+  const wv = (m, a, f) => t => m + a * sin(t * f);      // 흔들기는 이어지는 물결로
   const ACT = {
-    wave: [[0, {u: -118, l: -45, h: 5, e: 1}], ...wag(-20, -72, 7, .45, .24, {u: -122, h: 6, lean: -4, e: 1}), [2.3, {}]],
-    salute: [[0, {hy: -3, sq: -.012}], [.15, {u: -108, l: -128, hy: -3, sq: -.012}], [1.9, {u: -108, l: -128, h: 2, hy: 2}], [2.2, {}]],
-    nod: [[0, {hy: 8, h: -2}], [.25, {hy: -3}], [.5, {hy: 8, h: -2}], [.75, {}]],
-    tilt: [[0, {h: -11, hx: -5, lean: 5}], [1, {h: 10, hx: 5, lean: -5, u: -14, l: -20}], [2, {}]],
-    tablet: [[0, {t: 13, h: -9, hx: -6, hy: 5, lean: 4}], [.5, {t: 9, h: -9, hx: -6, hy: 6, u: -12, l: -30, lean: 4}], [.9, {t: 13, h: -8, hx: -6, hy: 4, lean: 4}], [1.3, {t: 9, h: -9, hx: -6, hy: 6, lean: 4}], [2, {}]],
-    point: [[0, {u: 18, l: 12, h: -3}], [.25, {u: -88, l: -4, h: 7, hx: 4, lean: 9}], [1.6, {}]],
-    cheer: [[0, {sq: .05, u: 10, e: 1}], [.18, {y: 34, u: -160, l: -18, t: 14, sq: -.03, e: 1}], [.42, {y: 0, u: -150, l: -30, sq: .04, e: 1}], [.62, {y: 26, u: -165, l: -8, t: 14, sq: -.03, e: 1}], [.86, {y: 0, u: -150, l: -30, sq: .04, e: 1}], [1.3, {}]],
-    talk: [[0, {u: -20, l: -62, h: 4, hy: 2}], [.35, {u: -26, l: -84, h: -2, hy: -1}], [.7, {u: -18, l: -58, h: 5, hy: 3}], [1.1, {u: -24, l: -78, h: 1}], [1.5, {}]]};
-  let act = null, t0 = 0, blinkAt = 2, blinkTo = 0, lt = 0, run = false, now = 0, glitch = 0; hero.addEventListener("pointerdown", () => { glitch = now + .3; });
-  const part = (n, dx = 0, dy = 0) => { const s = SP[n]; cx.drawImage(sheet, s[0], s[1], s[2], s[3], s[4] + dx, s[5] + dy, s[2], s[3]); };
+    wave: [[0, {u: 9, l: 6, lean: 2, sq: 5}], [.2, {u: -120, l: -42, h: 5, lean: -4, sway: -6, e: 1}], [.55, {u: wv(-122, 4, 5.4), l: wv(-46, 27, 10.8), h: wv(5, 2.5, 5.4), lean: -5, sway: -7, e: 1}], [2.5, {u: -60, l: -30, h: 2}], [2.65, {}]],
+    salute: [[0, {hy: 2, sq: 4, u: 6}], [.16, {u: -108, l: -128, hy: -4, h: -1}], [1.7, {u: -108, l: -128, hy: 4, h: 3}], [2.05, {u: -40, l: -40, hy: 0}], [2.2, {}]],
+    nod: [[0, {hy: -3, h: 1}], [.16, {hy: 9, h: -3, lean: 1.5}], [.42, {hy: -2, h: 1}], [.64, {hy: 7, h: -2}], [.9, {}]],
+    tilt: [[0, {h: 3}], [.14, {h: -12, hx: -6, lean: 5, sway: 7}], [1.15, {h: 10, hx: 5, lean: -5, sway: -8, u: -12, l: -22}], [2.2, {}]],
+    tablet: [[0, {h: 2, t: -4}], [.18, {t: 14, h: -9, hx: -7, hy: 5, lean: 5, sway: 5}], [.9, {t: wv(12, 1.6, 9), h: wv(-9, 1.5, 2.2), hx: -7, hy: wv(6, 1.2, 4.4), u: -14, l: -34, lean: 5, sway: 5}], [2.3, {h: 4, hy: -2}], [2.6, {}]],
+    point: [[0, {u: 20, l: 10, h: -4, lean: -4, sway: 5}], [.28, {u: -90, l: -3, h: 7, hx: 5, lean: 10, sway: -5}], [.75, {u: -86, l: -5, h: 5, hx: 4, lean: 8, sway: -4}], [1.7, {u: -40, l: -24}], [1.85, {}]],
+    cheer: [[0, {sq: 22, u: 16, l: 10, hy: 5, e: 1}], [.2, {y: 38, u: -160, l: -16, t: 16, hy: -4, e: 1}], [.44, {y: 0, sq: 16, u: -148, l: -34, hy: 5, e: 1}], [.62, {y: 27, u: -164, l: -8, t: 15, hy: -4, e: 1}], [.84, {y: 0, sq: 14, u: -145, l: -34, hy: 4, e: 1}], [1.05, {sq: 0, u: wv(-150, 6, 9), l: wv(-24, 14, 9), t: 8, e: 1}], [1.7, {}]],
+    talk: [[0, {u: -20, l: -64, h: 4, sway: 4}], [.45, {u: -28, l: -88, h: -3, hy: -1, lean: 2}], [.95, {u: -17, l: -56, h: 5, hy: 2, sway: -3}], [1.4, {u: -24, l: -80, h: 1}], [1.9, {}]],
+    talk2: [[0, {t: 9, h: -5, lean: 3, sway: -5}], [.6, {t: 4, u: -16, l: -52, h: 3}], [1.2, {t: 8, h: -3, u: -10, l: -30}], [1.8, {}]]};
+  let act = null, t0 = 0, pace = 1, big = 1, blinkAt = 2, blinkTo = 0, lt = 0, run = false, now = 0, glitch = 0, slow = 0, half = false;
+  const jv = document.querySelector(".ci.jv"), chip = () => document.querySelector(".rs")?.dataset.k, look = {x: 0, y: 0, at: 0}, pt = {x: 0, y: 0, at: -99}, wob = (a, b, c) => sin(now * a + c) * .6 + sin(now * b + c * 2.3) * .4;      // 두 물결을 겹쳐 되풀이가 눈에 띄지 않게
+  hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); pt.x = (e.clientX - r.left) / r.width - .5; pt.y = (e.clientY - r.top) / r.height - .5; pt.at = now; }); hero.addEventListener("pointerleave", () => { pt.x = pt.y = 0; pt.at = -99; });
+  hero.addEventListener("pointerdown", () => { glitch = now + .3; });
+  const frameOf = (q, a) => { let g = {}; for(const f of q) if(a >= f[0]) g = f[1]; const o = {}; for(const k in g) o[k] = typeof g[k] === "function" ? g[k](a) : g[k]; return o; };
+
+  // 몸통 휘기: 원본 (x, y) 가 놓일 자리. 발은 그대로, 엉덩이는 무게를 옮기고, 어깨는 반대로 받친다
+  const HIP = 470, bell = (y, c, w) => Math.exp(-(((y - c) / w) ** 2));
+  const fx = y => { const u = (H - y) / H; return P.sway * (sin(clamp(u / .72, 0, 1.25) * Math.PI) * 1.0) + P.lean * 4.2 * u ** 1.7; }, fy = y => { const sq = P.sq + br * 1.6; return y >= HIP ? y + sq * clamp((H - 30 - y) / (H - 30 - HIP), 0, 1) : y + sq - br * 2.4 * bell(y, 230, 90); }; let br = 0;
+  const put = (n, a = 1) => { const s = SP[n]; cx.globalAlpha = a; cx.drawImage(sheet, s[0], s[1], s[2], s[3], s[4], s[5], s[2], s[3]); cx.globalAlpha = 1; };
   const turn = (x, y, a) => { cx.translate(x, y); cx.rotate(a * D); cx.translate(-x, -y); };
-  const draw = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); const br = Math.sin(now * 1.7) * .005, sq = P.sq + br;
-    cx.setTransform(K, 0, -P.lean * .006 * K, K * (1 - sq), (PADX + P.lean * .006 * H) * K, (PADY + H * sq - P.y) * K);      // 발은 그 자리에 두고 위쪽만 기운다
-    cx.imageSmoothingQuality = "high"; part("body");
-    cx.save(); turn(96, 338, P.t + Math.sin(now * 1.3) * 1.2); part("tab"); cx.restore();
-    cx.save(); cx.translate(P.hx, P.hy + Math.sin(now * 1.7 + .6) * 1.1); turn(204, 184, P.h + Math.sin(now * .8) * 1.1); part(P.e > .5 || now < blinkTo ? "blink" : "head"); cx.restore();
-    // 머리 밑동이 옷깃 앞으로 나오지 않게 옷깃을 다시 덮는다
-    cx.save(); cx.beginPath(); [[100, 173], [118, 181], [126, 187], [140, 191.5], [165, 195.5], [176, 194], [200, 188], [230, 180], [262, 169], [291, 153.5], [300, 230], [100, 240]].forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.clip(); part("body"); cx.restore();
-    cx.save(); turn(312, 238, P.u + Math.sin(now * 1.7) * .9); cx.save(); turn(328, 322, P.l); part("lo"); cx.restore(); part("up"); cx.restore(); };
-  // 홀로그램 줄무늬와 훑는 빛은 움직이는 몸을 따라가게 여기서 그린다
+  const hold = (x, y) => { cx.translate(fx(y), fy(y) - y); turn(x, y, Math.atan2(fx(y - 20) - fx(y + 20), 40) / D); };
+  const torso = (a, b) => { const st = 5; for(let y = a; y < b; y += st){ const y1 = fy(y), y2 = fy(Math.min(b, y + st)), w = 1 + br * .012 * bell(y, 260, 80), x = fx(y + st / 2); cx.drawImage(sheet, 0, y - 140, W, Math.min(st + 1, b - y), 195 - 195 * w + x, y1, W * w, (y2 - y1) * Math.min(st + 1, b - y) / Math.min(st, b - y)); } };
+  const COLLAR = [[100, 173], [118, 181], [126, 187], [140, 191.5], [165, 195.5], [176, 194], [200, 188], [230, 180], [262, 169], [291, 153.5], [300, 230], [100, 240]];
+  const draw = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(K, 0, 0, K, PADX * K, (PADY - P.y) * K); cx.imageSmoothingQuality = "high"; torso(140, H);
+    cx.save(); hold(96, 338); turn(96, 338, P.t); put("tab"); cx.restore();
+    cx.save(); hold(204, 184); cx.translate(P.hx, P.hy); turn(204, 184, P.h); const c = Math.max(clamp(P.e * 1.6 - .5, 0, 1), now < blinkTo ? clamp(Math.min(blinkTo - now, now - blinkTo + .16) / .045, 0, 1) : 0); put("head"); if(c > .02) put("blink", c); cx.restore();
+    cx.save(); cx.beginPath(); COLLAR.forEach(([x, y], i) => cx[i ? "lineTo" : "moveTo"](x + fx(y), fy(y))); cx.clip(); torso(140, 240); cx.restore();      // 머리 밑동이 옷깃 앞으로 나오지 않게
+    cx.save(); hold(312, 238); turn(312, 238, P.u); cx.save(); turn(328, 322, P.l); put("lo"); cx.restore(); put("up"); cx.restore(); };
   const pat = (() => { const c = document.createElement("canvas"); c.width = 1; c.height = 4; const x = c.getContext("2d"); x.fillStyle = "rgba(150,245,255,.2)"; x.fillRect(0, 0, 1, 1); x.fillStyle = "rgba(0,10,50,.13)"; x.fillRect(0, 1, 1, 3); return cx.createPattern(c, "repeat"); })();
   const holo = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-atop"; const w = cv.width, h = cv.height; cx.fillStyle = pat; cx.fillRect(0, 0, w, h); let g = cx.createLinearGradient(w * .7, 0, w * .3, h); g.addColorStop(0, "rgba(0,240,255,.13)"); g.addColorStop(.45, "rgba(0,240,255,0)"); g.addColorStop(1, "rgba(255,40,190,.2)"); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
     const y = (now % 4.6) / 4.6 * h * 1.5 - h * .2; g = cx.createLinearGradient(0, y - h * .2, 0, y); g.addColorStop(0, "rgba(120,250,255,0)"); g.addColorStop(.85, "rgba(120,250,255,.5)"); g.addColorStop(1, "rgba(234,255,255,.8)"); cx.fillStyle = g; cx.fillRect(0, y - h * .2, w, h * .2); cx.globalCompositeOperation = "source-over"; cv.classList.toggle("gl", now % 5.5 < .13 || now < glitch); };
-  const step = dt => { const q = act ? ACT[act] : null, a = now - t0; let g = REST; if(q){ for(const f of q) if(a >= f[0]) g = {...REST, ...f[1]}; if(a > q[q.length - 1][0] + .5) act = null; }
-    for(let n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; n--;) for(const k in REST){ const w = k === "y" ? 15 : 11, z = k === "y" ? .8 : .72; V[k] += ((g[k] - P[k]) * w * w - 2 * z * w * V[k]) * h; P[k] += V[k] * h; }
-    P.e = g.e; if(now > blinkAt){ blinkTo = now + .13; blinkAt = now + 2 + Math.random() * 3.5; } };
-  const live = () => ok && root.dataset.ver === "cyber" && shown();
-  const tick = ms => { if(!live()){ run = false; return; } requestAnimationFrame(tick); if(ms - lt < 30) return; const dt = Math.min(.1, (ms - lt) / 1000); lt = ms; now += dt; step(dt); draw(); holo(); };
-  const go = () => { const c = root.dataset.ver === "cyber"; if(c && !sheet.src) sheet.src = "assets/47rig.webp"; hero.classList.toggle("rigged", c && ok); if(live() && !run){ run = true; lt = performance.now(); fit(); requestAnimationFrame(tick); } };
+
+  // 교관 그림: 발끝을 축으로 한 전체 움직임. x/y 옮김 · r 기울기 · ry/rx 돌아봄 · s 다가옴
+  const F = rigOf({x: [5.5, .8], y: [15, .8], r: [5, .62], ry: [6, .75], rx: [7, .7], s: [5, .85], sq: [13, .6]});
+  const FULL = {near: [[0, {s: -.012, rx: 1}], [.25, {s: .085, y: -6, rx: -2}], [1.8, {s: .07, y: -5, r: .6}], [2.4, {}]], step: [[0, {r: 1, sq: .008}], [.18, {x: -24, r: -1.8, ry: -8}], [1.15, {x: -22, r: 0, ry: -4}], [1.7, {x: 20, r: 1.8, ry: 8}], [2.7, {x: 18, ry: 4}], [3.3, {}]], lean: [[0, {r: .8}], [.2, {r: -2.8, x: -5, s: .02}], [1.3, {r: 2.6, x: 5, s: .02}], [2.4, {}]],
+    hop: [[0, {sq: .035}], [.18, {y: 27}], [.42, {y: 0, sq: .028}], [.6, {y: 10}], [.76, {sq: .012}], [.95, {}]], turn: [[0, {ry: 4}], [.2, {ry: -21, x: -5}], [1.2, {ry: 21, x: 5}], [2.3, {}]], bow: [[0, {rx: 2, s: .004}], [.18, {rx: -13, s: -.008}], [.8, {rx: -12, s: -.008}], [1.15, {}]], speak: [[0, {r: -.9, s: .018}], [.7, {r: .8, ry: 5, s: .022}], [1.5, {r: -.4, ry: -4, s: .015}], [2.1, {}]]};
+  const SAME = {wave: "near", salute: "bow", nod: "bow", tilt: "lean", tablet: "turn", point: "step", cheer: "hop", talk: "speak", talk2: "speak"};
+  const tilt = rigOf({x: [7, .9], y: [7, .9]});
+
+  const step = dt => { const set = cyber() ? ACT : FULL, q = act && set[cyber() ? act : SAME[act]], a = (now - t0) * pace, g = q ? frameOf(q, a) : {}; if(q && a > q[q.length - 1][0] + .25 || act && !q) act = null;
+    const k = chip(), lvl = k === "talk" ? clamp(jv?._lvl || 0, 0, 1) : 0, calm = q ? .35 : 1; if(k === "talk" && !act && Math.random() < dt * .9) begin(Math.random() < .6 ? "talk" : "talk2");
+    if(now > look.at){ const far = Math.random() < .55; look.x = far ? rnd(-1, 1) : 0; look.y = far ? rnd(-.6, .6) : 0; look.at = now + rnd(1.4, 4.2); } const lx = now - pt.at < 2.5 ? pt.x * 2 : k === "hear" ? .35 : look.x, ly = now - pt.at < 2.5 ? pt.y * 2 : look.y;
+    tilt.step({x: pt.x, y: pt.y}, dt, 14);
+    if(cyber()){ br = sin(now * 1.55) * .7 + sin(now * 1.55 * 2) * .12; const o = {...g}; for(const n of ["h", "lean", "sway", "t"]) o[n] = (o[n] || 0) * big;
+      o.sway = (o.sway || 0) + wob(.55, .83, 1) * 8 * calm; o.lean = (o.lean || 0) + wob(.43, .71, 4) * 1.6 * calm; o.h = (o.h || 0) + (lx * 5 + wob(.6, 1.1, 2) * 1.6) * calm - V.lean * .16 - V.sway * .03 + (k === "hear" ? 3 : 0); o.hx = (o.hx || 0) + lx * 5 * calm; o.hy = (o.hy || 0) + ly * 4 * calm + br * -1.3 + lvl * 3.2 * sin(now * 9);
+      o.u = (o.u || 0) + (wob(.7, 1.3, 5) * 2 - br * .8) * calm - V.sway * .05 - V.lean * .12; o.l = (o.l || 0) - V.u * .045 + wob(.9, 1.5, 7) * 2 * calm - lvl * 7; o.t = (o.t || 0) + (wob(.8, 1.2, 3) * 1.8 + br * .7) * calm - V.sway * .06 + V.y * .012; R.step(o, dt);
+      if(now > blinkAt){ blinkTo = now + .16; blinkAt = now + (Math.random() < .18 ? .3 : rnd(2, 5.5)); } }
+    else { const o = {...g}; o.x = (o.x || 0) + wob(.5, .77, 1) * 2.6 * calm; o.r = ((o.r || 0) + wob(.5, .77, 1.5) * .55 * calm) - F.V.x * .012; o.ry = (o.ry || 0) + (lx * 2.5 + wob(.37, .6, 3) * 1.8) * calm; o.rx = (o.rx || 0) - lvl * 1.8; o.s = (o.s || 0) + sin(now * 1.5) * .0035 + lvl * .006; F.step(o, dt); } };
+  const paint = () => { const tl = `rotateY(${(tilt.P.x * 22).toFixed(2)}deg) rotateX(${(-tilt.P.y * 8).toFixed(2)}deg)`; if(cyber()){ if(ok){ draw(); holo(); } cv.style.transform = rings[0].style.transform = rings[1].style.transform = tl; img.style.transform = aura.style.transform = ""; return; }
+    const p = F.P, m = `translate3d(${p.x.toFixed(2)}px,${(-p.y).toFixed(2)}px,0) ${tl} rotateY(${p.ry.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateZ(${p.r.toFixed(3)}deg) scale(${(1 + p.s + p.sq * .6).toFixed(4)},${(1 + p.s - p.sq).toFixed(4)})`; img.style.transform = m;
+    if(root.dataset.ver === "fire"){ aura.style.transformOrigin = `${img.offsetLeft + img.offsetWidth / 2 - aura.offsetLeft}px ${img.offsetTop + img.offsetHeight - aura.offsetTop}px`; aura.style.transform = m; } };
+  const live = () => shown() && (!cyber() || ok);
+  const tick = ms => { if(!live()){ run = false; return; } requestAnimationFrame(tick); const gap = ms - lt; if(gap < (half ? 30 : 7)) return; lt = ms; slow = slow * .95 + (gap > 26 ? .05 : 0); if(slow > .7) half = true; const dt = Math.min(.08, gap / 1000); now += dt; step(dt); paint(); };      // 느린 기기에서는 스스로 절반만 그린다
+  const go = () => { const c = cyber(); if(c && !sheet.src) sheet.src = "assets/47rig.webp"; hero.classList.toggle("rigged", c && ok); if(live() && !run){ run = true; half = false; slow = 0; lt = performance.now(); fit(); requestAnimationFrame(tick); } };
   img.addEventListener("load", () => { fit(); go(); }); addEventListener("resize", fit); new ResizeObserver(fit).observe(img);
 
-  // 교관 그림: 전체를 움직인다(불꽃 아우라도 함께)
-  const s = (translate, rotate, scale, offset) => ({translate, rotate, scale, ...(offset == null ? {} : {offset})}), Z = s("0 0", "0deg", "1");
-  const FULL = {near: [Z, s("0 10px", "0deg", "1.09", .3), s("0 10px", "0deg", "1.09", .7), Z], step: [Z, s("-26px 0", "-1.6deg", "1", .22), s("-26px 0", "0deg", "1", .42), s("24px 0", "1.6deg", "1", .7), s("24px 0", "0deg", "1", .82), Z], lean: [Z, s("-6px 0", "-3.2deg", "1.02", .3), s("6px 0", "3.2deg", "1.02", .68), Z],
-    hop: [Z, s("0 5px", "0deg", "1.02 .975", .14), s("0 -26px", "0deg", ".99 1.015", .36), s("0 4px", "0deg", "1.02 .98", .58), s("0 -9px", "0deg", "1 1", .74), Z], turn: [Z, s("0 0", "y -34deg", "1.02", .3), s("0 0", "y 34deg", "1.02", .7), Z], bow: [Z, s("0 8px", "x -16deg", ".985", .35), s("0 8px", "x -16deg", ".985", .6), Z]};
-  const TIME = {near: 2600, step: 3200, lean: 2600, hop: 1100, turn: 3000, bow: 1700}, SAME = {wave: "near", salute: "bow", nod: "bow", tilt: "lean", tablet: "turn", point: "step", cheer: "hop", talk: "lean"}; let runs = [];
-  const whole = n => { if(runs.some(r => r.playState === "running")) return; runs = [img, $("aura")].map(e => e.animate(FULL[n], {duration: TIME[n], easing: "cubic-bezier(.45,.05,.35,1)"})); };
-  const idle = () => { if(root.dataset.ver !== "cyber" && shown()) [img, $("aura")].forEach(e => e.classList.add("alive")); else [img, $("aura")].forEach(e => e.classList.remove("alive")); };
-
-  const KEYS = Object.keys(ACT).filter(k => k !== "talk"); let last = "", timer = 0, seen = 0;
-  const play = n => { if(!shown() || !ACT[n]) return; last = n; seen = performance.now(); node.dataset.act = n; if(root.dataset.ver === "cyber"){ if(!ok) return; act = n; t0 = now; } else whole(SAME[n]); };
-  const node = hero, any = () => { const p = KEYS.filter(k => k !== last); return p[Math.random() * p.length | 0]; };
-  const plan = () => { clearTimeout(timer); timer = setTimeout(() => { if(performance.now() - seen > 3500) play(any()); plan(); }, 5000 + Math.random() * 4000); };
+  const KEYS = Object.keys(ACT).filter(k => !k.startsWith("talk")); let last = "", timer = 0, seen = 0;
+  const begin = n => { act = n; t0 = now; pace = rnd(.88, 1.1); big = rnd(.85, 1.15); };
+  const play = n => { if(!shown() || !ACT[n]) return; last = n; seen = performance.now(); hero.dataset.act = n; begin(n); };
+  const any = () => { const p = KEYS.filter(k => k !== last); return p[Math.random() * p.length | 0]; };
+  const plan = () => { clearTimeout(timer); timer = setTimeout(() => { if(performance.now() - seen > 3500 && !act) play(any()); plan(); }, rnd(5000, 10000)); };
   addEventListener("gesture", e => play(e.detail || any())); hero.addEventListener("click", e => { if(e.target.closest("a,button,.ci,[role=button]")) return; const r = img.getBoundingClientRect(); if(e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) play(any()); });
-  new MutationObserver(ms => { go(); idle(); if(ms.some(m => m.attributeName === "data-ver")){ act = null; setTimeout(() => play("wave"), 700); } }).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec", "data-lock"]});
-  document.addEventListener("visibilitychange", () => { go(); idle(); });
-  hero._act = {play, names: Object.keys(ACT), state: () => ({act, ok, run, last, P: {...P}})}; go(); idle(); plan(); setTimeout(() => play("wave"), 1600);
+  new MutationObserver(ms => { go(); if(ms.some(m => m.attributeName === "data-ver")){ act = null; setTimeout(() => play("wave"), 700); } }).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec", "data-lock"]});
+  document.addEventListener("visibilitychange", go);
+  hero._act = {play, names: Object.keys(ACT), state: () => ({act, ok, run, half, last, P: {...(cyber() ? P : F.P)}})}; go(); plan(); setTimeout(() => play("wave"), 1600);
 })();
 
 // V. Fire 는 캐릭터 둘레에 불꽃 아우라가 피어오른다(WebGL, 캐릭터 윤곽을 따라 아래에서 위로 타오름).
@@ -1068,7 +1084,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
     const x = c.getContext("2d"); x.filter = "blur(5px)"; x.drawImage(img, 0, 0, w, hh); x.drawImage(img, 0, 0, w, hh); x.filter = "blur(1.5px)"; x.drawImage(img, 0, 0, w, hh);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
   let box = [0, 0, 1, 1];
-  const place = () => { const h = hero.getBoundingClientRect(), r = img.getBoundingClientRect(); if(!r.width) return;
+  const place = () => { img.style.transform = "none"; const h = hero.getBoundingClientRect(), r = img.getBoundingClientRect(); if(!r.width) return;
     // 그림 상자 안에서 실제 그림이 차지하는 자리(object-fit: contain)
     const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1, iw = img.naturalWidth * k, ih = img.naturalHeight * k, ix = r.left + (r.width - iw) / 2, iy = r.top + (r.height - ih) / 2;
     const px = iw * .55, top = ih * .22, L = Math.max(h.left, ix - px), Rr = Math.min(h.right, ix + iw + px), T = Math.max(h.top, iy - top), Bt = Math.min(h.bottom, iy + ih);
@@ -1521,8 +1537,12 @@ function lockToast(msg = "잠겨 있습니다 · 자물쇠를 눌러 해제"){ l
 // 뭉쳐 있는 동안이 켜진 상태다. 다시 누를 때까지 다른 폴더로 옮겨도 화면 한쪽에 떠서 계속 듣는다(다른 탭 · 앱으로 가면 쉬었다가 돌아오면 이어 듣는다). 소리는 브라우저의 음성 인식(크롬은 구글 서버)이 글로 바꾼다. 이 페이지는 소리도 글도 저장하지 않는다. A 폴더에 클로드 키를 넣어 둔 기기에서는 후드에게 한 말을 클로드에 보내 답을 받는다(그 키로 사용료가 든다).
 (() => {
   const root = document.documentElement, el = $("cloud"), api = el?._jv; if(!api?.node) return;
+  // 안드로이드 앱(android/) 안에서는 폰의 음성 인식을 브라우저 음성 인식과 같은 모양으로 이어 쓴다. 쉬는 동안에는 앱이 기기 안에서 "후드"만 기다린다
+  const NAT = window.MapNative || null; let srN = 0;
+  if(NAT){ let cur = null; window.__mapSR = (id, type, v) => { const r = cur; if(!r || r.id !== id) return; if(type === "audio") r.onaudiostart?.(); else if(type === "speech") r.onspeechstart?.(); else if(type === "error") r.onerror?.({error: v}); else if(type === "end"){ cur = null; r.onend?.(); } else { const x = v.map(t => ({transcript: t})); x.isFinal = type === "final"; r.onresult?.({results: [x]}); } };
+    window.SpeechRecognition = class { start(){ this.id = ++srN; cur = this; NAT.hear(this.id); } abort(){ if(cur === this){ cur = null; NAT.stop(); } } }; }
   const node = api.node, cv = node.querySelector("canvas"), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let on = false, mode = "idle", rec = null, want = false, lvl = 0, aim = 0, busy = 0, said = 0, think = null, far = 0, until = 0, guess = null, docked = false, quick = 0, wait = 0, wake = false;
+  let nap = false, on = false, mode = "idle", rec = null, want = false, lvl = 0, aim = 0, busy = 0, said = 0, think = null, far = 0, until = 0, guess = null, docked = false, quick = 0, wait = 0, wake = false;
   const COL = {idle: [1, .8, .7], listen: [1, 1, 1], ok: [1.25, 1.25, 1.1], bad: [.75, .35, .4]};   // 불빛에 곱하는 색
   // 무전 대화창: 내가 한 말(지휘)과 후드의 대답을 교신처럼 한 줄씩 보여 준다. 저장하지 않고, 잠잠하면 사라진다
   const box = document.createElement("div"); box.className = "radio"; box.setAttribute("role", "log"); box.setAttribute("aria-live", "polite"); box.setAttribute("aria-label", "후드 교신"); document.body.append(box);
@@ -1533,7 +1553,7 @@ function lockToast(msg = "잠겨 있습니다 · 자물쇠를 눌러 해제"){ l
   const radio = text => { live = null; const p = line("jv", text); if(reduce) return; const g = [...text], t0 = performance.now(); let i = 0; p.setAttribute("aria-label", text); p.textContent = ""; const T = setInterval(() => { p.textContent = g.slice(0, i = Math.max(1, Math.ceil((performance.now() - t0) / 32))).join(""); if(i >= g.length || !p.isConnected) clearInterval(T); }, 32); };
   const say = radio;
   // 지금 말해도 되는지 알려 준다
-  setInterval(() => { if(!box.classList.contains("on")) return; const k = think ? "think" : !on ? "off" : performance.now() < busy ? "talk" : performance.now() < far ? "far" : rec ? "hear" : "wait", dl = hv.st === "load" && hv.pct ? ` · 후드 목소리 받는 중 ${hv.pct}%` : ""; if(st8.dataset.k + st8.dataset.d === k + dl + span()) return; st8.dataset.k = k; st8.dataset.d = dl + span(); st8.textContent = {think: "생각하는 중", off: wake ? "‘후드’라고 부르면 다시 듣습니다" : "", talk: "후드가 말하는 중", hear: span() > 3e4 ? "듣는 중 · 자유롭게 말씀하세요" : "듣는 중 · 명령만 됩니다(클로드 키 없음)", far: "먼저 ‘후드’라고 불러 주세요", wait: "잠시만요"}[k] + (k === "hear" ? dl : ""); }, 150);
+  setInterval(() => { if(!box.classList.contains("on")) return; const k = think ? "think" : !on || nap && performance.now() > busy ? "off" : performance.now() < busy ? "talk" : performance.now() < far ? "far" : rec ? "hear" : "wait", dl = hv.st === "load" && hv.pct ? ` · 후드 목소리 받는 중 ${hv.pct}%` : ""; if(st8.dataset.k + st8.dataset.d === k + dl + span()) return; st8.dataset.k = k; st8.dataset.d = dl + span(); st8.textContent = {think: "생각하는 중", off: wake || nap ? "‘후드’라고 부르면 다시 듣습니다" : "", talk: "후드가 말하는 중", hear: span() > 3e4 ? "듣는 중 · 자유롭게 말씀하세요" : "듣는 중 · 명령만 됩니다(클로드 키 없음)", far: "먼저 ‘후드’라고 불러 주세요", wait: "잠시만요"}[k] + (k === "hear" ? dl : ""); }, 150);
   // 불덩이 구체. 바탕은 ElevenLabs UI 의 Orb(MIT, github.com/elevenlabs/ui): 잡음으로 휘는 일곱 꽃잎 · 물결 고리 두 겹 · 네 단계 색띠.
   // 색을 불빛으로 바꾸고, 목소리에 따라 솟는 불길과 불티를 더해 새로 쓴 셰이더. 글자 없음
   const S = 340, DPR = Math.min(1.5, devicePixelRatio || 1); cv.width = cv.height = Math.round(S * DPR);
@@ -1641,7 +1661,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
     const id = ++said; flash("ok", 660, 1320); api.nodes.forEach(n => n.classList.toggle("pick", n === a)); api.pick(i); if(!told) reply(opens(it), undefined, "point"); else gest("point");
     setTimeout(() => { a.classList.remove("pick"); api.pick(-1); if(id !== said || !on || root.dataset.lock) return; const href = it.href; if(href[0] === "#"){ location.hash = href; return; }
       const w = window.open(href, "_blank"); if(w){ try{ w.opener = null; }catch(_){} } else location.href = href; }, reduce ? 300 : 1100); };      // 새 창이 막히면 같은 창에서 연다
-  const hear = text => { const r = parse(text); if(!r) return false; if(r.act === "off"){ off(); speak(BYE); return true; } if(r.act === "mute"){ setWake(false); off(); radio("마이크를 끕니다. 다시 쓰려면 눌러 주세요. 이상."); return true; } if(r.act === "lock"){ off(); if(!root.dataset.lock) $("fab-lock").click(); return true; }
+  const hear = text => { const r = parse(text); if(!r) return false; if(r.act === "off"){ off(); speak(BYE); return true; } if(r.act === "mute"){ setWake(false); NAT?.mute(); try{ localStorage.setItem(MUTE, "1"); }catch(_){} off(); radio("마이크를 끕니다. 다시 쓰려면 눌러 주세요. 이상."); return true; } if(r.act === "lock"){ off(); if(!root.dataset.lock) $("fab-lock").click(); return true; }
     if(r.act === "call"){ aim = 1; reply(CALL[turn++ % CALL.length], undefined, "salute"); return true; }
     if(r.act === "time"){ const d = new Date(); const a = `현재 시각 ${d.getHours()}시`, b = `${d.getMinutes()}분입니다. 이상.`; reply(`${a} ${b}`, [a, b]); return true; }
     if(r.act === "thanks"){ reply(SAY.thanks); return true; } if(r.act === "hello"){ reply(SAY.hello, undefined, "wave"); return true; }
@@ -1683,20 +1703,23 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
 
   // ── 듣기: 켜져 있는 동안 끊기면 다시 잇는다 ──
   const stop = () => { want = false; clearTimeout(wait); const r = rec; rec = null; try{ r?.abort(); }catch(_){} };
+  // PC 는 창이 가려지거나 최소화돼 있어도 계속 듣는다(휴대폰은 화면이 꺼지면 브라우저가 마이크를 막는다)
+  const DESK = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), away = () => document.hidden && !DESK, MUTE = "map-hood-mute";
   const WKEY = "map-hood-wake", setWake = v => { wake = v; try{ v ? localStorage.setItem(WKEY, "1") : localStorage.removeItem(WKEY); }catch(_){} };
   const fail = m => { stop(); setWake(false); if(on){ mode = "bad"; say(m); } };
+  addEventListener("hoodcall", () => { if(root.dataset.lock) return; nap = false; said++; want = true; if(!on) wakeUp(); aim = 1; until = performance.now() + 9e4; reply(CALL[turn++ % CALL.length], undefined, "salute"); });
   addEventListener("claudekey", () => { if(on){ ready().catch(() => {}); voiceUp(); } });
   const wakeUp = () => { on = true; quick = 0; mode = "listen"; mark(true); settle(); api.on(true); beep(440, 880); CALL.forEach(t => ac && clip(t).catch(() => {})); if(key()){ ready().catch(() => {}); voiceUp(); } };
-  const listen = () => { clearTimeout(wait); if(!(on || wake) || rec || document.hidden || root.dataset.lock) return; if(!SR){ mode = "idle"; say("이 브라우저는 음성 인식을 지원하지 않습니다 · 크롬에서 열어 주세요"); return; }
+  const listen = () => { clearTimeout(wait); if(!(on || wake) || rec || away() || root.dataset.lock) return; if(NAT && (!on || performance.now() > until && !think)){ nap = true; want = true; NAT.idle(); return; } nap = false; if(!SR){ mode = "idle"; say("이 브라우저는 음성 인식을 지원하지 않습니다 · 크롬에서 열어 주세요"); return; }
     want = true; if(on && mode !== "ok") mode = "listen"; const t0 = performance.now(), r = rec = new SR(); r.lang = "ko-KR"; r.interimResults = true; r.maxAlternatives = 4; r.continuous = !/Android/i.test(navigator.userAgent);
-    r.onaudiostart = () => { if(rec === r && !wake) setWake(true); };
+    r.onaudiostart = () => { if(rec === r && !wake) setWake(true); try{ localStorage.removeItem(MUTE); }catch(_){} };
     r.onspeechstart = () => { if(on) aim = .8; };
     r.onresult = e => { if(rec !== r || performance.now() < busy) return; const x = e.results[e.results.length - 1], raw = x[0].transcript.trim();
       if(!on){ if(![...x].some(y => isWake(y.transcript) || x.isFinal && is46(y.transcript))) return; wakeUp(); }
       aim = 1; if(!x.isFinal){ mine(raw); return; }
       take([...x].map(y => y.transcript.trim()).filter(Boolean)); };
     r.onerror = e => { if(rec !== r) return; const m = {"not-allowed": "마이크 사용을 허용해 주세요", "service-not-allowed": "마이크 사용을 허용해 주세요", "audio-capture": "마이크를 찾지 못했습니다", "language-not-supported": "이 브라우저는 한국어 음성 인식을 지원하지 않습니다"}[e.error]; if(m) fail(m); else if(on && e.error === "network" && quick === 2) say("음성 인식 서버에 연결하지 못했습니다 · 다시 시도합니다"); };
-    r.onend = () => { if(rec !== r) return; rec = null; quick = performance.now() - t0 < 1500 ? Math.min(6, quick + 1) : 0; if(want && (on || wake) && !document.hidden) wait = setTimeout(listen, 250 * 2 ** quick); };   // 바로 끊기기를 되풀이하면 간격을 늘린다
+    r.onend = () => { if(rec !== r) return; rec = null; quick = performance.now() - t0 < 1500 ? Math.min(6, quick + 1) : 0; if(want && (on || wake) && !away()){ if(document.hidden && !quick) listen(); else wait = setTimeout(listen, 250 * 2 ** quick); } };   // 바로 끊기기를 되풀이하면 간격을 늘린다
     try{ r.start(); }catch(_){ rec = null; quick = Math.min(6, quick + 1); wait = setTimeout(listen, 250 * 2 ** quick); } };
 
   // ── 다른 폴더에서도 떠 있기 ──
@@ -1717,11 +1740,14 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
   node.addEventListener("click", e => { e.preventDefault(); toggle(); });
   node.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
   fb.addEventListener("click", e => { e.stopPropagation(); if(root.dataset.lock){ lockToast(); return; } document.dispatchEvent(new Event("fabclose")); toggle(); });
-  document.addEventListener("visibilitychange", () => { if(!on && !wake) return; if(document.hidden){ clearTimeout(wait); const r = rec; rec = null; try{ r?.abort(); }catch(_){} } else if(want) wait = setTimeout(listen, Math.max(300, busy - performance.now())); });
+  document.addEventListener("visibilitychange", () => { if(!on && !wake || DESK && rec) return; if(away()){ clearTimeout(wait); const r = rec; rec = null; try{ r?.abort(); }catch(_){} } else if(want) wait = setTimeout(listen, Math.max(300, busy - performance.now())); });
   new MutationObserver(() => { if(root.dataset.lock){ if(on) off(true); stop(); } else if(wake) wait = setTimeout(listen, 600); }).observe(root, {attributes: true, attributeFilter: ["data-lock"]});
+  if(NAT){ const ring = () => { if(NAT.called()) dispatchEvent(new Event("hoodcall")); }; wake = true; addEventListener("hoodring", ring); setTimeout(() => { ring(); if(!on) listen(); }, 300); }
   // 새로고침하거나 바깥 화면에 갔다 돌아와도 켜 둔 상태를 잇는다
-  try{ if(sessionStorage.getItem(KEEP)) setTimeout(() => start(true), 600);
+  try{ if(NAT) throw 0; if(sessionStorage.getItem(KEEP)) setTimeout(() => start(true), 600);
     // 마이크를 이미 허용한 기기면 부르기를 기다린다. 처음 온 사람에게는 허용 창을 띄우지 않는다
+    else if(DESK && !localStorage.getItem(MUTE) && !localStorage.getItem(WKEY)){ const mine2 = matchMedia("(display-mode: standalone)").matches || localStorage.getItem("map-claude-key");      // PC 앱이거나 클로드 키가 있는 내 PC 면 바로 듣는다. 마이크를 아직 묻지 않았으면 처음 누를 때 묻는다
+      (navigator.permissions?.query({name: "microphone"}) ?? Promise.reject()).then(p => p.state, () => "prompt").then(g => { const go = () => { if(!on && !root.dataset.lock){ wake = true; listen(); } }; if(g === "granted") go(); else if(g === "prompt" && mine2) addEventListener("click", e => { if(!e.target.closest(".ci.jv,#fab-jv,#a-key")) go(); }, {once: true}); }); }
     else if(localStorage.getItem(WKEY)) (navigator.permissions?.query({name: "microphone"}) ?? Promise.reject()).then(p => p.state === "granted", () => true).then(g => { if(g && !on){ wake = true; listen(); } }); }catch(_){}
   node._j = {voice: () => ({st: hv.st, pct: hv.pct, live: node._live || 0}), aloud, cut, phrases, parse, hear, isWake, state: () => ({on, mode, want, wake, docked, ready: !!rec && performance.now() > busy, ...api.state()})};
 })();
@@ -1743,7 +1769,11 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   const bt = document.getElementById("inst"), dlg = document.getElementById("insdlg"), KEY = "map-installed", ua = navigator.userAgent, app = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)");
   let ask = null, has = false; try{ has = !!localStorage.getItem(KEY); }catch(_){}
   const mark = v => { has = v; try{ v ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); }catch(_){} view(); };
-  const view = () => { bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
+  // 안드로이드: 화면이 꺼져 있어도 "후드"로 열리는 앱(app/map.apk)을 받는다. 앱 안에서는 그 설정을 여는 단추가 된다
+  const NAT = window.MapNative, DROID = false;
+  if(NAT) bt.querySelector("span").textContent = "후드 부르기 설정"; else if(DROID) bt.querySelector("span").textContent = "후드 앱 받기";
+  const apk = () => { const a = Object.assign(document.createElement("a"), {href: "app/map.apk", download: "map.apk"}); document.body.append(a); a.click(); a.remove(); document.getElementById("ins-how").replaceChildren(...["내려받은 map.apk 를 엽니다", "‘출처를 알 수 없는 앱’ 설치를 허용합니다", "막히면 폰 설정에서 ‘보안 위험 자동 차단’을 잠시 끕니다", "앱을 열고 설정 화면의 네 가지를 모두 켭니다", "A 폴더에 클로드 키를 다시 넣습니다"].map(t => Object.assign(document.createElement("li"), {textContent: t}))); document.getElementById("ins-n").textContent = "설치한 뒤 예전 [MAP] 아이콘은 지워도 됩니다."; dlg.hidden = false; document.getElementById("ins-ok").focus(); };
+  const view = () => { if(NAT || DROID){ bt.hidden = document.getElementById("home").hidden; return; } bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
   const how = () => {
     if(/iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return ["아래쪽 공유 단추를 누릅니다", "‘홈 화면에 추가’를 누릅니다"];
     if(/SamsungBrowser/.test(ua)) return ["오른쪽 아래 메뉴(줄 세 개)를 누릅니다", "‘현재 페이지 추가’를 누릅니다", "‘홈 화면’을 고릅니다"];
@@ -1757,7 +1787,7 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   const guide = () => { const ol = document.getElementById("ins-how"); ol.replaceChildren(...how().map(t => Object.assign(document.createElement("li"), {textContent: t}))); document.getElementById("ins-n").textContent = `이미 설치했다면 ${/Android|iPhone|iPad/.test(ua) ? "홈 화면" : "바탕 화면이나 시작 메뉴"}의 [MAP]으로 여세요.`; dlg.hidden = false; document.getElementById("ins-ok").focus(); };
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; mark(false); });
   addEventListener("appinstalled", () => { ask = null; mark(true); });
-  bt.addEventListener("click", async () => { if(!ask) return guide(); const e = ask; ask = null; try{ await e.prompt(); if((await e.userChoice).outcome === "accepted") mark(true); }catch(_){ guide(); } });
+  bt.addEventListener("click", async () => { if(NAT) return NAT.setup(); if(DROID) return apk(); if(!ask) return guide(); const e = ask; ask = null; try{ await e.prompt(); if((await e.userChoice).outcome === "accepted") mark(true); }catch(_){ guide(); } });
   document.getElementById("ins-form").addEventListener("submit", e => { e.preventDefault(); close(); });
   dlg.addEventListener("click", e => { if(e.target === dlg) close(); });
   dlg.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } });
