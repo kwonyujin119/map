@@ -204,8 +204,7 @@ html[data-ver="fire"] .hero .char{filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)
 html[data-ver="fire"] .hero .stage{background:radial-gradient(closest-side,rgba(255,122,47,.7),rgba(255,90,30,.1) 70%,transparent);box-shadow:0 0 80px 18px rgba(255,110,40,.3)}
 html[data-ver="fire"] .hero .ring{border-color:rgba(255,150,70,.55)}
 /* V. Cyber 홀로그램: 캐릭터 윤곽대로 잘라 낸 막(주사선 · 훑는 빛 · 색 어긋남)과 몸을 훑고 오르는 빛 고리 */
-#rig{position:absolute;z-index:3;pointer-events:none;display:none;will-change:transform;filter:drop-shadow(0 0 18px rgba(0,240,255,.5))}
-#rig.gl{filter:drop-shadow(-7px 0 0 rgba(0,240,255,.5)) drop-shadow(7px 0 0 rgba(255,40,190,.5))}
+#rig{position:absolute;z-index:3;pointer-events:none;display:none;will-change:transform}
 .hero.rigged #rig{display:block}.hero.rigged .char{visibility:hidden}.hero.rigged :is(#holo,#holo-b) .sk{display:none}
 #holo,#holo-b{position:absolute;z-index:3;pointer-events:none;display:none}
 #holo-b{z-index:2}
@@ -1035,56 +1034,21 @@ const homeCloud = iconCloud($("cloud"), [
 ]);
 // 판 바꾸기: V. Space(기본) ↔ V. Fire. 홈에서 오른쪽→왼쪽으로 빠르게 밀면 Fire, 왼쪽→오른쪽이면 Space.
 // ── 캐릭터 몸짓 ──
-// 47 AI(사이버 버전)는 머리 · 팔 · 태블릿 조각(assets/47rig.webp, 원본 그림에서 잘라 냄)을 관절에서 돌리고, 몸통은 가로 띠로 나눠 발을 딛은 채 부드럽게 휘게 그린다.
+// 47 AI(사이버 버전)의 몸짓은 src/cyber-rig.js 에 있다.
 // 교관 그림(유니버스 · 파이어)은 실제 얼굴이 든 사진풍 그림이라 몸을 고쳐 그리지 않고, 발끝을 축으로 그림 전체를 움직인다.
 // 자연스러움의 규칙: 목표를 한 번 걸러(천천히 출발) 관절마다 다른 용수철로 따라가게 하고(몸 → 머리 → 팔 → 손 차례), 앞 관절의 빠르기가 다음 관절을 끌고 간다.
 (() => {
-  const root = document.documentElement, hero = $("hero"), img = $("char"), aura = $("aura"), rings = [$("holo"), $("holo-b")]; if(!hero || !img || reduce) return;
-  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock && root.dataset.ver !== "utopia", cyber = () => root.dataset.ver === "cyber";
-  const SP = {body: [0, 0, 369, 580, 0, 140], head: [370, 0, 250, 230, 80, 0], blink: [622, 0, 250, 230, 80, 0], up: [370, 232, 99, 185, 270, 185], lo: [472, 232, 99, 210, 270, 275], tab: [574, 232, 112, 150, 0, 215]};      // [시트 x, y, 너비, 높이, 원본 x, y]
-  const W = 369, H = 720, PADX = 150, PADY = 90, D = Math.PI / 180, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const cv = document.createElement("canvas"); cv.id = "rig"; cv.setAttribute("aria-hidden", "true"); img.after(cv); cv.style.transformOrigin = `50% ${(PADY + H / 2) / (H + PADY) * 100}%`; const cx = cv.getContext("2d"), sheet = new Image(); let ok = false, K = 1;
-  sheet.onload = () => { ok = true; fit(); go(); };
-  let fits = 0, axis = "";      // 불꽃 막의 축은 자리 · 크기가 바뀔 때만 다시 잰다
-  const fit = () => { fits++; const w = img.offsetWidth, h = img.offsetHeight; if(!w) return; const k = Math.min(w / W, h / H), l = img.offsetLeft + (w - W * k) / 2, t = img.offsetTop + (h - H * k) / 2; Object.assign(cv.style, {left: l - PADX * k + "px", top: t - PADY * k + "px", width: (W + PADX * 2) * k + "px", height: (H + PADY) * k + "px"}); K = Math.min(1.6, k * Math.min(2, devicePixelRatio || 1)); cv.width = Math.round((W + PADX * 2) * K); cv.height = Math.round((H + PADY) * K); };
+  const root = document.documentElement, hero = $("hero"), img = $("char"), aura = $("aura"); if(!hero || !img || reduce) return;
+  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock && !["utopia", "cyber"].includes(root.dataset.ver);
+  const sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let fits = 0, axis = "";      // 불꽃 막의 축은 자리 · 크기가 바뀔 때만 다시 잰다
+  const fit = () => { fits++; };
 
   // 용수철 묶음: 값 이름 → [빠르기, 감쇠]
   const rigOf = cfg => { const ks = Object.keys(cfg), zero = () => Object.fromEntries(ks.map(k => [k, 0])), P = zero(), V = zero(), G = zero(); return {P, V, G, step(goal, dt, soft = 10){ for(let n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; n--;) for(const k of ks){ const [w, z] = cfg[k]; G[k] += ((goal[k] || 0) - G[k]) * (1 - Math.exp(-h * (k === "y" ? 40 : soft))); V[k] += ((G[k] - P[k]) * w * w - 2 * z * w * V[k]) * h; P[k] += V[k] * h; } }}; };
-  // h 머리 기울기 · hx/hy 머리 옮김 · u 위팔 · l 앞팔 · t 태블릿 팔 · y 뜀 · lean 윗몸 기울기 · sway 엉덩이 무게 옮김 · sq 무릎 굽힘 · e 웃는 눈
-  const R = rigOf({h: [9, .62], hx: [8, .75], hy: [10, .6], u: [10, .68], l: [11, .5], t: [8, .55], y: [16, .85], lean: [6.5, .7], sway: [4.5, .85], sq: [13, .6], e: [14, 1]}), P = R.P, V = R.V;
-  const wv = (m, a, f) => t => m + a * sin(t * f);      // 흔들기는 이어지는 물결로
-  const ACT = {
-    wave: [[0, {u: 9, l: 6, lean: 2, sq: 5}], [.2, {u: -120, l: -42, h: 5, lean: -4, sway: -6, e: 1}], [.55, {u: wv(-122, 4, 5.4), l: wv(-46, 27, 10.8), h: wv(5, 2.5, 5.4), lean: -5, sway: -7, e: 1}], [2.5, {u: -60, l: -30, h: 2}], [2.65, {}]],
-    salute: [[0, {hy: 2, sq: 4, u: 6}], [.16, {u: -108, l: -128, hy: -4, h: -1}], [1.7, {u: -108, l: -128, hy: 4, h: 3}], [2.05, {u: -40, l: -40, hy: 0}], [2.2, {}]],
-    nod: [[0, {hy: -3, h: 1}], [.16, {hy: 9, h: -3, lean: 1.5}], [.42, {hy: -2, h: 1}], [.64, {hy: 7, h: -2}], [.9, {}]],
-    tilt: [[0, {h: 3}], [.14, {h: -12, hx: -6, lean: 5, sway: 7}], [1.15, {h: 10, hx: 5, lean: -5, sway: -8, u: -12, l: -22}], [2.2, {}]],
-    tablet: [[0, {h: 2, t: -4}], [.18, {t: 14, h: -9, hx: -7, hy: 5, lean: 5, sway: 5}], [.9, {t: wv(12, 1.6, 9), h: wv(-9, 1.5, 2.2), hx: -7, hy: wv(6, 1.2, 4.4), u: -14, l: -34, lean: 5, sway: 5}], [2.3, {h: 4, hy: -2}], [2.6, {}]],
-    point: [[0, {u: 20, l: 10, h: -4, lean: -4, sway: 5}], [.28, {u: -90, l: -3, h: 7, hx: 5, lean: 10, sway: -5}], [.75, {u: -86, l: -5, h: 5, hx: 4, lean: 8, sway: -4}], [1.7, {u: -40, l: -24}], [1.85, {}]],
-    cheer: [[0, {sq: 22, u: 16, l: 10, hy: 5, e: 1}], [.2, {y: 38, u: -160, l: -16, t: 16, hy: -4, e: 1}], [.44, {y: 0, sq: 16, u: -148, l: -34, hy: 5, e: 1}], [.62, {y: 27, u: -164, l: -8, t: 15, hy: -4, e: 1}], [.84, {y: 0, sq: 14, u: -145, l: -34, hy: 4, e: 1}], [1.05, {sq: 0, u: wv(-150, 6, 9), l: wv(-24, 14, 9), t: 8, e: 1}], [1.7, {}]],
-    talk: [[0, {u: -20, l: -64, h: 4, sway: 4}], [.45, {u: -28, l: -88, h: -3, hy: -1, lean: 2}], [.95, {u: -17, l: -56, h: 5, hy: 2, sway: -3}], [1.4, {u: -24, l: -80, h: 1}], [1.9, {}]],
-    talk2: [[0, {t: 9, h: -5, lean: 3, sway: -5}], [.6, {t: 4, u: -16, l: -52, h: 3}], [1.2, {t: 8, h: -3, u: -10, l: -30}], [1.8, {}]]};
-  let act = null, t0 = 0, pace = 1, big = 1, blinkAt = 2, blinkTo = 0, lt = 0, run = false, now = 0, glitch = 0, slow = 0, half = false, actAt = -9, lastSlow = 0;
+  let act = null, t0 = 0, pace = 1, lt = 0, run = false, now = 0, slow = 0, half = false, actAt = -9, lastSlow = 0;
   const jv = document.querySelector(".ci.jv"), chip = () => document.querySelector(".rs")?.dataset.k, look = {x: 0, y: 0, at: 0}, pt = {x: 0, y: 0, at: -99}, wob = (a, b, c) => sin(now * a + c) * .6 + sin(now * b + c * 2.3) * .4;      // 두 물결을 겹쳐 되풀이가 눈에 띄지 않게
   hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); pt.x = (e.clientX - r.left) / r.width - .5; pt.y = (e.clientY - r.top) / r.height - .5; pt.at = now; }); hero.addEventListener("pointerleave", () => { pt.x = pt.y = 0; pt.at = -99; });
-  hero.addEventListener("pointerdown", () => { glitch = now + .3; });
   const frameOf = (q, a) => { let g = {}; for(const f of q) if(a >= f[0]) g = f[1]; const o = {}; for(const k in g) o[k] = typeof g[k] === "function" ? g[k](a) : g[k]; return o; };
-
-  // 몸통 휘기: 원본 (x, y) 가 놓일 자리. 발은 그대로, 엉덩이는 무게를 옮기고, 어깨는 반대로 받친다
-  const HIP = 470, bell = (y, c, w) => Math.exp(-(((y - c) / w) ** 2));
-  const fx = y => { const u = (H - y) / H; return P.sway * (sin(clamp(u / .72, 0, 1.25) * Math.PI) * 1.0) + P.lean * 4.2 * u ** 1.7; }, fy = y => { const sq = P.sq + br * 1.6; return y >= HIP ? y + sq * clamp((H - 30 - y) / (H - 30 - HIP), 0, 1) : y + sq - br * 2.4 * bell(y, 230, 90); }; let br = 0;
-  const put = (n, a = 1) => { const s = SP[n]; cx.globalAlpha = a; cx.drawImage(sheet, s[0], s[1], s[2], s[3], s[4], s[5], s[2], s[3]); cx.globalAlpha = 1; };
-  const turn = (x, y, a) => { cx.translate(x, y); cx.rotate(a * D); cx.translate(-x, -y); };
-  const hold = (x, y) => { cx.translate(fx(y), fy(y) - y); turn(x, y, Math.atan2(fx(y - 20) - fx(y + 20), 40) / D); };
-  const torso = (a, b) => { const st = 5; for(let y = a; y < b; y += st){ const y1 = fy(y), y2 = fy(Math.min(b, y + st)), w = 1 + br * .012 * bell(y, 260, 80), x = fx(y + st / 2); cx.drawImage(sheet, 0, y - 140, W, Math.min(st + 1, b - y), 195 - 195 * w + x, y1, W * w, (y2 - y1) * Math.min(st + 1, b - y) / Math.min(st, b - y)); } };
-  const COLLAR = [[100, 173], [118, 181], [126, 187], [140, 191.5], [165, 195.5], [176, 194], [200, 188], [230, 180], [262, 169], [291, 153.5], [300, 230], [100, 240]];
-  const draw = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(K, 0, 0, K, PADX * K, (PADY - P.y) * K); cx.imageSmoothingQuality = "high"; torso(140, H);
-    cx.save(); hold(96, 338); turn(96, 338, P.t); put("tab"); cx.restore();
-    cx.save(); hold(204, 184); cx.translate(P.hx, P.hy); turn(204, 184, P.h); const c = Math.max(clamp(P.e * 1.6 - .5, 0, 1), now < blinkTo ? clamp(Math.min(blinkTo - now, now - blinkTo + .16) / .045, 0, 1) : 0); put("head"); if(c > .02) put("blink", c); cx.restore();
-    cx.save(); cx.beginPath(); COLLAR.forEach(([x, y], i) => cx[i ? "lineTo" : "moveTo"](x + fx(y), fy(y))); cx.clip(); torso(140, 240); cx.restore();      // 머리 밑동이 옷깃 앞으로 나오지 않게
-    cx.save(); hold(312, 238); turn(312, 238, P.u); cx.save(); turn(328, 322, P.l); put("lo"); cx.restore(); put("up"); cx.restore(); };
-  let pat; const scan = () => { const c = document.createElement("canvas"); c.width = 1; c.height = 4; const x = c.getContext("2d"); x.fillStyle = "rgba(150,245,255,.2)"; x.fillRect(0, 0, 1, 1); x.fillStyle = "rgba(0,10,50,.13)"; x.fillRect(0, 1, 1, 3); return cx.createPattern(c, "repeat"); };
-  const holo = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-atop"; const w = cv.width, h = cv.height; cx.fillStyle = pat ||= scan(); cx.fillRect(0, 0, w, h); let g = cx.createLinearGradient(w * .7, 0, w * .3, h); g.addColorStop(0, "rgba(0,240,255,.13)"); g.addColorStop(.45, "rgba(0,240,255,0)"); g.addColorStop(1, "rgba(255,40,190,.2)"); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
-    const y = (now % 4.6) / 4.6 * h * 1.5 - h * .2; g = cx.createLinearGradient(0, y - h * .2, 0, y); g.addColorStop(0, "rgba(120,250,255,0)"); g.addColorStop(.85, "rgba(120,250,255,.5)"); g.addColorStop(1, "rgba(234,255,255,.8)"); cx.fillStyle = g; cx.fillRect(0, y - h * .2, w, h * .2); cx.globalCompositeOperation = "source-over"; cv.classList.toggle("gl", now % 5.5 < .13 || now < glitch); };
 
   // 교관 그림: 발끝을 축으로 한 전체 움직임. x/y 옮김 · r 기울기 · ry/rx 돌아봄 · s 다가옴
   const F = rigOf({x: [5.5, .8], y: [15, .8], r: [5, .62], ry: [6, .75], rx: [7, .7], s: [5, .85], sq: [13, .6]});
@@ -1093,32 +1057,27 @@ const homeCloud = iconCloud($("cloud"), [
   const SAME = {wave: "near", salute: "bow", nod: "bow", tilt: "lean", tablet: "turn", point: "step", cheer: "hop", talk: "speak", talk2: "speak"};
   const tilt = rigOf({x: [7, .9], y: [7, .9]});
 
-  const step = dt => { const set = cyber() ? ACT : FULL, q = act && set[cyber() ? act : SAME[act]], a = (now - t0) * pace, g = q ? frameOf(q, a) : {}; if(q && a > q[q.length - 1][0] + .25 || act && !q){ act = null; actAt = now; }
+  const step = dt => { const q = act && FULL[SAME[act]], a = (now - t0) * pace, g = q ? frameOf(q, a) : {}; if(q && a > q[q.length - 1][0] + .25 || act && !q){ act = null; actAt = now; }
     const k = chip(), lvl = k === "talk" ? clamp(jv?._lvl || 0, 0, 1) : 0, calm = q ? .35 : 1; if(k === "talk" && !act && Math.random() < dt * .9) begin(Math.random() < .6 ? "talk" : "talk2");
     if(now > look.at){ const far = Math.random() < .55; look.x = far ? rnd(-1, 1) : 0; look.y = far ? rnd(-.6, .6) : 0; look.at = now + rnd(1.4, 4.2); } const lx = now - pt.at < 2.5 ? pt.x * 2 : k === "hear" ? .35 : look.x, ly = now - pt.at < 2.5 ? pt.y * 2 : look.y;
     tilt.step({x: pt.x, y: pt.y}, dt, 14);
-    if(cyber()){ br = sin(now * 1.55) * .7 + sin(now * 1.55 * 2) * .12; const o = {...g}; for(const n of ["h", "lean", "sway", "t"]) o[n] = (o[n] || 0) * big;
-      o.sway = (o.sway || 0) + wob(.55, .83, 1) * 8 * calm; o.lean = (o.lean || 0) + wob(.43, .71, 4) * 1.6 * calm; o.h = (o.h || 0) + (lx * 5 + wob(.6, 1.1, 2) * 1.6) * calm - V.lean * .16 - V.sway * .03 + (k === "hear" ? 3 : 0); o.hx = (o.hx || 0) + lx * 5 * calm; o.hy = (o.hy || 0) + ly * 4 * calm + br * -1.3 + lvl * 3.2 * sin(now * 9);
-      o.u = (o.u || 0) + (wob(.7, 1.3, 5) * 2 - br * .8) * calm - V.sway * .05 - V.lean * .12; o.l = (o.l || 0) - V.u * .045 + wob(.9, 1.5, 7) * 2 * calm - lvl * 7; o.t = (o.t || 0) + (wob(.8, 1.2, 3) * 1.8 + br * .7) * calm - V.sway * .06 + V.y * .012; R.step(o, dt);
-      if(now > blinkAt){ blinkTo = now + .16; blinkAt = now + (Math.random() < .18 ? .3 : rnd(2, 5.5)); } }
-    else { const o = {...g}; o.x = (o.x || 0) + wob(.5, .77, 1) * 2.6 * calm; o.r = ((o.r || 0) + wob(.5, .77, 1.5) * .55 * calm) - F.V.x * .012; o.ry = (o.ry || 0) + (lx * 2.5 + wob(.37, .6, 3) * 1.8) * calm; o.rx = (o.rx || 0) - lvl * 1.8; o.s = (o.s || 0) + sin(now * 1.5) * .0035 + lvl * .006; F.step(o, dt); } };
-  const paint = () => { const tl = `rotateY(${(tilt.P.x * 22).toFixed(2)}deg) rotateX(${(-tilt.P.y * 8).toFixed(2)}deg)`; if(cyber()){ if(ok){ draw(); holo(); } cv.style.transform = rings[0].style.transform = rings[1].style.transform = tl; img.style.transform = aura.style.transform = ""; return; }
+    { const o = {...g}; o.x = (o.x || 0) + wob(.5, .77, 1) * 2.6 * calm; o.r = ((o.r || 0) + wob(.5, .77, 1.5) * .55 * calm) - F.V.x * .012; o.ry = (o.ry || 0) + (lx * 2.5 + wob(.37, .6, 3) * 1.8) * calm; o.rx = (o.rx || 0) - lvl * 1.8; o.s = (o.s || 0) + sin(now * 1.5) * .0035 + lvl * .006; F.step(o, dt); } };
+  const paint = () => { const tl = `rotateY(${(tilt.P.x * 22).toFixed(2)}deg) rotateX(${(-tilt.P.y * 8).toFixed(2)}deg)`; 
     const p = F.P, m = `translate3d(${p.x.toFixed(2)}px,${(-p.y).toFixed(2)}px,0) ${tl} rotateY(${p.ry.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateZ(${p.r.toFixed(3)}deg) scale(${(1 + p.s + p.sq * .6).toFixed(4)},${(1 + p.s - p.sq).toFixed(4)})`; img.style.transform = m;
     if(root.dataset.ver === "fire"){ const k = [fits, aura.style.left, aura.style.top].join(); if(k !== axis){ axis = k; aura.style.transformOrigin = `${img.offsetLeft + img.offsetWidth / 2 - aura.offsetLeft}px ${img.offsetTop + img.offsetHeight - aura.offsetTop}px`; } aura.style.transform = m; } };
-  const live = () => shown() && (!cyber() || ok);
-  const tick = ms => { if(!live()){ run = false; return; } const gap = ms - lt, quick = act || now - actAt < 1.2 || now - pt.at < 2.5 || chip() === "talk"; half || !quick ? again(tick, ms) : requestAnimationFrame(tick); if(half || !quick ? !due(ms) : gap < 14) return; lt = ms; if(quick && ms - lastSlow > 40) slow = slow * .95 + (gap > 26 ? .05 : 0); if(!quick) lastSlow = ms; if(slow > .7) half = true; const dt = Math.min(.08, gap / 1000); now += dt; step(dt); paint(); };      // 느린 기기에서는 스스로 절반만 그린다
-  const go = () => { const c = cyber(); if(c && shown() && !sheet.src) sheet.src = "assets/47rig.webp"; hero.classList.toggle("rigged", c && ok); if(live() && !run){ run = true; half = false; slow = 0; lt = performance.now(); fit(); requestAnimationFrame(tick); } };
+  const tick = ms => { if(!shown()){ run = false; return; } const gap = ms - lt, quick = act || now - actAt < 1.2 || now - pt.at < 2.5 || chip() === "talk"; half || !quick ? again(tick, ms) : requestAnimationFrame(tick); if(half || !quick ? !due(ms) : gap < 14) return; lt = ms; if(quick && ms - lastSlow > 40) slow = slow * .95 + (gap > 26 ? .05 : 0); if(!quick) lastSlow = ms; if(slow > .7) half = true; const dt = Math.min(.08, gap / 1000); now += dt; step(dt); paint(); };      // 느린 기기에서는 스스로 절반만 그린다
+  const go = () => { if(shown() && !run){ run = true; half = false; slow = 0; lt = performance.now(); fit(); requestAnimationFrame(tick); } else if(!shown()) img.style.transform = aura.style.transform = ""; };
   img.addEventListener("load", () => { fit(); go(); }); addEventListener("resize", fit); new ResizeObserver(fit).observe(img);
 
-  const KEYS = Object.keys(ACT).filter(k => !k.startsWith("talk")); let last = "", timer = 0, seen = 0;
-  const begin = n => { act = n; t0 = now; pace = rnd(.88, 1.1); big = rnd(.85, 1.15); };
-  const play = n => { if(!shown() || !ACT[n]) return; last = n; seen = performance.now(); hero.dataset.act = n; begin(n); };
+  const KEYS = Object.keys(SAME).filter(k => !k.startsWith("talk")); let last = "", timer = 0, seen = 0;
+  const begin = n => { act = n; t0 = now; pace = rnd(.88, 1.1); };
+  const play = n => { if(!shown() || !SAME[n]) return; last = n; seen = performance.now(); hero.dataset.act = n; begin(n); };
   const any = () => { const p = KEYS.filter(k => k !== last); return p[Math.random() * p.length | 0]; };
   const plan = () => { clearTimeout(timer); timer = setTimeout(() => { if(performance.now() - seen > 3500 && !act) play(any()); plan(); }, rnd(5000, 10000)); };
   addEventListener("gesture", e => play(e.detail || any())); hero.addEventListener("click", e => { if(e.target.closest("a,button,.ci,[role=button]")) return; const r = img.getBoundingClientRect(); if(e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) play(any()); });
   new MutationObserver(ms => { go(); if(ms.some(m => m.attributeName === "data-ver")){ act = null; setTimeout(() => play("wave"), 700); } }).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec", "data-lock"]});
   document.addEventListener("visibilitychange", go);
-  hero._act = {play, names: Object.keys(ACT), state: () => ({act, ok, run, half, last, P: {...(cyber() ? P : F.P)}})}; go(); plan(); setTimeout(() => play("wave"), 1600);
+  hero._act = {play, names: Object.keys(SAME), state: () => ({act, run, half, last, P: {...F.P}})}; go(); plan(); setTimeout(() => play("wave"), 1600);
 })();
 
 // V. Fire 는 캐릭터 둘레에 불꽃 아우라가 피어오른다(WebGL, 캐릭터 윤곽을 따라 아래에서 위로 타오름).
@@ -1402,147 +1361,11 @@ void main(){vec2 p=gl_FragCoord.xy/R;float ra=R.x/R.y;vec2 q=vec2(p.x*ra,p.y);
   document.addEventListener("visibilitychange", start); new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); start();
 })();
 
-// V. Cyber 홈 배경: 진짜 3D(원근 · 깊이)로 그린 사이버펑크 도시. 네온 빌딩 사이로 속도를 바꿔 가며 날아가고, 젖은 바닥에 도시가 비치고,
-// 홀로그램 도형이 떠서 돌고, 빛줄기 차량이 지나간다. 그림 파일 없음 · 글자 없음.
-// 상호작용: 마우스(휴대폰은 기울이기 · 손끝)를 따라 시점이 돌고, 바닥 격자가 그 자리에서 밝아지고, 누르면 바닥에 파동이 퍼지며 도형과 캐릭터가 반응한다.
+// V. Cyber 홈: 여섯 가상공간과 움직이는 47 AI. 처음 고를 때만 vendor/cyber.js 를 내려받는다(다른 버전에는 부하가 없다)
 (() => {
-  const root = document.documentElement, cv = $("cyber-bg"), hero = $("hero"), img = $("char"), holo = $("holo"); if(!cv) return;
-  let gl = null, sky, city, floor, line, run = false, lt = 0, t0 = performance.now(), q = 1, slow = 0, VP, eye, inv;
-  const L = 176, ROWS = 22, M = {x: 0, y: 0, tx: 0, ty: 0}, G = [0, -14], K = [[0, 0, -99], [0, 0, -99], [0, 0, -99]]; let kn = 0, kick = 0, D = 0, sp = 9, spT = 9, spN = 0, wave = [-20, 0], wN = 2.5, auto = 4, roll = 0;
-  const HP = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n";
-  const COMMON = `uniform float T;const vec3 cy=vec3(0.,.92,1.),mg=vec3(1.,.14,.72),pu=vec3(.5,.16,1.),fog=vec3(.2,.035,.3);
-float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}`;
-  const SKY_F = HP + COMMON + `uniform vec2 R,M;uniform float Z;
-void main(){vec2 p=gl_FragCoord.xy/R;vec2 q=vec2((p.x-.5)*R.x/R.y,p.y-Z);float u=max(q.y,0.);
- vec3 c=mix(fog*1.5,vec3(.012,.006,.05),smoothstep(0.,.5,u));
- c+=mix(mg,pu,.4)*exp(-u*9.)*.35;
- // 지평선 위 홀로그램 원반(가로로 잘린 줄무늬)
- vec2 o=q-vec2(-M.x*.05,.17);float r=length(o),cut=smoothstep(.35,.5,abs(fract(o.y*26.-T*.25)-.5)+smoothstep(-.12,.14,o.y)*.5);
- c+=mix(mg,vec3(1.,.55,.25),smoothstep(-.16,.16,o.y))*smoothstep(.172,.166,r)*cut*.75+mg*exp(-max(r-.166,0.)*15.)*.22;
- // 위에서 흐르는 데이터 비
- if(u>.08)for(int k=0;k<2;k++){float s=k<1?46.:84.;vec2 g=vec2(q.x+M.x*(k<1?.05:.03),q.y);float x=floor(g.x*s),v=.25+h(vec2(x,3.))*.8,y=fract(g.y*1.3+T*v*.3+h(vec2(x,7.)));
-  float on=step(.8,h(vec2(x,1.+float(k)))),ce=step(.3,h(vec2(x,floor(g.y*s*.8+T*v*6.))));
-  c+=mix(cy,pu,h(vec2(x,9.)))*on*ce*smoothstep(0.,.3,y)*smoothstep(.34,.3,y)*smoothstep(.08,.45,u)*step(.16,fract(g.x*s))*(k<1?.6:.32);}
- gl_FragColor=vec4(c,1.);}`;
-  const CITY_V = `attribute vec3 a;attribute vec4 c;attribute vec4 e;uniform mat4 P;uniform float T,Y,D;uniform vec2 F;uniform vec3 E;varying vec4 vE;varying vec3 vI;
-void main(){float z=12.-mod(c.y-D,${L}.);float wv=distance(vec2(c.x,z),E.xz)-F.x;
- // 건물이 숨 쉬듯 오르내리고, 에너지 파동이 지나가면 솟는다
- float up=1.+.13*sin(T*1.1+c.z*50.)+.07*sin(T*2.7+c.z*91.)+.4*F.y*exp(-wv*wv*.012);vec3 w=vec3(c.x+a.x,a.y*Y*up,z+a.z);vE=e;vI=vec3(c.z,distance(w,E),a.y);gl_Position=P*vec4(w,1.);}`;
-  const CITY_F = HP + COMMON + `uniform float Q;uniform vec2 F;varying vec4 vE;varying vec3 vI;
-void main(){float s=vI.x,d=vI.y;vec2 u=vE.xy,sz=vE.zw;vec3 ca=s<.38?cy:s<.76?mg:pu,cb=s<.38?mg:cy;
- vec3 c=vec3(.012,.012,.04);
- vec2 g=u*vec2(.9,1.15),i=floor(g),f=fract(g);float near=smoothstep(75.,18.,d);
- float r=h(i+floor(s*97.+.5)),lit=step(.56,r)*step(.18,f.x)*step(f.x,.86)*step(.3,f.y)*step(f.y,.8);
- float tw=.7+.3*sin(T*(1.+r*3.)+r*40.);
- c+=mix(ca,mix(cb,vec3(1.,.8,.55),step(.9,r)),step(.8,r))*mix(.16,lit*tw*.95,near);
- // 모서리 네온
- vec2 b=min(u,sz-u);float w=.05+d*.004;c+=ca*(smoothstep(w*2.4,0.,b.x)+smoothstep(w*2.4,0.,sz.y-u.y))*.95;
- // 홀로그램 전광판(무늬만)
- if(s>.62&&sz.x>5.){vec2 k=(u-vec2(sz.x*.16,sz.y*.42))/vec2(sz.x*.68,min(sz.y*.4,9.));if(k.x>0.&&k.x<1.&&k.y>0.&&k.y<1.){
-  float bar=step(.5,fract(k.x*9.+floor(k.y*14.)*.37+T*.5)),wave=smoothstep(.12,0.,abs(k.y-.5-.3*sin(k.x*9.+T*2.+s*20.)));
-  c=mix(c,mix(cb,ca,k.y)*(.3+.4*bar*step(.5,h(vec2(floor(k.y*14.),floor(T*2.+s*9.))))+wave)*(.8+.2*sin(k.y*90.-T*8.)),.88);}}
- {float x=d-F.x;c+=(ca*.9+c*1.6)*F.y*exp(-x*x*.05);} // 도시를 훑고 가는 에너지 파동
- c+=ca*smoothstep(.9,0.,abs(vI.z-mod(T*7.+s*60.,60.)))*.5; // 위로 훑는 빛
- c=mix(fog,c,exp(-d*.017));gl_FragColor=vec4(c*Q,1.);}`;
-  const FLOOR_V = `attribute vec2 a;uniform mat4 P;varying vec2 w;void main(){w=vec2(a.x*170.,a.y);gl_Position=P*vec4(w.x,0.,w.y,1.);}`;
-  const FLOOR_F = HP + COMMON + `uniform vec3 E;uniform vec2 G,F;uniform float D;uniform vec3 K[3];varying vec2 w;
-float ln(float x,float t){float f=abs(fract(x)-.5);return smoothstep(.5-t,.5-t*.15,f);}
-void main(){float d=distance(vec3(w.x,0.,w.y),E);vec2 g=vec2(w.x*.5,(w.y-D)*.5);float t=.03+d*.0035;
- float l=max(ln(g.x,t),ln(g.y,t))*exp(-d*.022);float b=max(ln(g.x*.25,t*.3),ln(g.y*.25,t*.3))*exp(-d*.014);
- float m=exp(-dot(w-G,w-G)*.02);
- vec3 c=mix(cy,mg,smoothstep(8.,60.,d))*(l*.42+b*.55+l*m*1.5)+cy*m*.1;float al=.7;
- for(int i=0;i<3;i++){float s=T-K[i].z;if(s>0.&&s<4.){float r=distance(w,K[i].xy),x=r-s*20.;float ring=exp(-x*x*.35)+exp(-pow(x+4.,2.)*.6)*.5;c+=mix(cy,mg,s*.4)*ring*(1.-s*.25)*(.5+l*2.5);}}
- {float x=d-F.x;c+=mix(cy,mg,.3)*F.y*exp(-x*x*.08)*(.25+l*3.);}
- vec2 id=floor(g),f=fract(g);c+=mix(cy,mg,h(id))*step(.965,h(id+floor(T*.8)))*.35*exp(-d*.03)*step(.06,f.x)*step(.06,f.y); // 켜졌다 꺼지는 바닥 칸
- float k=exp(-d*.017);c=mix(fog*1.2,c,k);al=mix(1.,al,k);gl_FragColor=vec4(c,al);}`;
-  const LINE_V = `attribute vec3 a,b;attribute vec2 e;attribute vec4 c;uniform mat4 P;uniform float S;varying vec4 vC;varying float vS;
-void main(){vec4 p=P*vec4(a,1.),q=P*vec4(b,1.);vec4 o=mix(p,q,e.x);vec2 d=(q.xy/max(q.w,.1)-p.xy/max(p.w,.1))*vec2(S,1.);d=normalize(d+vec2(1e-5));vec2 n=vec2(-d.y/S,d.x);
- float w=.0045+.055/max(o.w,1.);o.xy+=n*e.y*w*o.w;vC=c;vS=e.y;gl_Position=o;}`;
-  const LINE_F = HP + `varying vec4 vC;varying float vS;void main(){float a=abs(vS);float g=exp(-a*a*30.)+.3*exp(-a*3.5)*(1.-a);gl_FragColor=vec4(vC.rgb*g*vC.a,1.);}`;
-  const prog = (v, f, at, un) => { const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error("V. Cyber", gl.getShaderInfoLog(o)); return o; };
-    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-    const o = {p, b: gl.createBuffer(), a: at.map(([k, n]) => [gl.getAttribLocation(p, k), n]), u: {}}; o.st = at.reduce((s, x) => s + x[1], 0); un.forEach(k => o.u[k] = gl.getUniformLocation(p, k)); return o; };
-  const fill = (o, arr, dyn) => { gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, arr, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); o.n = arr.length / o.st; };
-  const use = o => { gl.useProgram(o.p); gl.bindBuffer(gl.ARRAY_BUFFER, o.b); for(let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); let f = 0; o.a.forEach(([l, n]) => { if(l >= 0){ gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, o.st * 4, f * 4); } f += n; }); };
-  // 빌딩: 길 양쪽 세 줄, 앞면 · 안쪽 옆면
-  const buildCity = () => { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out = [];
-    for(const side of [-1, 1]) for(let row = 0; row < 3; row++) for(let i = 0; i < ROWS; i++){
-      const w = 5 + rnd() * 4, d = 4.5 + rnd() * 3, hh = (8 + rnd() * 20) * (1 + row * .45), x = side * (12 + row * 11 + rnd() * 2.5 + w / 2), z = i * L / ROWS + rnd() * 1.5, sd = rnd();
-      const face = (pts, W) => { const uv = [[0, 0], [W, 0], [W, hh], [0, 0], [W, hh], [0, hh]]; [0, 1, 2, 0, 2, 3].forEach((k, n) => out.push(...pts[k], x, z, sd, hh, ...uv[n], W, hh)); };
-      const X = w / 2, Z = d / 2, ix = -side * X; face([[-X, 0, Z], [X, 0, Z], [X, hh, Z], [-X, hh, Z]], w); face([[ix, 0, Z], [ix, 0, -Z], [ix, hh, -Z], [ix, hh, Z]], d); }
-    return new Float32Array(out); };
-  // 떠 있는 홀로그램 도형
-  const ph = (1 + Math.sqrt(5)) / 2, near = (v, l) => { const e = []; for(let i = 0; i < v.length; i++) for(let j = i + 1; j < v.length; j++) if(Math.abs(Math.hypot(v[i][0] - v[j][0], v[i][1] - v[j][1], v[i][2] - v[j][2]) - l) < .02) e.push([v[i], v[j]]); return e; };
-  const cube = near([-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x * .8, y * .8, z * .8]))), 1.6), octa = near([[1, 0, 0], [-1, 0, 0], [0, 1.4, 0], [0, -1.4, 0], [0, 0, 1], [0, 0, -1]].map(p => p), Math.sqrt(2)).concat([[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].flatMap(p => [[p, [0, 1.4, 0]], [p, [0, -1.4, 0]]]));
-  const ico = near([-1, 1].flatMap(a => [-ph, ph].flatMap(b => [[0, a, b], [a, b, 0], [b, 0, a]])).map(p => p.map(v => v * .62)), 1.24);
-  const circ = (r, ax) => Array.from({length: 28}, (_, i) => [i, i + 1].map(k => { const t = k / 28 * Math.PI * 2, c = Math.cos(t) * r, s = Math.sin(t) * r; return ax ? [c, s, 0] : [c, 0, s]; }));
-  const globe = [circ(1.1, 0), circ(1.1, 1), circ(1.1, 1).map(e => e.map(([x, y]) => [0, y, x])), circ(1.5, 0)].flat();
-  const CY = [0, .92, 1], MG = [1, .16, .74], PU = [.6, .3, 1];
-  const OBJ = [{g: ico, p: [-6.6, 6.4, -13], s: 1.35, c: CY}, {g: cube, p: [6.8, 7.6, -15], s: 1.2, c: MG}, {g: globe, p: [7, 3.2, -11.5], s: 1, c: CY}, {g: octa, p: [-7.2, 2.9, -12.5], s: 1, c: MG}, {g: cube, p: [-3.6, 10.4, -22], s: 1, c: PU}, {g: octa, p: [4, 11, -24], s: 1.2, c: CY}].map((o, i) => ({...o, a: i * 1.3, k: 0, sx: 0, sy: 0}));
-  const CARS = Array.from({length: 34}, (_, i) => ({x: (i % 2 ? 1 : -1) * (3.5 + (i * 7 % 5) * 1.3), y: 4.5 + (i * 5 % 9) * 1.1, o: i * 37 % 120, v: 18 + i * 11 % 38, d: i % 2 ? 1 : -1, c: i % 3 ? (i % 2 ? CY : MG) : [1, .6, .3]}));
-  // 선은 한 번 만든 자리에 덮어쓴다(장마다 새로 만들면 버린 기억을 치우느라 자주 멈칫한다)
-  const EDGE = [0, -1, 1, -1, 1, 1, 0, -1, 1, 1, 0, 1]; let pen = new Float32Array(72 * 512);
-  const seg = (out, a, b, c, al) => { let n = out.n; if(n + 72 > pen.length){ const old = pen; pen = new Float32Array(old.length * 2); pen.set(old); }
-    for(let i = 0; i < 12; i += 2){ pen[n++] = a[0]; pen[n++] = a[1]; pen[n++] = a[2]; pen[n++] = b[0]; pen[n++] = b[1]; pen[n++] = b[2]; pen[n++] = EDGE[i]; pen[n++] = EDGE[i + 1]; pen[n++] = c[0]; pen[n++] = c[1]; pen[n++] = c[2]; pen[n++] = al; } out.n = n; };
-  const lines = (t, dt, asp) => { const out = {n: 0}, sx = Math.min(1, asp * .82);
-    for(const o of OBJ){ const w = o.s * 9 + o.p[2], px = (o.p[0] + Math.sin(t * .47 + w) * 1.3 + Math.sin(t * 1.13 + w * 2) * .5) * sx, py = o.p[1] + Math.sin(t * .8 + w * 3) * .8, pz = o.p[2] + Math.sin(t * .39 + w * 5) * 3; const c = proj(px, py, pz); const dd = Math.hypot((c[0] - M.x) * asp, c[1] - M.y), hot = Math.max(0, 1 - dd / .55);
-      o.k += (hot - o.k) * Math.min(1, dt * 5); o.a += dt * (.5 + o.k * 3.2 + kick * 4); const S = o.s * (1 + o.k * .3 + kick * .35) * (.55 + .45 * sx), A = o.a, B = o.a * .7 + M.x, ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), fl = Math.sin(t * 31 + o.a) > .96 ? .5 : 1;
-      const tr = (p, k) => { const x = p[0] * ca + p[2] * sa, z = -p[0] * sa + p[2] * ca, y = p[1] * cb - z * sb, w = p[1] * sb + z * cb; return [px + x * S * k, py + y * S * k, pz + w * S * k]; };
-      for(const [a, b] of o.g){ seg(out, tr(a, 1), tr(b, 1), o.c, (.62 + o.k * .6) * fl); if(o.g.length < 40) seg(out, tr(a, .5), tr(b, .5), o.c, .3); }
-      seg(out, [px, 0.02, pz], [px, py - S * 1.2, pz], o.c, .13 + o.k * .2); }
-    for(const c of CARS){ const z = c.d > 0 ? -125 + (t * c.v + c.o) % 135 : 10 - (t * c.v + c.o) % 135; const at = q => [c.x + Math.sin(q * .07 + c.o) * 1.7, c.y + Math.sin(q * .05 + c.o * 2) * 1.5, q], n = 4, len = c.v * .28; for(let i = 0; i < n; i++) seg(out, at(z - c.d * len * i / n), at(z - c.d * len * (i + 1) / n), c.c, .95 * Math.exp(z * .012) * (1 - i / n)); }
-    // 위에서 떨어져 바닥에 꽂히는 데이터 빛줄기
-    for(let i = 0; i < 9; i++){ const u = t * (.35 + i % 3 * .12) + i * .37, k = Math.floor(u), f = u - k, h = x => { const v = Math.sin(x * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v); }, x = (h(k) - .5) * 30, z = -8 - h(k + .5) * 45, y = 26 * (1 - f * 1.6); if(y > -6) seg(out, [x, Math.max(0, y), z], [x, Math.max(0, y + 6), z], i % 2 ? CY : MG, .8); }
-    return pen.subarray(0, out.n); };
-  const proj = (x, y, z) => { const m = VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };
-  // 스스로 움직이는 부분: 비행 속도가 불규칙하게 바뀌고, 에너지 파동과 바닥 파동이 무작위 간격으로 일어난다
-  const live = (t, dt) => { if((spN -= dt) < 0){ spN = 1.2 + Math.random() * 3; spT = Math.random() < .28 ? 26 + Math.random() * 12 : 6 + Math.random() * 9; } sp += (spT - sp) * Math.min(1, dt * 1.4); D += dt * sp;
-    wave[0] += dt * 46; wave[1] = Math.max(0, Math.min(1, (150 - wave[0]) / 60)); if((wN -= dt) < 0){ wN = 3.5 + Math.random() * 4.5; wave[0] = 0; }
-    if((auto -= dt) < 0){ auto = 2.5 + Math.random() * 4; K[kn++ % 3] = [(Math.random() - .5) * 22, -8 - Math.random() * 26, t]; } };
-  const camera = (asp, t) => { const wx = Math.sin(t * .31) * .6 + Math.sin(t * .73 + 1) * .4, wy = Math.sin(t * .43 + 2) * .6 + Math.sin(t * .97) * .4; roll = -(M.x * .05 + (Math.cos(t * .31) * .6 + Math.cos(t * .73 + 1) * .6) * .035); const yaw = M.x * .13 + wx * .07, pit = .1 + M.y * .045 + wy * .02 - (sp - 9) * .0009, f = 1 / Math.tan((asp < 1 ? 66 : 54) * Math.PI / 360) * (1 - (sp - 9) * .006), n = .5, F = 260; eye = [M.x * 2.1 + wx * 1.5, 3.7 + M.y * .7 + wy * .8, 6];
-    let r = [Math.cos(yaw), 0, Math.sin(yaw)]; const d = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), -Math.cos(yaw) * Math.cos(pit)]; let u = [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]]; { const c = Math.cos(roll), s = Math.sin(roll), r0 = r, u0 = u; r = r0.map((v, i) => v * c + u0[i] * s); u = u0.map((v, i) => v * c - r0[i] * s); }
-    const dot = v => v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2], a = f / asp, A = (F + n) / (n - F), B = 2 * F * n / (n - F);
-    inv = {r, u, d, f, asp};
-    VP = new Float32Array([r[0] * a, u[0] * f, -d[0] * A, d[0], r[1] * a, u[1] * f, -d[1] * A, d[1], r[2] * a, u[2] * f, -d[2] * A, d[2], -dot(r) * a, -dot(u) * f, dot(d) * A + B, -dot(d)]); };
-  // 화면 위치 → 바닥 위치
-  const ground = (x, y) => { const {r, u, d, f, asp} = inv, v = [0, 1, 2].map(i => d[i] + r[i] * x * asp / f + u[i] * y / f); if(v[1] > -.03) return [eye[0] + v[0] * 40, eye[2] + v[2] * 40]; const k = -eye[1] / v[1]; return [eye[0] + v[0] * k, eye[2] + v[2] * k]; };
-  const init = () => { gl = cv.getContext("webgl", {antialias: true, alpha: false, powerPreference: "low-power"}); if(!gl) return false;
-    sky = prog("attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}", SKY_F, [["a", 2]], ["R", "M", "T", "Z"]);
-    city = prog(CITY_V, CITY_F, [["a", 3], ["c", 4], ["e", 4]], ["P", "T", "Y", "E", "Q", "D", "F"]);
-    floor = prog(FLOOR_V, FLOOR_F, [["a", 2]], ["P", "T", "E", "G", "K[0]", "D", "F"]);
-    line = prog(LINE_V, LINE_F, [["a", 3], ["b", 3], ["e", 2], ["c", 4]], ["P", "S"]);
-    if(!sky || !city || !floor || !line){ gl = null; return false; }
-    fill(sky, new Float32Array([-1, -1, 3, -1, -1, 3])); fill(city, buildCity()); fill(floor, new Float32Array([-1, 5, 1, 5, 1, -200, -1, 5, 1, -200, -1, -200])); return true; };
-  const size = () => { const k = Math.min(devicePixelRatio, 1.66) * .72 * q; cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); };
-  const draw = (now, dt = .033) => { const t = (now - t0) / 1000, W = cv.width, H = cv.height, asp = W / H; const s = Math.min(1, dt * 4); M.x += (M.tx - M.x) * s; M.y += (M.ty - M.y) * s; kick *= Math.exp(-dt * 1.8); live(t, dt); camera(asp, t);
-    const g = ground(M.x, Math.min(M.y, .1)); G[0] = g[0]; G[1] = g[1]; const hz = proj(eye[0] + inv.d[0] * 1e4, eye[1], eye[2] + inv.d[2] * 1e4)[1] * .5 + .5;
-    gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    use(sky); gl.uniform2f(sky.u.R, W, H); gl.uniform2f(sky.u.M, M.x, M.y); gl.uniform1f(sky.u.T, t); gl.uniform1f(sky.u.Z, hz); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    const town = (y, k) => { use(city); gl.uniformMatrix4fv(city.u.P, false, VP); gl.uniform1f(city.u.T, t); gl.uniform1f(city.u.Y, y); gl.uniform1f(city.u.Q, k); gl.uniform1f(city.u.D, D % L); gl.uniform2f(city.u.F, ...wave); gl.uniform3f(city.u.E, ...eye); gl.drawArrays(gl.TRIANGLES, 0, city.n); };
-    gl.enable(gl.DEPTH_TEST); town(-1, .9); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    use(floor); gl.uniformMatrix4fv(floor.u.P, false, VP); gl.uniform1f(floor.u.T, t); gl.uniform3f(floor.u.E, ...eye); gl.uniform2f(floor.u.G, ...G); gl.uniform1f(floor.u.D, D % L); gl.uniform2f(floor.u.F, ...wave); gl.uniform3fv(floor.u["K[0]"], K.flat()); gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); town(1, 1);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); fill(line, lines(t, dt, asp), true); use(line); gl.uniformMatrix4fv(line.u.P, false, VP); gl.uniform1f(line.u.S, asp); gl.drawArrays(gl.TRIANGLES, 0, line.n); gl.depthMask(true); };
-  const on = () => root.dataset.ver === "cyber" && root.dataset.sec === "home" && !document.hidden;
-  const pace = dt => { slow = dt > 58 ? slow + 1 : Math.max(0, slow - .5); if(slow > 24 && q > .5){ q *= .8; slow = 0; size(); } };
-  const tick = now => { if(!on()){ run = false; return; } again(tick, now); const ec = eco(); if(!due(now)) return; const d = lt ? now - lt : 33; if(d < 500) pace(d / ec); lt = now; draw(now, Math.min(d, 100) / 1000); };
-  // 캐릭터 위 홀로그램 막: 캐릭터와 같은 자리 · 같은 크기
-  const fit = () => { if(!holo || root.dataset.ver !== "cyber" || !img.offsetWidth) return; for(const h of [holo, $("holo-b")]) Object.assign(h.style, {left: img.offsetLeft + "px", top: img.offsetTop + "px", width: img.offsetWidth + "px", height: img.offsetHeight + "px"}); };
-  const start = () => { if(!on()) return; fit(); requestAnimationFrame(fit); if(!gl){ if(!init()) return; size(); } if(reduce){ draw(t0 + 3000); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
-  const aim = e => { M.tx = e.clientX / innerWidth * 2 - 1; M.ty = 1 - e.clientY / innerHeight * 2; };
-  addEventListener("pointermove", e => { if(on() && !reduce) aim(e); }, {passive: true});
-  // 누르기(끌기 아님): 바닥 파동 + 도형 · 캐릭터 반응
-  let dn = null;
-  hero?.addEventListener("pointerdown", e => { dn = [e.clientX, e.clientY]; }, true);
-  hero?.addEventListener("pointerup", e => { if(!dn || !on() || reduce || !gl || !inv) return; const mv = Math.hypot(e.clientX - dn[0], e.clientY - dn[1]); dn = null; if(mv > 10) return; aim(e);
-    const g = ground(M.tx, Math.min(M.ty, -.25)); K[kn++ % 3] = [g[0], g[1], (performance.now() - t0) / 1000]; kick = 1; cv._pulse = (cv._pulse || 0) + 1; if(holo){ holo.classList.remove("hit"); void holo.offsetWidth; holo.classList.add("hit"); } }, true);
-  // 휴대폰 기울이기(허락 없이 쓸 수 있는 기기에서만)
-  let b0 = null; addEventListener("deviceorientation", e => { if(!on() || reduce || e.gamma == null || !matchMedia("(hover: none)").matches) return; if(b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .01; const c = v => Math.max(-1, Math.min(1, v)); M.tx = c(e.gamma / 28); M.ty = c((e.beta - b0) / 24); }, {passive: true});
-  revive(cv, () => { if(gl){ gl = null; start(); } });
-  cv._at = (s, x = 0, y = 0) => { D = s * 9; wave = [s * 46 % 200, 1]; M.x = M.tx = x; M.y = M.ty = y; draw(t0 + s * 1000); };
-  img.addEventListener("load", fit); addEventListener("resize", () => { if(gl){ size(); if(reduce) draw(t0 + 3000); } fit(); });
-  new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]});
-  document.addEventListener("visibilitychange", start); start();
+  const root = document.documentElement, jv = document.querySelector(".ci.jv"); let p = null;
+  const go = () => { if(p || root.dataset.ver !== "cyber" || root.dataset.sec !== "home") return; p = import("./vendor/cyber.js").then(m => { $("hero")._cy = m.start({again, due, eco, revive, reduce, chip: () => document.querySelector(".rs")?.dataset.k || "", level: () => Math.max(0, Math.min(1, jv?._lvl || 0))}); }).catch(e => { console.warn(e); p = null; }); };
+  new MutationObserver(go).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); addEventListener("online", go); go();
 })();
 
 // 플래시오버 배경: 천장 쪽 고온 연기층이 내려오다 불꽃이 천장을 타고 구르고(롤오버), 순간 방 전체가 불빛으로 번쩍인다(14초 주기: 가스 모임 4초 → 화재 8초(10초쯤 번쩍) → 걷힘 2초)

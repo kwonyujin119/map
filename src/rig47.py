@@ -1,4 +1,4 @@
-# 47 AI 원본 그림(assets/47ai.webp)을 머리 · 팔 · 태블릿 · 몸통 조각으로 나눠 assets/47rig.webp 를 만든다(원본은 그대로 둔다).
+# 47 AI 원본 그림(assets/47ai.webp)을 머리(눈을 지운 바이저) · 통짜 소매 · 손 다섯 가지 · 태블릿 · 몸통 조각으로 나눠 assets/47rig2.webp 를 만든다(원본은 그대로 둔다).
 import numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFilter
 P='assets/47ai.webp'; im=np.array(Image.open(P).convert('RGBA')).astype(np.float32); H,W=im.shape[:2]
@@ -56,20 +56,36 @@ for x in range(118,284):
     for y in range(L,int(bot)+1):
         t=(y-L)/30; head[y,x,:3]=src*(1-.35*t); head[y,x,3]=255*np.clip(bot-y,0,1)
 coat=((head[...,0]-head[...,2])>45)&(head[...,0]<235)&(yy>148)&(xx<290)&((head[...,0]-head[...,1])>8); head[...,3]*=1-cv2.GaussianBlur(cv2.dilate(coat.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.6)
-# 감은 눈
-bl=head.copy(); em=np.zeros((H,W),np.uint8)
-EYE=[(131.5,123,14,18.5),(216,107,20.5,17.5)]
-for cx,cy,rx,ry in EYE: em[((xx-cx)/rx)**2+((yy-cy)/ry)**2<1]=255
-rgb=cv2.inpaint(np.clip(bl[...,:3],0,255).astype(np.uint8),em,5,cv2.INPAINT_TELEA); bi=Image.fromarray(rgb).resize((W*4,H*4),Image.LANCZOS); d=ImageDraw.Draw(bi)
-for cx,cy,rx,ry in EYE: r=rx*.8; d.arc([(cx-r)*4,(cy-r*.6)*4,(cx+r)*4,(cy+r*1.1)*4],200,340,fill=(190,255,255),width=18)
-bl[...,:3]=np.array(bi.resize((W,H),Image.LANCZOS)).astype(np.float32)
-# 위팔 · 앞팔(팔꿈치에서 둥글게 겹침)
-up=lay(armM); lo=lay(armM); ex,ey=328,322
-D=np.hypot(xx-ex,(yy-ey)); up[...,3]*=np.clip(np.where(yy<=ey,1,(44-D)/2+.5),0,1); lo[...,3]*=np.clip(np.where(yy>=ey,1,(41-D)/3+.5),0,1)
-S={'body':body,'head':head,'blink':bl,'up':up,'lo':lo,'tab':lay(tabM)}
-sheet=Image.new('RGBA',(W*3,H)); boxes={}; 
-for k,b in {'body':(0,140,W,H),'head':(80,0,330,230),'blink':(80,0,330,230),'up':(270,185,W,370),'lo':(270,275,W,485),'tab':(0,215,112,365)}.items(): boxes[k]=b
-pos={'body':(0,0),'head':(370,0),'blink':(622,0),'up':(370,232),'lo':(472,232),'tab':(574,232)}
-out=Image.new('RGBA',(874,582))
-for k,b in boxes.items(): out.paste(Image.fromarray(np.clip(S[k],0,255).astype(np.uint8)).crop(b),pos[k])
-out.save('assets/47rig.webp',quality=92,method=6,exact=False); print(boxes,pos)
+# 눈 지운 바이저: 눈은 화면에서 그린다(표정)
+em=np.zeros((H,W),np.uint8)
+for cx,cy,rx,ry in [(131.5,123,14.5,19),(216,107,21,18)]: em[((xx-cx)/rx)**2+((yy-cy)/ry)**2<1]=255
+hv=head.copy(); hv[...,:3]=cv2.inpaint(np.clip(head[...,:3],0,255).astype(np.uint8),em,7,cv2.INPAINT_TELEA)
+k=cv2.GaussianBlur(em.astype(np.float32)/255,(0,0),1.5)[...,None]; hv[...,:3]=hv[...,:3]*(1-k)+cv2.GaussianBlur(hv[...,:3],(0,0),3)*k
+# 발밑에 그려져 있던 그림자를 지운다(움직이는 그림자는 화면에서 그린다)
+A=body[...,3]; low=(yy>625); solid=cv2.GaussianBlur((A>170).astype(np.float32),(0,0),.9); body[...,3]=np.where(low,255*np.clip((solid-.3)*1.9,0,1),A)
+# 소매: 어깨에서 손목까지 한 장. 손은 소매 끝 아래에 끼운다
+slv=lay(armM*(1-np.where(yy>392,glove,0))); fist=lay(armM*np.where(yy>386,glove,0))
+# 장갑 낀 손: 마디를 둥근 막대로 세우고 높이에서 빛을 계산한다. 손목(45, 12)에서 손가락이 아래로 뻗은 모습
+def hand(caps,seams=(),w=100,h=120,q=4):
+    X,Y=np.meshgrid((np.arange(w*q)+.5)/q,(np.arange(h*q)+.5)/q); Z=np.full(X.shape,-9.,np.float64); E=np.zeros(X.shape)
+    for (ax,ay,ra,bx,by,rb,z) in caps:
+        dx,dy=bx-ax,by-ay; t=np.clip(((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy+1e-6),0,1); r=ra+(rb-ra)*t; d=np.hypot(X-ax-dx*t,Y-ay-dy*t)
+        zz=np.where(d<r,np.sqrt(np.maximum(r*r-d*d,0))*.8+z,-9); E=np.maximum(E,np.clip((r-d)*1.5,0,1)); m=np.maximum(Z,zz); soft=np.clip(2.2-np.abs(Z-zz),0,2.2)**2*.11; Z=np.where((Z>-8)&(zz>-8),m+soft,m)
+    Zs=cv2.GaussianBlur(np.where(Z<-8,-2,Z),(0,0),q*.55); gy,gx=np.gradient(Zs*q/1.0); gx/=1; gy/=1; n=np.stack([-gx,-gy,np.full_like(gx,1.25)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True)
+    L=np.array([.45,-.55,.7]); L/=np.linalg.norm(L); dif=np.clip((n*L).sum(-1),0,1); hv_=L+np.array([0,0,1.]); hv_/=np.linalg.norm(hv_); sp=np.clip((n*hv_).sum(-1),0,1)**14
+    c=14+46*dif+46*sp; c=c*(.55+.45*np.clip(E*1.,0,1))
+    for (ax,ay,bx,by) in seams:
+        dx,dy=bx-ax,by-ay; t=np.clip(((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy),0,1); d=np.hypot(X-ax-dx*t,Y-ay-dy*t); c=c*(1-.5*np.exp(-(d/.55)**2))+14*np.exp(-((d-1.3)/.6)**2)
+    o=np.stack([c*.97,c*.99,c*1.05,np.clip(E,0,1)*255],-1).astype(np.float32); p=o[...,:3]*o[...,3:]/255; p=cv2.resize(p,(w,h),interpolation=cv2.INTER_AREA); a=cv2.resize(o[...,3],(w,h),interpolation=cv2.INTER_AREA); return np.dstack([p/np.maximum(a[...,None]/255,1e-3),a])
+CUFF=[(26,13,9,66,13,9,2),(28,22,7,64,22,7,1)]; PALM=[(33,42,16,59,42,16,0),(32,62,13.5,59,62,13.5,0),(40,50,16,52,52,16,-2)]
+OPEN=hand(CUFF+PALM+[(25,67,9.2,13,91,8,1),(39,71,9.6,34,105,8.4,2),(53,71,9.6,57,105,8.4,2),(66,65,9,80,91,7.6,1),(64,42,10.5,88,54,8.6,3)],[(27,57,64,58),(38,36,54,50)])       # 편 손(엄지가 오른쪽)
+FLAT=hand(CUFF+PALM+[(26,66,9,26,98,7.8,1),(39,71,9.2,40,107,8,2),(52,71,9.2,53,106,8,2),(65,66,8.6,64,96,7.4,1),(66,42,10,75,66,7.6,3)],[(27,57,64,57)])                # 모은 손
+POINT=hand(CUFF+PALM+[(28,66,10,29,72,9.4,3),(41,68,10.4,42,75,10,4),(54,68,10.2,54,74,9.8,4),(65,64,9.4,70,108,7.8,1),(65,44,11,52,64,8.6,7)],[(27,57,60,57)])                # 검지만 편 손
+THUMB=hand(CUFF+PALM+[(29,66,10.4,30,73,9.8,3),(42,68,10.6,43,75,10,4),(54,68,10.6,54,75,10,4),(65,64,10,65,70,9.4,3),(66,42,11.5,90,31,9,3)],[(27,57,64,57)])               # 엄지 편 손
+fist[...,3]*=np.where((xx<281)&(yy<404),0,1); slv[...,3]*=np.where((yy>396)&(xx<290),0,1)
+S={'body':body,'head':hv,'slv':slv,'fist':fist,'tab':lay(tabM)}
+boxes={'body':(0,140,W,H),'head':(80,0,330,230),'slv':(270,185,W,410),'fist':(270,380,W,485),'tab':(0,215,112,365)}; pos={'body':(0,0),'head':(370,0),'slv':(370,232),'fist':(472,232),'tab':(574,232)}
+out=Image.new('RGBA',(824,582)); im8=lambda a: Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+for k,b in boxes.items(): out.paste(im8(S[k]).crop(b),pos[k])
+for k,(x,y) in zip((OPEN,FLAT,POINT,THUMB),((622,0),(722,0),(622,120),(722,120))): out.paste(im8(k),(x,y))
+out.save('assets/47rig2.webp',quality=92,method=6,exact=False); print(boxes,pos)
