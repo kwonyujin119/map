@@ -7,9 +7,9 @@ const { sin, cos, min, max, hypot, atan2, sqrt, exp, floor, PI, abs } = Math, cl
 // ── 표정 ── [너비, 높이, 윗눈꺼풀 내림, 눈꺼풀 기울기(+ 안쪽이 내려옴), 아랫눈꺼풀 올림] (기본 눈 = 1, 1, 0, 0, 0). g 시선, ic 그림 눈, c 눈빛
 const F2 = (e, o) => ({ l: e, r: e, ...o });
 export const FACE = {
-  calm: F2([1, 1, 0, 0, 0]), joy: F2([1.12, .95, 0, 0, .72]), smile: F2([1.05, 1, 0, 0, .34]), surprise: F2([1.14, 1.24, 0, 0, 0]), focus: F2([1.06, .92, .34, .18, .2]), alert: F2([1.04, 1, .24, .5, .06], { c: "#fff0c4" }),
-  worry: F2([.95, 1.02, .2, -.5, 0]), sad: F2([.95, .86, .34, -.62, 0], { g: [0, .35] }), sleepy: F2([1, .95, .62, -.1, 0], { g: [0, .2] }), bored: F2([1.05, .9, .5, 0, 0], { g: [.5, 0] }),
-  think: { l: [1, 1.06, 0, 0, 0], r: [1, .9, .36, .1, .12], g: [-.45, -.5] }, doubt: { l: [1, .8, .44, .2, .16], r: [1.04, 1.12, 0, 0, 0], g: [.2, 0] }, wink: { l: [1.05, 1, 0, 0, .34], r: [1.1, .9, 0, 0, .8] },
+  calm: F2([1, 1, 0, 0, 0]), joy: F2([1.12, .95, 0, 0, .72]), smile: F2([1.05, 1, 0, 0, .34]), surprise: F2([1.14, 1.24, 0, 0, 0]), focus: F2([1.06, .80, .30, .16, .2], { b: [0, .32] }), alert: F2([1.04, .86, .20, .5, .06], { c: "#ffdf94", b: [-1, .62] }),
+  worry: F2([.95, .88, .1, -.4, 0], { b: [-2, -.62] }), sad: F2([.92, .74, .30, -.62, 0], { g: [0, .35], b: [0, -.75], c: "#9fd6ff", tear: 1 }), sleepy: F2([1.1, .95, .80, -.05, 0], { g: [0, .3], doze: 1 }), bored: F2([1.1, .9, .5, 0, 0], { g: [.75, -.2], b: [1.5, 0] }),
+  think: { l: [1, .92, 0, 0, 0], r: [1, .78, .36, .1, .12], g: [-.45, -.2], b: [-2.5, -.1, 1, .25] }, doubt: { l: [1, .74, .44, .2, .16], r: [1.04, .92, 0, 0, 0], g: [.2, .1], b: [2, .3, -3, -.15] }, wink: { l: [1.05, 1, 0, 0, .34], r: [1.1, .9, 0, 0, .8] },
   love: F2([1, 1, 0, 0, 0], { ic: "love" }), star: F2([1, 1, 0, 0, 0], { ic: "star" }), dizzy: F2([1, 1, 0, 0, 0], { ic: "dizzy" }), scan: F2([1, 1, 0, 0, 0], { ic: "scan" }) };
 
 // ── 몸짓 ── 시각마다 목표. h 고개 기울기 · yw 돌아봄 · pt 끄덕임 · u 위팔 · l 앞팔 · t 태블릿 팔 · y 뜀 · lean/sway/tw 윗몸 기울기 · 무게 옮김 · 몸 돌림 · sq 무릎 굽힘 · a/b 왼발 · 오른발 들기 · f 표정 · hd 손
@@ -46,7 +46,7 @@ void main(){vec4 c;if(M>1.5){float r=length(vU.xy);c=vec4(0.,0.,.02,1.)*smoothst
  float s=(vP.x-190.)/150.,lu=dot(c.rgb,vec3(.3,.6,.1));c.rgb+=(L*smoothstep(.25,-1.1,s)+Q*smoothstep(-.15,1.1,s))*(.05*c.a+lu*.34);
  float d=vP.y-Y;c.rgb=mix(c.rgb,vec3(.62,.98,1.)*c.a,d<0.?.55*exp(d*.022):.8*exp(-d*.5));gl_FragColor=c;}`;
 
-export function rig(cv, sheet, { lights }) {
+export function rig(cv, sheet, { lights, glass }) {
   const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" }); if (!gl) return null;
   const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error("47 AI", gl.getShaderInfoLog(o)); return o; };
   const pg = gl.createProgram(); gl.attachShader(pg, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return null; gl.useProgram(pg);
@@ -87,23 +87,30 @@ export function rig(cv, sheet, { lights }) {
   const hand = (n, al) => { if (n) { const k = .98, [sx, sy] = HAND[n], i = N, a = CA[i], c = cos(a), s = sin(a); return grid(sx, sy, 100, 120, 0, 0, 1, 1, (x, y) => { const dx = (x - 46) * k, dy = (y - 9) * k - 6; O[0] = CX[i] + dx * c - dy * s; O[1] = CY[i] + dx * s + dy * c; return O; }, al); } return grid(472, 232, 99, 105, 270, 380, 4, 4, sleeve, al); };
 
   // ── 눈 ──
-  const E = { l: [1, 1, 0, 0, 0], r: [1, 1, 0, 0, 0] }, EV = { l: [0, 0, 0, 0, 0], r: [0, 0, 0, 0, 0] }; let face = "calm", ic = "", icK = 0, bAt = 2, bTo = -1, lvl = 0, fAt = 0;
+  const E = { l: [1, 1, 0, 0, 0], r: [1, 1, 0, 0, 0] }, EV = { l: [0, 0, 0, 0, 0], r: [0, 0, 0, 0, 0] }; let face = "calm", ic = "", icK = 0, bw = 0, bf = [0, 0], bAt = 2, bTo = -1, lvl = 0, fAt = 0;
   const EYE = { l: [131.5, 123, 12.2, 15.6, -.06], r: [216, 107, 18.4, 15.4, -.13] };
   const visor = new Path2D("M111 101C150 87 200 78 226 78.5C246 79 254 84 257 97C259 108 258 118 252 124C242 132 150 151 117 151C112 140 109 116 111 101Z");
   const eyes = dt => { const fc = FACE[face], w = 21, z = .78; for (const s of ["l", "r"]) for (let i = 0; i < 5; i++) for (let n = 2; n--;) { EV[s][i] += ((fc[s][i] - E[s][i]) * w * w - 2 * z * w * EV[s][i]) * dt / 2; E[s][i] += EV[s][i] * dt / 2; }
     if (fc.ic && ic !== fc.ic && icK < .05) ic = fc.ic; icK = clamp(icK + (fc.ic && fc.ic === ic ? dt : -dt) * 8); if (now > bAt) { bTo = now + .17; bAt = now + (Math.random() < .05 ? .32 : rnd(2, 6)); }
-    const bl = now < bTo ? clamp(min((bTo - now) / .09, (now - bTo + .17) / .06)) : 0, c = fc.c || "#d2fdff"; ex.setTransform(1, 0, 0, 1, 0, 0); ex.clearRect(0, 0, ec.width, ec.height); ex.setTransform(ek, 0, 0, ek, -EX * ek, -EY * ek); ex.save(); ex.clip(visor);
+    const bl = now < bTo ? clamp(min((bTo - now) / .09, (now - bTo + .17) / .06)) : 0, c = fc.c || "#d2fdff"; bw = clamp(bw + (fc.b ? dt : -dt) * 9); if (fc.b) bf = fc.b; ex.setTransform(1, 0, 0, 1, 0, 0); ex.clearRect(0, 0, ec.width, ec.height); ex.setTransform(ek, 0, 0, ek, -EX * ek, -EY * ek); ex.save(); ex.clip(visor);
     if (ic === "scan" && icK > 0) { const u = sin((now - fAt) * 4.2) * .5 + .5, x = 126 + 112 * u, y = 125 - 21 * u; for (const [r, a] of [[30, .16], [18, .3], [8, 1]]) { ex.globalAlpha = a * icK; ex.fillStyle = r < 10 ? "#effeff" : "#6af4ff"; ex.beginPath(); ex.ellipse(x, y, r * .55, r < 10 ? 17 : 22, -.1, 0, 7); ex.fill(); } ex.globalAlpha = .5 * icK; ex.strokeStyle = "#a8f8ff"; ex.lineWidth = 1.6; ex.beginPath(); ex.moveTo(118, 128); ex.lineTo(250, 103); ex.stroke(); }
-    for (const s of ["l", "r"]) { const [ox, oy, rx, ry, rot] = EYE[s], e = E[s], q = s === "l" ? 1 : -1, X = ox + P.gx * 8, Y = oy + P.gy * 6.5 - P.gx * 1.4, rw = rx * e[0] * (1 + bl * .1), rh = ry * max(.05, e[1] * (1 - bl * .94)) * (1 + lvl * .16); ex.save(); ex.translate(X, Y); ex.rotate(rot); const a0 = 1 - icK;
+    for (const s of ["l", "r"]) { const [ox, oy, rx, ry, rot] = EYE[s], e = E[s], q = s === "l" ? 1 : -1, X = ox + P.gx * 8, Y = oy + P.gy * 6.5 - P.gx * 1.4 + bw * 3.2, rw = rx * e[0] * (1 + bl * .1), rh = ry * max(.05, e[1] * (1 - bl * .94) * (fc.doze ? .86 + .22 * sin((now - fAt) * 1.7) : 1)) * (1 + lvl * .16); ex.save(); ex.translate(X, Y); ex.rotate(rot); const a0 = 1 - icK;
       if (a0 > .02) { ex.save(); const top = -rh + 2 * rh * clamp(e[2]), sl = e[3] * rh * q; if (e[2] > .02 || abs(e[3]) > .02) { ex.beginPath(); ex.moveTo(-rw * 1.7, top - sl * 1.2); ex.lineTo(rw * 1.7, top + sl * 1.2); ex.lineTo(rw * 1.7, rh * 2); ex.lineTo(-rw * 1.7, rh * 2); ex.closePath(); ex.clip(); }
         const shape = k => { ex.beginPath(); ex.ellipse(0, 0, rw * k, rh * k, 0, 0, 7); ex.fill(); }; ex.globalAlpha = a0 * .2; ex.fillStyle = "#7df6ff"; shape(1.34); ex.globalAlpha = a0; ex.fillStyle = c; shape(1); ex.fillStyle = "#ffffff"; ex.globalAlpha = a0 * .6; shape(.6); ex.restore();
+        // 눈썹: 작은 화면에서도 집중 · 경계 · 걱정 · 슬픔이 갈라져 보이게 한다
+        if (bw > .02) { const k = s === "l" || bf.length < 3 ? 0 : 2, y = -ry * .98 - 3.4 + bf[k], t = bf[k + 1] * (bf.length > 2 ? 1 : q); ex.globalAlpha = a0 * bw; ex.strokeStyle = c; ex.lineWidth = 3.6; ex.lineCap = "round"; ex.beginPath(); ex.moveTo(-rx * .78, y - t * rx * .55); ex.lineTo(rx * .78, y + t * rx * .55); ex.stroke(); }
+        if (fc.tear && s === "r") { const u = ((now - fAt) * .55) % 1; ex.globalAlpha = a0 * (1 - u) * .95; ex.fillStyle = "#8fe0ff"; ex.beginPath(); ex.ellipse(rx * .55, rh * .7 + u * 17, 2.6, 4.2, 0, 0, 7); ex.fill(); }
         // 웃는 눈: 아랫눈꺼풀이 둥글게 밀고 올라와 초승달만 남긴다
-        if (e[4] > .02) { ex.globalCompositeOperation = "destination-out"; ex.globalAlpha = 1; ex.beginPath(); const k = e[4]; ex.ellipse(0, rh * (2.35 - 1.95 * k), rw * 1.42, rh * 1.22, 0, 0, 7); ex.fill(); ex.globalCompositeOperation = "source-over"; } }
+        if (e[4] > .02) { ex.globalCompositeOperation = "destination-out"; ex.globalAlpha = 1; ex.fillStyle = "#000"; ex.beginPath(); const k = e[4]; ex.ellipse(0, rh * (2.35 - 1.95 * k), rw * 1.42, rh * 1.22, 0, 0, 7); ex.fill(); ex.globalCompositeOperation = "source-over"; } }
       if (icK > .02 && ic !== "scan") { const t = now - fAt, k = ry * (1.02 + .1 * sin(t * 7)) * (.4 + .6 * icK), wx = s === "l" ? .86 : 1.1; ex.globalAlpha = icK; ex.scale(wx, 1); ex.fillStyle = ic === "love" ? "#ff8fc4" : ic === "star" ? "#fff3a6" : "#d2fdff"; ex.beginPath();
         if (ic === "love") { ex.moveTo(0, k * .95); ex.bezierCurveTo(-k * 1.5, -k * .1, -k * .75, -k * 1.15, 0, -k * .42); ex.bezierCurveTo(k * .75, -k * 1.15, k * 1.5, -k * .1, 0, k * .95); ex.fill(); }
         else if (ic === "star") { for (let i = 0; i < 10; i++) { const r = i % 2 ? k * .5 : k * 1.12, a = i * PI / 5 - PI / 2 + sin(t * 3) * .15; ex[i ? "lineTo" : "moveTo"](cos(a) * r, sin(a) * r); } ex.closePath(); ex.fill(); }
         else { ex.strokeStyle = "#d2fdff"; ex.lineWidth = 2.6; ex.lineCap = "round"; for (let i = 0; i < 44; i++) { const a = i * .36 - t * 7 * q, r = i / 43 * k; ex[i ? "lineTo" : "moveTo"](cos(a) * r, sin(a) * r); } ex.stroke(); } }
-      ex.restore(); } ex.restore(); gl.bindTexture(gl.TEXTURE_2D, T1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ec); };
+      ex.restore(); }
+    // 바이저 반사: 지금 장면의 빛과 움직임이 유리에 비친다. 눈 뒤에 깐다
+    if (glass) { ex.globalAlpha = 1; ex.globalCompositeOperation = "destination-over"; const [A, B, sp] = glass(now), css = (v, a) => `rgba(${v.map(n => Math.round(255 * clamp(n))).join()},${a})`, g = ex.createLinearGradient(108, 0, 262, 0); g.addColorStop(0, css(A, .46)); g.addColorStop(.38, css(A, .05)); g.addColorStop(.66, css(B, .05)); g.addColorStop(1, css(B, .46)); ex.fillStyle = g; ex.fillRect(104, 68, 164, 94);
+      for (let i = 0; i < 7; i++) { const u = (i / 7 + now * sp * .05 + P.yw * .12 + 8) % 1, e = abs(u - .5) * 2, x = 185 + (u - .5) * 166, h = 7 + (i * 37 % 11) * 1.6; ex.fillStyle = css(i % 2 ? A : B, .34 * e * e); ex.beginPath(); ex.ellipse(x, 133 - u * 26 - h * .5, 2.2 + 2.4 * (1 - e), h, -.12, 0, 7); ex.fill(); } }
+    ex.restore(); gl.bindTexture(gl.TEXTURE_2D, T1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ec); };
 
   // ── 몰기 ──
   let narrow = false, act = null, t0 = 0, pace = 1, big = 1, glitch = -1, mood = "calm", mini = 0, miniF = "", last = ""; const look = { x: 0, y: 0, at: 0 }, pt = { x: 0, y: 0, at: -99 }, wob = (a, b, c) => sin(now * a + c) * .6 + sin(now * b + c * 2.3) * .4;
