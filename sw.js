@@ -3,7 +3,7 @@
 // 그림은 보관본을 먼저 보여 주고 뒤에서 새로 받아 둔다.
 // 이름에 판 번호가 있거나 내용이 바뀌지 않는 큰 부품(차트 · 글꼴 · 목소리 계산 · 녹음 · 유토피아)은 LIB 에 따로 두어 앱이 새 판이 돼도 다시 받지 않는다. 그 파일을 바꾸면 LIB 번호를 올린다. 유토피아 자료는 주소의 ?v= 숫자만 올리면 옛것이 지워진다.
 // 처음 · 새 판에 담는 것(SHELL)은 서버에 바뀌었는지만 묻고(no-cache), 방금 화면이 받은 것은 다시 받지 않는다. 캐릭터 그림과 버전별 배경은 쓰는 버전 것만 화면이 따로 담는다(index.html 끝 controllerchange).
-const V = "map-v27", LIB = "map-lib-1", SHELL = ["./", "vendor/tabler.purged.css", "vendor/space.js", "assets/app/icon-192.png", "manifest.webmanifest"];
+const V = "map-v28", LIB = "map-lib-1", SHELL = ["./", "vendor/tabler.purged.css", "vendor/space.js", "assets/app/icon-192.png", "manifest.webmanifest"];
 const isLib = p => /\/vendor\/(ort|fonts)\/|\/vendor\/echarts-map-|\/assets\/(voice|utopia)\//.test(p);
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "no-cache"})))).then(() => self.skipWaiting())); });
 // 보관함은 같은 주소(kwonyujin119.github.io)의 다른 앱과 함께 쓴다 — 이름이 map- 으로 시작하는 것만 지운다
