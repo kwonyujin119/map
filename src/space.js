@@ -76,7 +76,7 @@ vec2 sn=normalize(vec2(mix(.15,.42,land),1.));float su=dot(normalize(uv-pc),sn),
 if(d<.003){vec2 q=(uv-pc)/1.8;float de=-d;vec2 g=vec2(atan(q.x,q.y)*7.+T*.006,de*mix(9.,14.,land)/(.16+de*2.2)+T*.004);float cl=smoothstep(.46,.74,fbm(g*vec2(1.5,1.)+fbm(g*2.)*.8)),ic=smoothstep(.44,.58,fbm(g*vec2(.9,.8)+20.));
  vec3 pl=mix(vec3(.006,.022,.05),vec3(.09,.14,.18),ic*.8);pl+=vec3(.20,.27,.34)*cl*.62;pl*=.5+2.3*day*exp(-de*3.);pl+=vec3(.05,.55,.28)*exp(-de*6.5)*(.20+.5*cl)*(.6+.4*sin(g.x*.9+T*.2))*.55;c=mix(c,pl,smoothstep(.003,-.003,d));}
 c+=mix(vec3(.10,.50,.85),vec3(1.,.66,.36),day)*(exp(-abs(d)*95.)*(.55+1.7*day)+exp(-max(d,0.)*24.)*step(0.,d)*(.16+.4*day));
-{vec2 s=pc+sn*1.803-uv;float l=length(s);c+=vec3(1.,.86,.62)*(.0016/(l*l+.0012)+exp(-l*9.)*.35+max(0.,1.-abs(s.y)*120.)*exp(-abs(s.x)*6.)*.35)*smoothstep(0.,.35,S);}` },
+{vec2 s=pc+sn*1.803-uv;float l=length(s);c+=vec3(1.,.86,.62)*(.0016/(l*l+.0012)+exp(-l*9.)*.35)*smoothstep(0.,.35,S);}` },
     // 소행성대: 왼쪽 위 주황 별이 비추는 바위들이 세 겹으로 흐른다
     belt: { L: `vec2 sc=vec2(-.44*A,.36);float l=length(uv-sc);vec2 q=rot(.3)*(uv+p*.4);float bd=q.y+.02;float f=fbm(q*vec2(2.,5.)+vec2(T*.01,0.));c+=vec3(.05,.10,.16)*pow(fbm(uv*2.+9.),2.)+vec3(1.,.5,.18)*(exp(-l*2.3)*.42)+vec3(.62,.36,.2)*exp(-bd*bd*14.)*pow(f,1.6)*.9;`,
       F: `c+=stars(uv,p)*.8;vec2 sc=vec2(-.44*A,.36)-p*.4;{vec2 o=uv-sc;float l=length(o),a=atan(o.y,o.x),sr=mix(.055,.085,land),f=f3(vec2(a*5.,l*18.-T*.35))*.6+f3(vec2(a*13.+2.,l*30.-T*.6))*.4;if(l<sr*1.02){float g=fbm(o*46.+T*.05);c=mix(c,mix(vec3(1.,.50,.12),vec3(1.,.93,.72),g*1.15*sqrt(max(0.,1.-l*l/(sr*sr)))+.18),smoothstep(sr*1.02,sr*.97,l));}c+=vec3(1.,.58,.2)*(exp(-max(l-sr,0.)*26.)*(.35+.9*f)+exp(-l*7.)*.20)*step(sr*.98,l);}
@@ -119,15 +119,15 @@ for(int i=0;i<5;i++){float I=float(i);vec2 s=vec2((i<1?-.70:i<2?-.47:i<3?.56:i<4
   const draw = (now, c = -1) => { mx += (tx - mx) * .04; my += (ty - my) * .04; const t = ((now - t0) / 1000) % 600, n = home() ? sc : "nebula", s = Math.min(1, st / (VIEW + FO)); for (let i = 0; i < 3; i++) tint[i] += (tintTo[i] - tint[i]) * (first ? 1 : live() ? .05 : .16); first = false; let o = get(n); if (!o.L || !o.F) o = get("nebula"); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, neb);
     if (nf++ % 3 === 0) { ox = mx * .035; oy = my * .035; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.bindTexture(gl.TEXTURE_2D, null); pass(o.L, lw, lh, t, s); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, neb); } if (!(c > 4.8 && c < 11.3 && flame && !flame.bad)) pass(o.F, cv.width, cv.height, t, s); /* 불이 다 가린 동안에는 뒤를 그리지 않는다 */ if (c > 0 && c < FO) fire(t, c); };
   const set = n => { sc = n; st = 0; nf = 0; cv.dataset.scene = n; };
-  // 우주 16초 → 플래시오버 14초. 불이 다 가린 사이에 장면을 바꾼다. 다음 장면의 셰이더는 그보다 먼저 만들어 둔다
-  const clock = dt => { if (hold) return fixed; if (!home()) return -1; st += dt; ct += dt; const c = ct - VIEW; if (c > -2 && !swapped) get(ORDER[(ORDER.indexOf(sc) + 1) % ORDER.length]); if (c > SWAP && !swapped) { swapped = true; set(ORDER[(ORDER.indexOf(sc) + 1) % ORDER.length]); } if (c > FO) { ct = 0; swapped = false; } return c; };
+  // 우주 16초 → 플래시오버 14초. 불이 다 가린 사이에 장면을 바꾼다. 다음 장면의 셰이더도 불이 다 가린 뒤에 만든다
+  const clock = dt => { if (hold) return fixed; if (!home()) return -1; st += dt; ct += dt; const c = ct - VIEW; if (c > 5 && !swapped) get(ORDER[(ORDER.indexOf(sc) + 1) % ORDER.length]); if (c > SWAP && !swapped) { swapped = true; set(ORDER[(ORDER.indexOf(sc) + 1) % ORDER.length]); } if (c > FO) { ct = 0; swapped = false; } return c; };
   const need = () => !document.hidden && root.dataset.sec && !(root.dataset.ver && live());
   const tick = now => { if (!need()) { run = false; return; } const gap = now - last, want = (touch ? 66 : 40) * eco(); if (touch ? !due(now) || gap < want - 10 : gap < want) { touch ? again(tick, now) : requestAnimationFrame(tick); return; }
     // 느린 기기에서는 배경 크기를 줄여 부드러움을 지킨다
-    if (gap < 500) { slow = gap > want + 45 ? slow + 1 : Math.max(0, slow - .5); if (slow > 16 && q > .5) { q *= .8; slow = 0; size(); } }
+    if (gap < 500 && ct < VIEW) { slow = gap > want + 45 ? slow + 1 : Math.max(0, slow - .5); if (slow > 16 && q > .5) { q *= .8; slow = 0; size(); } }
     last = now; cv._n = (cv._n || 0) + 1; draw(now, clock(Math.min(gap, 200) / 1000)); if (!live() && tint.every((v, i) => Math.abs(v - tintTo[i]) < .01)) { run = false; return; } touch ? again(tick, now) : requestAnimationFrame(tick); };
   const go = () => { if (!need() || run || dead || !gl && !init()) return; if (reduce) { first = true; nf = 0; draw(t0 + 4000); return; } run = true; requestAnimationFrame(tick); };
-  addEventListener("bgredraw", go); document.addEventListener("visibilitychange", go); new MutationObserver(() => { nf = 0; go(); }).observe(root, { attributes: true, attributeFilter: ["data-ver", "data-sec"] });
+  addEventListener("bgredraw", go); document.addEventListener("visibilitychange", go); new MutationObserver(() => { nf = 0; if (ct > VIEW && !hold) { ct = 0; swapped = false; } /* 화염 도중 나갔다 오면 가스부터 다시 */ go(); }).observe(root, { attributes: true, attributeFilter: ["data-ver", "data-sec"] });
   addEventListener("resize", () => { if (gl) { size(); go(); } }); revive(cv, () => { dead = false; if (init()) go(); });
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
   cv.dataset.scene = sc; cv._at = (n, s, c = -1) => { hold = true; fixed = c; set(n); st = s; nf = 0; draw(t0 + 1e4 + s * 1000, c); };      // 시험용: 장면 · 시각 · 플래시오버 시각

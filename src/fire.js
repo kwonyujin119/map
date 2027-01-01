@@ -4,7 +4,7 @@
 // 유체 계산을 못 하는 기기는 그림 결로 그리는 방식(flame.js)이 대신한다. 사람 바로 뒤에는 센 불을 두지 않는다.
 import { FLAME_FS, FLAME_KEYS } from "./flame.js";
 
-const fluid = cv => {
+const fluid = (cv, onpic) => {
   const gl = cv.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" }); if (!gl) return null;
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) return null;
   const HEAD = `#version 300 es
@@ -77,14 +77,15 @@ vec3 room(vec2 p,bool hall){float W=hall?mix(1.25,1.9,smoothstep(.6,1.4,as2)):ma
  // 불빛: 유체의 흐린 단계를 벽 앞 네 자리에서 읽어 점광원처럼 쓴다
  vec3 L=vec3(0.);for(int i=0;i<4;i++){float I=float(i);vec2 fu=i<3?vec2(.16+.34*I,.26):vec2(.5,.9);vec3 lp=hall?(i<3?vec3((fu.x-.5)*W*1.6,.9,-pf+.5*I):vec3(0.,H-.35,-pf*(1.-.72*Z.y))):vec3((fu.x-.5)*2.*W,i<3?.9:H-.3,i<3?-pf:-pf*.55);vec3 v2=lp-P;float d2=dot(v2,v2);float e=max(lo(fu,5.5),i<1&&!hall?lo(vec2(.07,.3),4.)*.8:0.)*(i<3?1.7:1.5)+(i>2?Z.y*.55:0.)+Z.z*.14;L+=vec3(1.,.36,.085)*e*max(0.,dot(N,v2)/sqrt(d2)*.8+.2)/(d2*(hall?.20:.34)+.5);}
  vec3 c=al*(L*(5.2-3.9*Z.z-1.6*Z.y*(1.-Z.z))*Z.w+vec3(.34,.36,.44)*(1.-.6*Z.y));if(N.y>0.){float wet=.35*pow(1.-abs(rd.y),3.)+.05;vec2 r=vec2(P.x/(2.*W)+.5,clamp((pf+P.z)/pf*.5,0.,.9));c+=bb(min(.8,lo(r,4.5)))*wet*(.6+.5*g)*(1.-.6*Z.z);}
+ if(!hall&&N.y<0.){float dw=max(0.,pf+P.z);c+=bb(min(.85,lo(vec2(P.x/(2.*W)+.5+(g-.5)*.05,clamp(.95-dw*.16,.05,.95)),2.5)))*exp(-dw*.55)*(.35+.9*g)*(.25+.75*Z.z);} // 벽을 탄 불이 천장으로 꺾인다
  if(door>0.)c+=vec3(.02,.03,.045)*(1.-P.y*.35);
  // 안쪽 벽 앞의 불
- {float tf=pf/-rd.z;if(tf<tt+.01){vec3 F=ro+rd*tf;vec2 u=vec2(F.x/(2.*W)+.5,F.y/H);u.x+=(fb(vec2(u.y*5.-t*1.4,1.))-.5)*.012;float ef=smoothstep(0.,.05,u.x+(fb(vec2(u.y*9.-t*2.,4.))-.5)*.05)*smoothstep(1.,.95,u.x);vec4 f=fire(u,hall?.6:1.)*ef;float sm=smk(u)*.55;c=mix(c,vec3(.035,.022,.018)+vec3(.5,.15,.03)*lo(u,4.5),sm*(1.-f.a));c=c*(1.-f.a*.85)+f.rgb;}}
+ {float tf=pf/-rd.z;if(tf<tt+.01){vec3 F=ro+rd*tf;vec2 u=vec2(F.x/(2.*W)+.5,F.y/H);u.x+=(fb(vec2(u.y*5.-t*1.4,1.))-.5)*.012;float ef=smoothstep(0.,.05,u.x+(fb(vec2(u.y*9.-t*2.,4.))-.5)*.05)*smoothstep(1.,.95,u.x)*(hall?1.:smoothstep(1.02,.80,u.y+(fb(vec2(u.x*9.,t*1.3))-.5)*.22));vec4 f=fire(u,hall?.6:1.)*ef;float sm=smk(u)*.55;c=mix(c,vec3(.035,.022,.018)+vec3(.5,.15,.03)*lo(u,4.5),sm*(1.-f.a));c=c*(1.-f.a*.85)+f.rgb;}}
  // 최성기: 옆벽 쪽 앞자리에도 불. 사람이 선 가운데는 비운다
  if(!hall&&Z.z>.01){float tf=2.5/-rd.z;vec3 F=ro+rd*tf;if(tf<tt){vec2 u=vec2(1.-(F.x/(2.*W)+.5),F.y/H*.9);float side=smoothstep(.42,.86,abs(F.x)/W);vec4 f=fire(u,.8);c=c*(1.-f.a*side*Z.z*.8)+f.rgb*side*Z.z;}}
  // 연기층: 바닥면 높이 hs 위로 지나온 길이만큼 짙어진다. 아랫면은 물결친다
  float hs=mix(.35,1.02,Z.x)*H;{float w=(fb(vec2(rd.x*3.+t*.1,tt*.5-t*.22))-.5)*.34;float h0=hs+w*Z.y-w*.3,inl;float te=rd.y>0.?max(0.,(h0-ro.y)/rd.y):0.;if(ro.y>h0)inl=rd.y<0.?min(tt,(ro.y-h0)/-rd.y):tt;else inl=max(0.,tt-te)*step(0.,rd.y)*step(1e-3,rd.y);
-  float a=1.-exp(-inl*(hall?.42:.85));vec3 X=ro+rd*min(tt,te+.4);float tx2=f3(X.xz*1.4+vec2(0.,t*.5));vec3 glw=vec3(.55,.16,.035)*(lo(vec2(.5+X.x/(2.*W),.85),5.)*.55+Z.y*.07+Z.z*.10);c=mix(c,(vec3(.045,.035,.031)+glw)*(.55+.8*tx2),a*.90);}
+  float a=1.-exp(-inl*(hall?.42:.85));vec3 X=ro+rd*min(tt,te+.4);float tx2=f3(X.xz*1.4+vec2(0.,t*.5));vec3 glw=vec3(.55,.16,.035)*(lo(vec2(.5+X.x/(2.*W),.85),5.)*.55+Z.y*.07+Z.z*.10);float un=exp(-abs(X.y-h0)*9.)*step(.01,a);c=mix(c,(vec3(.075,.062,.056)*(1.-.5*Z.y)+glw+vec3(.34,.17,.08)*un*(1.-Z.y)*(lo(vec2(.1,.3),4.)*.9+.12))*(.55+.8*tx2),a*.90*(1.-.72*Z.z));}
  // 롤오버: 천장 바로 아래 네 층에서 불길이 안쪽부터 앞으로 구른다
  if(rd.y>.01&&Z.y>.01){for(int i=2;i>=0;i--){float I=float(i),y=H-.06-I*.2,tl=(y-ro.y)/rd.y;if(tl<0.||tl>tt+.02)continue;vec3 X=ro+rd*tl;float dist=pf+X.z;float fr=smoothstep(0.,1.6,Z.y*(pf+1.2)-dist);if(fr<=0.)continue;vec2 s2=vec2(X.x*(hall?1.1:.8),(X.z-t*(hall?3.4:2.5))*.55)+I*3.1;vec2 w2=vec2(f2(s2*1.1+t*.3),f2(s2*1.1+9.-t*.3))-.5;float r1=1.-abs(2.*f3(s2*1.3+w2*1.6)-1.),r2=1.-abs(2.*f3(s2*3.4+w2*2.-vec2(0.,t))-1.);float x=smoothstep(.56+.07*I,1.0,r1*.74+r2*.36)*(.55+.6*n(s2*.7+5.))*fr*exp(-tl*(hall?.05:.07));x*=mix(1.,.5,Z.z*.4)*smoothstep(0.,.22,W-abs(X.x));c=c*(1.-x*.7)+bb(x*.92)*.95;}}
  return c;}
@@ -127,22 +128,22 @@ void main(){vec2 p=vec2((v.x-.5)*as2,v.y-.5);
   const tex = (w, h, mip) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return {x, f, w, h, ok}; };
   const two = (w, h) => { const s = {a: tex(w, h), b: tex(w, h)}; s.flip = () => { [s.a, s.b] = [s.b, s.a]; }; return s; };
-  let vel, pre, dye, cur, dv, as = 1, T = 0, it = 12, ev = null, gust = 0, gt = 0, flash = 0; const ptr = {x: 0, y: 0, vx: 0, vy: 0};
+  let vel, pre, dye, cur, dv, as = 1, T = 0, it = 10, ev = null, gust = 0, gt = 0, flash = 0; const ptr = {x: 0, y: 0, vx: 0, vy: 0};
   const make = () => { for(const s of [vel, pre, dye]) if(s) for(const q of [s.a, s.b]){ gl.deleteTexture(q.x); gl.deleteFramebuffer(q.f); } for(const q of [cur, dv]) if(q){ gl.deleteTexture(q.x); gl.deleteFramebuffer(q.f); }
-    as = innerWidth / innerHeight; const n = as > 1 ? 132 : 164, w = Math.round(n * as), m = as > 1 ? 340 : 410, W = Math.round(m * as); vel = two(w, n); pre = two(w, n); cur = tex(w, n); dv = tex(w, n); dye = two(W, m); return vel.a.ok; };
+    as = innerWidth / innerHeight; const n = as > 1 ? 132 : 164, w = Math.round(n * as), m = as > 1 ? 320 : 410, W = Math.round(m * as); vel = two(w, n); pre = two(w, n); cur = tex(w, n); dv = tex(w, n); dye = two(W, m); return vel.a.ok; };
   const run = (k, to, tx, un = {}, w, h) => { const q = P[k]; gl.useProgram(q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : cv.width, to ? to.h : cv.height);
     const set = (nm, v) => { const l = nm in q.u ? q.u[nm] : (q.u[nm] = gl.getUniformLocation(q.p, nm)); if(l) Array.isArray(v) ? gl[`uniform${v.length}f`](l, ...v) : gl.uniform1f(l, v); };
     set("px", [1 / w, 1 / h]); set("t", T % 600); set("as", as); for(const u in un) set(u, un[u]); let i = 0; for(const nm in tx){ const l = nm in q.u ? q.u[nm] : (q.u[nm] = gl.getUniformLocation(q.p, nm)); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx[nm].x); gl.uniform1i(l, i++); } gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, R = (a, b) => a + Math.random() * (b - a);
   // ── 장면 ── room 0 · facade 1 · hall 2 · wild 3. 방과 복도는 한 번의 연소 주기가 장면의 길이다(세기 · 간격은 매번 다르다)
   const ORDER = ["room", "facade", "hall", "wild"], ID = { room: 0, facade: 1, hall: 2, wild: 3 }; let sc = "room", st = 0, mx = 0, my = 0, hold = false; const Z = [1, 0, 0, 1];
-  try { sc = ORDER[(ORDER.indexOf(localStorage.getItem("map-fi")) + 1) % 4]; localStorage.setItem("map-fi", sc); } catch { /* 저장을 막은 기기 */ }
+  // 늘 구획실부터: 가스가 모이는 4초 → 화재 8초
   // 성장기 → ig 천장 가스 착화(롤오버) → fo 플래시오버 → de 배연 시작 → end
-  const plan = n => { if (n === "room") { const ig = R(5.2, 6.4), fo = ig + R(3, 3.8), de = fo + R(6.5, 8); return { ig, fo, de, end: de + 4, x: .06, k: R(.9, 1.15), cap: 1 }; } if (n === "hall") { const ig = R(3.4, 4.4); return { ig, fo: 1e3, de: ig + R(10, 11.5), end: ig + 15, x: .5, k: R(.9, 1.1), cap: 1 }; } return { ig: 1e3, fo: 1e3, de: 1e3, end: n === "facade" ? 19 : 18, x: .5, k: 1, cap: 0 }; };
+  const plan = n => { if (n === "room") { const ig = R(2.3, 2.7), fo = 4, de = 12; return { ig, fo, de, end: de + 3.5, x: .06, k: R(.9, 1.15), cap: 1 }; } if (n === "hall") { const ig = R(3.4, 4.4); return { ig, fo: 1e3, de: ig + R(10, 11.5), end: ig + 15, x: .5, k: R(.9, 1.1), cap: 1 }; } return { ig: 1e3, fo: 1e3, de: 1e3, end: n === "facade" ? 19 : 18, x: .5, k: 1, cap: 0 }; };
   const enter = n => { sc = n; st = 0; ev = plan(n); cv.dataset.scene = n; };
   const step = dt => { T += dt; if (!ev) enter(sc); st += dt; if (st > ev.end && !hold) enter(ORDER[(ORDER.indexOf(sc) + 1) % 4]); const e = st, k = ev.k, full = ss(ev.fo - .1, ev.fo + .7, e) * (1 - ss(ev.de, ev.de + 2, e)), vent = ss(ev.de, ev.de + 2, e), roll = ss(ev.ig, ev.ig + (sc === "hall" ? 4.5 : 2.6), e) * (1 - vent); flash = e < ev.fo ? Math.exp(-((e - ev.fo) ** 2) * 9) : Math.exp(-(e - ev.fo) * 1.3);
     // 연기층: 천장에서 내려왔다가 플래시오버에서 층이 없어지고, 배연되면 걷힌다
-    Z[0] = ev.cap ? Math.max(1 - .62 * ss(.5, ev.ig + .4, e), ss(0, 3, e - ev.de)) - .25 * full : 1; Z[1] = roll; Z[2] = full; Z[3] = 1 + .08 * Math.sin(T * 9.1) * Math.sin(T * 5.3);
+    Z[0] = ev.cap ? Math.max(1 - .62 * ss(.5, ev.ig + .4, e), ss(0, 3, e - ev.de)) : 1; Z[1] = roll; Z[2] = full; Z[3] = 1 + .08 * Math.sin(T * 9.1) * Math.sin(T * 5.3);
     if ((gt -= dt) < 0) { gt = R(.5, 2.2); gust = sc === "wild" ? R(.02, .35) : R(-1.2, 1.2); } const a = [vel.a.w, vel.a.h], grow = sc === "room" ? 1 - ss(ev.fo - .6, ev.fo + .3, e) : 0, die = ev.cap ? vent : 0;
     run("curl", cur, { V: vel.a }, {}, ...a); run("vel", vel.b, { V: vel.a, C: cur, D: dye.a }, { dt, P: [ptr.x, ptr.y, ptr.vx, ptr.vy], W: [gust, 0] }, ...a); vel.flip(); ptr.vx = ptr.vy = 0;
     run("div", dv, { V: vel.a }, { op: ev.cap ? .95 - .95 * ss(ev.ig - 2.4, ev.ig - .8, e) * (1 - vent) : .95 }, ...a); for (let i = 0; i < it; i++) { run("pre", pre.b, { Q: pre.a, S: dv }, {}, ...a); pre.flip(); } run("grad", vel.b, { Q: pre.a, V: vel.a }, {}, ...a); vel.flip();
@@ -151,7 +152,7 @@ void main(){vec2 p=vec2((v.x-.5)*as2,v.y-.5);
     run("show", null, { D: dye.a, V: vel.a, I: img }, { fl: Math.min(1, flash) * (ev?.cap || 0), im: img.ok, sc: ID[sc], st, cut, as2: cv.width / cv.height, Z, M: [mx, my] }, dye.a.w, dye.a.h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(b, dye.a.x); gl.texParameteri(b, gl.TEXTURE_MIN_FILTER, gl.LINEAR); };
   if (!make()) return null;
   const img = { x: gl.createTexture(), ok: 0 }; gl.bindTexture(gl.TEXTURE_2D, img.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-  const pic = new Image(); pic.onload = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, img.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); img.ok = 1; }; pic.src = "assets/bg/fire-wide.webp";
+  const pic = new Image(); pic.onload = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, img.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); img.ok = 1; onpic?.(); }; pic.src = "assets/bg/fire-wide.webp";
   const clampV = v => Math.max(-1.6, Math.min(1.6, v));
   return { step, show, make, enter, look: (x, y) => { mx += (x - mx) * .05; my += (y - my) * .05; }, hold: v => { hold = v; }, state: () => ({ sc, st, ev, Z: [...Z] }), glow: () => Math.min(1, .45 + Z[1] * .3 + Z[2] * .4), ease: () => { it = Math.max(8, it - 4); }, push: (x, y, dx, dy) => { ptr.x = x; ptr.y = y; ptr.vx = clampV(ptr.vx + dx); ptr.vy = clampV(ptr.vy + dy); } };
 };
@@ -164,14 +165,14 @@ export function start({ again, due, eco, revive, reduce }) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl = null; return false; } pr = {}; for (const k of FLAME_KEYS) pr[k] = gl.getUniformLocation(p, k); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 3, 2, 255])); return true; };
   const pick = () => { const f = innerWidth >= innerHeight ? "assets/bg/fire-wide.webp" : "assets/bg/fire-tall.webp"; if (f === cur) return; cur = f; hasImg = 0; const im = new Image(); im.decoding = "async"; im.onload = () => { if (cur !== f || !gl) return; gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); imgAR = im.naturalWidth / im.naturalHeight; hasImg = 1; if (reduce) draw(t0 + 7500); }; im.src = f; };
-  const size = () => { const k = Math.min(devicePixelRatio, 1.5) * (sim ? (innerWidth < 700 ? .5 : .62) : .62) * q; cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); };
+  const size = () => { const k = Math.min(devicePixelRatio, 1.5) * (sim ? .5 : .62) * q; cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); };
   const draw = now => { const t = (now - t0) / 1000; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(pr.R, cv.width, cv.height); gl.uniform1f(pr.T, t % 600); gl.uniform1f(pr.K, t % 14); gl.uniform1f(pr.H, hasImg); gl.uniform1f(pr.A, imgAR); gl.uniform1f(pr.V, 0); gl.uniform1i(pr.I, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const on = () => root.dataset.ver === "fire" && root.dataset.sec === "home" && !document.hidden;
   // 기기가 느리면 그림 크기를 줄여 부드러움을 지킨다
   const pace = dt => { slow = dt > 58 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && q > .5) { q *= .8; slow = 0; sim?.ease(); size(); } };
   const at = (s, n) => { if (sim) { sim.hold(true); if (n) sim.enter(n); for (let i = 0; i < s * 30; i++) sim.step(1 / 30); sim.show(); } else draw(t0 + s * 1000); };      // 시험용: 장면 n 에서 s 초를 더 계산해 그린다
   const tick = now => { if (!on()) { run = false; return; } again(tick, now); const ec = eco(); if (!due(now)) return; if (lt && now - lt < 500) pace((now - lt) / ec); const d = lt ? Math.min(now - lt, 50 * ec) / 1000 : .03; lt = now; cv._n = (cv._n || 0) + 1; if (sim) { sim.look(tx, ty); if (ec > 1) sim.step(d / 2); sim.step(d / ec); sim.show(); if (cv._n % 3 === 0) root.style.setProperty("--fire", sim.glow().toFixed(2)); } else draw(now); };
-  const go = () => { if (!on()) return; if (sim === undefined) { sim = fluid(cv); if (!sim) { const c = cv.cloneNode(); cv.replaceWith(c); cv = c; revive(cv, back); } else { size(); cv._as = innerWidth / innerHeight; } cv._at = at; cv._sim = sim; }
+  const go = () => { if (!on()) return; if (sim === undefined) { sim = fluid(cv, () => { if (reduce && cv._still && on()) sim.show(); }); if (!sim) { const c = cv.cloneNode(); cv.replaceWith(c); cv = c; revive(cv, back); } else { size(); cv._as = innerWidth / innerHeight; } cv._at = at; cv._sim = sim; }
     if (sim && !cv._warm) { cv._warm = 1; for (let i = 0; i < 26; i++) sim.step(1 / 22); }
     if (sim) { if (reduce) { if (!cv._still) { cv._still = 1; at(7.5, "room"); } else sim.show(); } else if (!run) { run = true; lt = 0; requestAnimationFrame(tick); } return; }
     if (!gl) { if (!init()) return; size(); } pick(); if (reduce) { draw(t0 + 7500); return; } if (!run) { run = true; lt = 0; t0 = performance.now() - 2000; requestAnimationFrame(tick); } };

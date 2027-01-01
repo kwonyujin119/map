@@ -78,7 +78,7 @@ section[hidden]{display:none!important}
 .hero .char{position:relative;height:600px;margin-bottom:6px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(71,209,255,.22));transform-origin:50% 100%;will-change:transform;z-index:3}
 /* 홈 상자는 화면 높이에 맞춘다(스크롤 없음) */
 #home .hero{background:rgba(6,10,24,.14);backdrop-filter:none;-webkit-backdrop-filter:none;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:440px}
-#home .hero .char{height:min(640px,calc(100dvh - 90px));min-height:380px}
+#home .hero .char{height:min(640px,calc((100dvh - 62px)*.9));min-height:380px}
 #home .hero #cloud{inset:24px 0 0 0}
 /* 배경 그림(eh 4-282 orbit · 4-283 bay, AI 생성 · 자체 제작) */
 #orbit-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
@@ -1119,7 +1119,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   document.addEventListener("visibilitychange", start); new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); start();
 })();
 
-// V. Cyber 홈: 여섯 가상공간과 움직이는 47 AI. 처음 고를 때만 vendor/cyber.js 를 내려받는다(다른 버전에는 부하가 없다)
+// V. Cyber 홈: 여덟 가상공간과 움직이는 47 AI. 처음 고를 때만 vendor/cyber.js 를 내려받는다(다른 버전에는 부하가 없다)
 (() => {
   const root = document.documentElement, jv = document.querySelector(".ci.jv"); let p = null;
   const go = () => { if(p || root.dataset.ver !== "cyber" || root.dataset.sec !== "home") return; p = import("./vendor/cyber.js").then(m => { $("hero")._cy = m.start({again, due, eco, revive, reduce, chip: () => document.querySelector(".rs")?.dataset.k || "", level: () => Math.max(0, Math.min(1, jv?._lvl || 0))}); }).catch(e => { console.warn(e); p = null; }); };
@@ -1542,6 +1542,6 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   new MutationObserver(view).observe(document.getElementById("home"), {attributes: true, attributeFilter: ["hidden"]}); app.addEventListener("change", view); view();
 })();
 </script>
-<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => fetch(CHAR0).catch(() => {})); w.register("sw.js").catch(() => {}); });</script>
+<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => [CHAR0, ...({fire: ["vendor/fire.js", "assets/bg/fire-wide.webp"], cyber: ["vendor/cyber.js", "assets/47rig2.webp"]}[document.documentElement.dataset.ver] || ["assets/bg/fire-" + (innerWidth >= innerHeight ? "wide" : "tall") + ".webp"])].forEach(u => fetch(u).catch(() => {}))); w.register("sw.js").catch(() => {}); });</script>
 </body>
 </html>
