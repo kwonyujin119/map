@@ -32,6 +32,11 @@
   ],
   "shortcuts": [
     {
+      "name": "P · 교안",
+      "short_name": "P",
+      "url": "./#P"
+    },
+    {
       "name": "F · 화재 자료",
       "short_name": "F",
       "url": "./#F"

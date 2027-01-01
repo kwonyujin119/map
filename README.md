@@ -6,11 +6,11 @@
 
 | 폴더 | 내용 | 자료 |
 |---|---|---|
-| F · Fire Data | 인천 화재 통계 2020–2025(소방서별 3D, 연도별, 대형화재 48건) · 전국 10년 | `data/fire.json` (test0 교안 1002 · 002 에서 옮김) |
+| F · Fire Data | 인천 화재 통계 2020–2025(소방서별, 연도별, 대형화재 48건) · 전국 10년 | `data/fire.json` (test0 교안 1002 · 002 에서 옮김) |
 | A · Claude Agent AI | 내 Claude API 키로 대화(Opus 5.6 · Sonnet 5.6 · Haiku 5.5) | 키는 브라우저 localStorage 에만 저장, 요청은 api.anthropic.com 으로만 |
 | R · Reference | eh 자료실의 링크 124개 · 이미지 | kwonyujin119.github.io/eh/data/*.json 을 그때그때 읽음 |
-| I · ICTC DashBoard | 현장지휘관 대시보드 v29 공개용 | `i/index.html` 로 올리면 그대로 보임(아직 없음) |
-| P · Presentation | test0 교안 · 문서 · 커밋 | 공개 GitHub API(비로그인 시간당 60회, 5분 기억) |
+| I · ICTC DashBoard | 현장지휘관 대시보드 v29 공개용 | `i/index.html` 을 그대로 보여 줌 |
+| P · Presentation | test0 교안 · 문서 · 커밋 | 공개 GitHub API(비로그인 시간당 60회, 5분 기억). P 를 열거나 찾기를 쓸 때만 묻는다 |
 
 ## 쓴 공개 라이브러리(`vendor/`, CDN 없음)
 
@@ -18,14 +18,14 @@
 |---|---|---|---|
 | [Tabler](https://github.com/tabler/tabler) 1.8.2 | 42k | MIT | 화면 틀(가로 내비 · 카드 · 격자). 쓰는 규칙만 남김 |
 | [Tabler Icons](https://github.com/tabler/tabler-icons) 3.56.0 | 20k+ | MIT | 아이콘(페이지 안 SVG) |
-| [Apache ECharts](https://github.com/apache/echarts) 6.1.0 | 68k | Apache-2.0 | 차트(F · P 를 열 때만 불러옴) |
-| [ECharts GL](https://github.com/ecomfe/echarts-gl) 2.1.0 | 2.7k | BSD-3-Clause | 3D 막대 |
+| [Apache ECharts](https://github.com/apache/echarts) 6.1.0 | 68k | Apache-2.0 | 차트(F 를 열 때만 실행). 쓰는 차트만 묶음 `vendor/echarts-map-6.1.0.min.js` |
 | [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) 1.25.0 | — | MIT | A 채팅(A 를 열 때만 불러옴) |
 
 ## 다시 만드는 법
 
 - `src/index.template.html` 을 고친 뒤 `python3 src/build.py <tabler-icons/icons/outline 폴더>` → `index.html`
 - CSS 줄이기: `node src/purge.mjs vendor/tabler-1.8.2.min.css index.html vendor/tabler.purged.css` (purgecss 필요)
+- 차트 묶음: `npx esbuild src/charts.js --bundle --format=iife --minify --legal-comments=none --outfile=vendor/echarts-map-6.1.0.min.js` (echarts 필요. 첫 줄의 출처 표시를 다시 붙인다)
 - 채팅 묶음: `npx esbuild src/chat.js --bundle --format=esm --minify --outfile=vendor/claude-chat.js` (@anthropic-ai/sdk 필요)
 
 ## 2100 디자인 (v3)
@@ -68,3 +68,14 @@
 - 학습(`android/train/`): `gen.py`(합성 목소리) → `train.py 1 48 24 100` → 신호음 · 두드림을 더해 `train.py 1 52 14 5000 <앞 모델> 2.5e-3` → 말끝 뒤 침묵을 더해 `train.py 1 60 14 9000 <앞 모델> 2.5e-3` → `eval.py`(학습에 없는 목소리) · `tone.py`(신호음 17가지) → `export.py`.
 - 기준 0.6 을 세 번 이어 넘을 때: 조용한 곳 47/48, 시끄러운 곳(8dB) 40/48, 비슷한 말 헷갈림 3~5/180, 이어 말하기 4.4분에 잘못 켜짐 0번, 신호음 8.5분에 0번. 모두 합성 목소리이고 기준도 이 표를 보고 골랐으므로 실제 목소리에서는 다를 수 있다.
 - 시험: `android/` 가 바뀌면 `.github/workflows/android.yml` 이 가상 폰에서 화면을 끄고 "후드"를 들려준다. 말소리는 파일로 넣으므로 실제 마이크는 시험하지 못한다.
+
+## 찾기
+- Ctrl+K · `/` · 홈 버튼의 돋보기 · 후드에게 "○○ 찾아 줘". 교안(test0) · 자료실 링크(eh) · 폴더와 아이콘을 번호 · 낱말 · 초성으로 찾는다. 최근 연 것 6개는 이 기기에만 저장한다.
+- 후드에게 "204번 교안 열어 줘"라고 하면 바로 연다. 같은 번호가 여럿이면 찾기 창에 늘어놓는다. 세 번 이어 못 알아들으면 쓸 수 있는 말을 알려 준다.
+
+## 부하 줄이기 규칙
+- 그래픽(WebGL)은 그 화면이 보일 때 처음 준비하고, 안 보이면 반복을 멈춘다. 폴더 화면의 우주 배경은 색이 바뀌는 동안만 그린다.
+- `eco()`: 2분 동안 만지지 않았거나(후드가 켜져 있으면 제외) 배터리가 20% 아래면 배경과 캐릭터를 절반만 그린다. 느린 기기에서는 배경 크기를 스스로 줄인다.
+- `revive()`: 폰이 그래픽 기억을 거둬 갔다가 돌려주면 배경을 다시 만든다.
+- 새로 넣는 반복 효과는 위 세 가지를 지키고, 폴더 안에서는 끝없이 도는 꾸밈을 쓰지 않는다.
+- 서비스 워커(`sw.js`): 올릴 때마다 `V` 를 올린다. 차트 · 글꼴 · 목소리 부품 · 녹음은 `LIB` 보관함이라 `V` 를 올려도 다시 받지 않는다(그 파일을 바꿀 때만 `LIB` 를 올린다). 같은 주소의 다른 앱 보관함은 건드리지 않는다(이름이 `map-` 으로 시작하는 것만 지움).
