@@ -29,23 +29,23 @@ function find(text){ const ws = text.trim().split(/\s+/).map(flat).filter(Boolea
   return {rows: top.sort((a, b) => b[0] - a[0]).map(x => row(x[1], x[2])), total}; }
 const kids = (r, i) => { if(!r.kids){ r.kids = new Map(); r.p.forEach((p, k) => { if(p >= 0) r.kids.has(p) ? r.kids.get(p).push(k) : r.kids.set(p, [k]); }); } return r.kids.get(i) || []; };
 const list = (r, i) => { const a = kids(r, i).slice().sort((x, y) => r.d[y] - r.d[x] || r.n[x].localeCompare(r.n[y], "ko", {numeric: true})); return {rows: a.slice(0, 500).map(k => row(r, k)), total: a.length, up: i ? row(r, r.p[i]) : null, here: [path(r, i), r.n[i]].filter(Boolean).join(" › ")}; };
-const file = async (r, i) => { if(r.files) return r.files[i]; const ps = []; for(let k = r.p[i]; k > 0; k = r.p[k]) ps.unshift(r.n[k]); let h = r.handle; for(const x of ps) h = await h.getDirectoryHandle(x); return (await h.getFileHandle(r.n[i])).getFile(); };
+const file = async (r, i) => { if(r.files) return r.files[i]; const nm = r.n[i], ps = []; for(let k = r.p[i]; k > 0; k = r.p[k]) ps.unshift(r.n[k]); let h = r.handle; for(const x of ps) h = await h.getDirectoryHandle(x); return (await h.getFileHandle(nm)).getFile(); };
 
 // 폴더 꺼내기: 압축하지 않고 묶기만 한 zip(빠르고, 내용을 메모리에 쌓지 않는다)
 const T = Array.from({length: 256}, (_, n) => { for(let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
-async function zip(r, i, auto, id){ const fs = [], big = {big: 1}; let size = 0;
+async function zip(r, i, auto, id){ const fs = [], big = {big: 1}, top = r.n[i]; let size = 0;      // 이름은 기다리기 전에 담아 둔다(그 사이 다시 훑으면 번호가 밀린다)
   const put = (name, f) => { size += f ? f.size : 0; fs.push([name, f]); if(fs.length > 65000) throw new Error("파일이 너무 많습니다(6만 5천 개까지)"); if(size > 3.9e9) throw new Error("폴더가 너무 큽니다(약 3.9GB까지)"); return auto && (fs.length > 200 || size > 30e6); };
-  if(r.files){ const walk = (k, pre) => { const c = kids(r, k); if(!c.length) return put(pre, null); for(const x of c) if(r.d[x] ? walk(x, `${pre}${r.n[x]}/`) : put(pre + r.n[x], r.files[x])) return true; }; if(walk(i, r.n[i] + "/")) return big; }
+  if(r.files){ const walk = (k, pre) => { const c = kids(r, k); if(!c.length) return put(pre, null); for(const x of c) if(r.d[x] ? walk(x, `${pre}${r.n[x]}/`) : put(pre + r.n[x], r.files[x])) return true; }; if(walk(i, top + "/")) return big; }
   else { // 목록이 아니라 지금 폴더를 그대로 읽어, 방금 생긴 파일도 빠지지 않는다
     let h = r.handle; const ps = []; for(let k = i; k > 0; k = r.p[k]) ps.unshift(r.n[k]); for(const x of ps) h = await h.getDirectoryHandle(x);
-    const walk = async (d, pre) => { let n = 0; for await(const [name, x] of d.entries()){ n++; if(x.kind === "directory" ? await walk(x, `${pre}${name}/`) : put(pre + name, await x.getFile())) return true; } return n ? false : put(pre, null); }; if(await walk(h, r.n[i] + "/")) return big; }
+    const walk = async (d, pre) => { let n = 0; for await(const [name, x] of d.entries()){ n++; if(x.kind === "directory" ? await walk(x, `${pre}${name}/`) : put(pre + name, await x.getFile())) return true; } return n ? false : put(pre, null); }; if(await walk(h, top + "/")) return big; }
   const out = [], cen = [], enc = new TextEncoder(); let off = 0, read = 0, last = 0;
   for(const [name, f] of fs){ let c = 0xffffffff; if(f){ const rd = f.stream().getReader(); for(;;){ const {done, value: b} = await rd.read(); if(done) break; for(let z = 0; z < b.length; z++) c = T[(c ^ b[z]) & 255] ^ c >>> 8; read += b.length; const t = performance.now(); if(t - last > 300){ last = t; postMessage({zip: id, pct: size ? Math.round(read / size * 100) : 100}); } } }
     c = f ? (c ^ 0xffffffff) >>> 0 : 0; const nm = enc.encode(name), d = new Date(f ? f.lastModified : Date.now()), sz = f ? f.size : 0, v = new DataView(new ArrayBuffer(46)), dt = Math.max(0, d.getFullYear() - 1980) << 9 | d.getMonth() + 1 << 5 | d.getDate(), tm = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1;
     v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); v.setUint16(6, 20, true); v.setUint16(8, 0x800, true); v.setUint16(12, tm, true); v.setUint16(14, dt, true); v.setUint32(16, c, true); v.setUint32(20, sz, true); v.setUint32(24, sz, true); v.setUint16(28, nm.length, true); v.setUint32(42, off, true);
     const h = new Uint8Array(30), hv = new DataView(h.buffer); hv.setUint32(0, 0x04034b50, true); h.set(new Uint8Array(v.buffer, 6, 24), 4); h[28] = h[29] = 0; out.push(h, nm); if(f) out.push(f); cen.push(new Uint8Array(v.buffer), nm); off += 30 + nm.length + sz; }
   const cs = cen.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, fs.length, true); e.setUint16(10, fs.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
-  return {file: new Blob([...out, ...cen, e.buffer], {type: "application/zip"}), name: r.n[i] + ".zip"}; }
+  return {file: new Blob([...out, ...cen, e.buffer], {type: "application/zip"}), name: top + ".zip"}; }
 
 const boot = store("readonly", s => s.getAll()).then(a => { R = (a || []).map(x => index({id: x.id, name: x.name, handle: x.handle, n: x.names.split("\n"), p: x.p, d: x.d, at: x.at, over: x.over})); }, () => {});
 onmessage = async ({data: m}) => { await boot; const r = R.find(x => x.id === m.r), back = o => postMessage({re: m.id, ...o});
@@ -58,6 +58,6 @@ onmessage = async ({data: m}) => { await boot; const r = R.find(x => x.id === m.
     else if(m.do === "drop"){ stop.add(m.r); R = R.filter(x => x.id !== m.r); await store("readwrite", s => s.delete(m.r)); tell(); }
     else if(m.do === "find") back(find(m.q));
     else if(m.do === "list") back(list(r, seek(r, m)));
-    else if(m.do === "file"){ const i = seek(r, m), f = await file(r, i); back({file: f, name: r.n[i]}); }
+    else if(m.do === "file"){ const i = seek(r, m), name = r.n[i]; back({file: await file(r, i), name}); }
     else if(m.do === "zip") back(await zip(r, seek(r, m), m.auto, m.id));
   }catch(e){ back({err: e?.name === "NotAllowedError" ? "허용" : e?.name === "NotFoundError" ? "없음" : e?.message || "오류"}); } };
