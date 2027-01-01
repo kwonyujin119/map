@@ -1,7 +1,7 @@
 // 권유진 대시보드 오프라인 보관(서비스 워커)
 // 화면(HTML)과 자료(JSON)는 늘 새로 받아 보고, 끊겼거나 3.5초 넘게 늦으면 보관본을 쓴다.
 // 그림은 보관본을 먼저 보여 주고 뒤에서 새로 받아 둔다.
-// 이름에 판 번호가 있거나 내용이 바뀌지 않는 큰 부품(차트 · 글꼴 · 목소리 계산 · 녹음 · 유토피아)은 LIB 에 따로 두어 앱이 새 판이 돼도 다시 받지 않는다. 그 파일을 바꾸면 LIB 번호를 올린다.
+// 이름에 판 번호가 있거나 내용이 바뀌지 않는 큰 부품(차트 · 글꼴 · 목소리 계산 · 녹음 · 유토피아)은 LIB 에 따로 두어 앱이 새 판이 돼도 다시 받지 않는다. 그 파일을 바꾸면 LIB 번호를 올린다. 유토피아 자료는 주소의 ?v= 숫자만 올리면 옛것이 지워진다.
 const V = "map-v21", LIB = "map-lib-1", SHELL = ["./", "index.html", "vendor/tabler.purged.css", "assets/kyj.webp", "assets/app/icon-192.png", "manifest.webmanifest"];
 const isLib = p => /\/vendor\/(ort|fonts)\/|\/vendor\/echarts-map-|\/assets\/(voice|utopia)\//.test(p);
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting())); });
@@ -10,7 +10,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if(r.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith(".apk")) return;           // 바깥 주소(GitHub 등)와 안드로이드 앱 파일은 그대로
-  const lib = isLib(u.pathname), get = () => fetch(r).then(res => { if(res.status === 200){ const c = res.clone(); e.waitUntil(caches.open(lib ? LIB : V).then(x => x.put(r, c)).catch(() => {})); } return res; });
+  const lib = isLib(u.pathname), get = () => fetch(r).then(res => { if(res.status === 200){ const c = res.clone(); e.waitUntil(caches.open(lib ? LIB : V).then(x => x.put(r, c).then(() => lib && u.search ? x.keys().then(ks => Promise.all(ks.filter(k => { const o = new URL(k.url); return o.pathname === u.pathname && o.search !== u.search; }).map(k => x.delete(k)))) : 0)).catch(() => {})); } return res; });
   if(r.mode === "navigate" || /\.(html|json)$/.test(u.pathname) || u.pathname.endsWith("/")){
     const kept = () => caches.match(r, {ignoreSearch: true}).then(m => m || (r.mode === "navigate" ? caches.match("index.html") : undefined)), net = get();
     e.waitUntil(net.catch(() => {}));
