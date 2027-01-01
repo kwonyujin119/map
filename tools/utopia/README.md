@@ -6,3 +6,13 @@
 4. 나무: `trees.js` 를 esbuild 로 `tbb.js` 로 묶고(`trees.html` 이 부른다) `node trees.run.js atlas at.png '[…]' 256 4`(먼 나무 그림판 → `trees.webp`), `near na.json '{…}'`(가까운 나무), `clu clA.png '[…]'`(잎 → `leaf.webp`)
 5. 구름: `python3 cloud.py 70` → `sky.webp`(70 은 바라보는 방향)
 6. 묶기: `node pack.mjs` → `uto/actors.bin`
+
+## 25초 이야기와 소방 장비 (src/utopia-fire.js · src/utopia-gear.js)
+
+0~5초 평온 · 5~10초 탑 화재 · 10~13초 소방차 · 13~15초 소방헬기와 소방정 · 15~20초 방수 · 20~25초 완진. `U.story(초)` 로 그 시각을 바로 볼 수 있다.
+장비는 코드로 만든 모델이며 사진 · 상표는 쓰지 않았다. 치수와 배치를 참고한 공개 자료:
+
+- 전기 펌프차: https://www.rosenbauer.com/Sharepoint/VehiclesRT/Documents/PM91x_RT_DataSheet_RT-DemoCEEU1_PM912_EN.pdf
+- 소방헬기: https://sustainability.lockheedmartin.com/content/dam/lockheed-martin/rms/documents/firehawk/9366_Firehawk_SellSheet_2025.pdf
+- 소방정: https://ral.ca/2010/04/29/three-forty-three-first-pair-world-class-high-performance-fireboats-new-york-city/
+- 무인소방로봇: https://www.hyundai-rotem.co.kr/ko/company/press/details.do?seq=2368

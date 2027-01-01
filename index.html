@@ -1727,34 +1727,33 @@ const finder = (() => {
   const say = radio;
   // 지금 말해도 되는지 알려 준다
   setInterval(() => { if(!box.classList.contains("on")) return; const k = think ? "think" : !on || nap && performance.now() > busy ? "off" : performance.now() < busy ? "talk" : performance.now() < far ? "far" : rec ? "hear" : "wait", dl = hv.st === "load" && hv.pct ? ` · 후드 목소리 받는 중 ${hv.pct}%` : ""; if(st8.dataset.k + st8.dataset.d === k + dl + span()) return; st8.dataset.k = k; st8.dataset.d = dl + span(); st8.textContent = {think: "생각하는 중", off: wake || nap ? "‘후드’라고 부르면 다시 듣습니다" : "", talk: "후드가 말하는 중", hear: span() > 3e4 ? "듣는 중 · 편하게 말씀하세요" : "듣는 중 · 지금은 명령만 됩니다", far: "먼저 ‘후드’라고 불러 주세요", wait: "잠시만요"}[k] + (k === "hear" ? dl : ""); if(k === "hear" && span() < 3e4) st8.insertAdjacentHTML("beforeend", '<button type="button">클로드 연결</button>'); }, 150);
-  // 불덩이 구체. 바탕은 ElevenLabs UI 의 Orb(MIT, github.com/elevenlabs/ui): 잡음으로 휘는 일곱 꽃잎 · 물결 고리 두 겹 · 네 단계 색띠.
-  // 색을 불빛으로 바꾸고, 목소리에 따라 솟는 불길과 불티를 더해 새로 쓴 셰이더. 글자 없음
+  // 후드의 모습: 흔들리며 타오르는 불꽃 하나. 윤곽 없이 불길로 풀어지고, 말할 때 커지며 뜨거워진다(직접 쓴 셰이더). 글자 없음
   const S = 340, DPR = Math.min(1.5, devicePixelRatio || 1); cv.width = cv.height = Math.round(S * DPR);
   const FS = `precision highp float;uniform vec2 Z;uniform float T,A,R,L;uniform vec3 M;
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fb(vec2 p){return n(p)*.54+n(p*2.1+3.7)*.29+n(p*4.4+9.1)*.17;}
-vec3 ramp(float x){vec3 c=mix(vec3(.05,.0,.0),vec3(.78,.09,.01),smoothstep(0.,.36,x));c=mix(c,vec3(1.,.42,.04),smoothstep(.3,.62,x));c=mix(c,vec3(1.,.8,.3),smoothstep(.58,.86,x));return mix(c,vec3(1.,.97,.86),smoothstep(.84,1.1,x));}
-void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragColor=vec4(0.);return;}float th=atan(p.y,p.x);
- // 안쪽: 꽃잎과 물결 고리
- vec2 e=p/max(r,.001);float w=(fb(e*1.6+vec2(r*1.3,-A*.5))-.5)*mix(1.1,2.2,L);float q=th+w,lum=.3+.25*(1.-r);
- for(int k=0;k<7;k++){float f=float(k),c=f*1.5708+.5*sin(T*.3+f*1.9)+A*.22,d=abs(mod(q-c+3.14159,6.28318)-3.14159),nn=n(vec2(f*7.3,A*.5+f)),a=.42+.34*nn,b=mix(.7,1.25,nn)*(1.+.25*L);
-  float m=smoothstep(1.,.25,d*d/(a*a)+r*r/(b*b));float g=mod(f,2.)<.5?1.-r*.75:.12+r*.35;lum=mix(lum,g,m*.8);}
- float n1=fb(e*2.4+vec2(0.,-A*.9)),n2=fb(e*1.5+vec2(4.,A*.6));
- float r1=smoothstep(.13,.0,abs(r-(.8+(n1-.5)*.4)))*(.35+.55*L),r2=smoothstep(.2,.0,abs(r-(.55+(n2-.5)*.5)))*(.22+.4*L);
- lum=1.-(1.-lum)*(1.-r1)*(1.-r2);lum+=.75*exp(-r*r*mix(16.,7.,L));
- float ball=smoothstep(1.,.9,r);
- // 바깥: 위로 솟으며 갈라지는 불길
- float up=max(p.y+.35,0.),hh=.42+.7*fb(vec2(p.x*2.6+3.,A*.9))+.75*L;vec2 v=vec2(p.x*(1.+.22*up)+(.5-fb(vec2(p.x*2.,p.y*1.7-A*1.7)))*.55*up,p.y>-.35?(p.y+.35)/(1.+hh)-.35:p.y);
- float t=fb(vec2(p.x*3.6+.6*n(vec2(p.y*3.-A*2.,2.)),p.y*2.1-A*2.4)),N=1.-abs(2.*t-1.),fl=smoothstep(1.16,.5,length(v))+(N-.72)*1.15*smoothstep(.4,1.05,length(v));
- fl=clamp(fl,0.,1.)*smoothstep(2.05,1.5,r);
- float x=mix(fl*(.55+.4*N),lum*.92+.1*N,ball);vec3 c=ramp(x)*mix(vec3(1.),M,.6);float al=max(ball,smoothstep(.06,.5,fl));
- c*=al;
- // 불티
- for(int k=0;k<2;k++){vec2 g=p*vec2(5.,3.4)+vec2(sin(A+p.y*3.)*.3,-A*(1.7+float(k)));vec2 i=floor(g);float s=h(i+float(k)*9.);vec2 f=fract(g)-.5+vec2(s-.5,0.)*.6;c+=vec3(1.,.62,.18)*smoothstep(.12,0.,length(f*vec2(1.,.6)))*step(.86-.1*L,s)*smoothstep(1.95,.9,r)*step(-.2,p.y);}
- // 불빛 번짐 + 불길 배경에서도 드러나게 하는 짙은 그림자
- float gl=exp(-max(r-.95,0.)*3.2)*(1.-al)*smoothstep(2.1,1.6,r);c+=vec3(1.,.3,.05)*gl*.3;al=max(al,smoothstep(1.9,.9,r)*.5);
- gl_FragColor=vec4(c,max(al,max(c.r,c.g)*.85));}`;
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=n(p)*.52;p=mat2(.8,.6,-.6,.8)*p*2.03;s+=n(p)*.27;p=mat2(.8,.6,-.6,.8)*p*2.01;s+=n(p)*.14;return s+n(p*2.02)*.07;}
+// 실제 불의 색: 식은 가장자리는 어두운 빨강, 속으로 갈수록 주황 · 노랑 · 거의 흰색
+vec3 heat(float x){x=clamp(x,0.,1.25);return vec3(1.,.93,.80)*vec3(smoothstep(0.,.42,x),pow(smoothstep(.12,1.02,x),1.55),pow(smoothstep(.50,1.22,x),2.1));}
+void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragColor=vec4(0.);return;}
+ float y=p.y+.72,up=max(y,0.),H=2.05+.75*L;
+ // 공기가 흔드는 결: 위로 갈수록 크게 휜다
+ vec2 q=vec2(p.x,p.y*.62-A*1.05);vec2 w=vec2(fb(q*1.25+vec2(0.,-A*.35)),fb(q*1.25+vec2(5.2,1.3)))-.5;
+ float sw=(.16+.62*up/H);vec2 s=p+vec2(w.x*1.25*sw,w.y*.5*up);
+ float t=fb(vec2(s.x*2.5,s.y*1.25-A*1.5)+w*1.5),f=1.-abs(2.*fb(vec2(s.x*3.4+3.,s.y*1.5-A*2.1)+w*2.2)-1.);
+ // 물방울 꼴 몸: 아래는 둥글고 위는 여러 갈래로 가늘어진다
+ float k=clamp(y/H,0.,1.),wd=(.98+.10*L)*pow(max(1.-k,0.),.80)*sqrt(clamp((y+.24+.16*(t-.5))/.62,0.,1.))+.001;
+ float e=abs(s.x)/wd,ed=1.-e*e*.82-smoothstep(.55,1.05,k+.42*(t-.46));
+ float d=ed+(t-.5)*mix(.55,1.9,k)+(f-.6)*.50*mix(.5,1.,k);float body=smoothstep(.02,.62,d)*smoothstep(-.26,.06,y+.22*(f-.5))*smoothstep(2.08,1.6,r);
+ // 속: 밑동 위가 가장 뜨겁고, 결 사이로 덜 탄 어두운 틈이 비친다
+ float core=exp(-(s.x*s.x*5.+pow(y-.46-.10*L,2.)*2.4))*(.50+.16*L);
+ float x=body*(.20+.52*f*f+.55*(t-.30))+core*body*(.55+.75*f)-.16*smoothstep(.40,.75,k)*body+.05*L*body;
+ vec3 c=heat(x)*mix(vec3(1.),M,.35);float al=body*smoothstep(.04,.34,x);c*=al*1.06;
+ // 불티: 바람을 타고 흔들리며 오르다 꺼진다
+ for(int j=0;j<2;j++){float g=float(j);vec2 u=p*vec2(4.4,2.7)+vec2(sin(A*1.3+p.y*2.6+g*2.)*.35,-A*(1.5+g*.7));vec2 i=floor(u);float z=h(i+g*9.);vec2 v=fract(u)-.5+vec2(z-.5,h(i+4.)-.5)*.55;float o=smoothstep(.10,0.,length(v*vec2(1.,.62)))*step(.88-.10*L,z)*smoothstep(1.95,.8,r)*smoothstep(-.1,.5,p.y)*(.6+.4*sin(A*9.+z*40.));c+=vec3(1.,.50,.13)*o;}
+ // 둘레를 물들이는 불빛과, 밝은 배경에서도 읽히게 하는 옅은 그을음
+ float g=exp(-dot(p-vec2(0.,.05),p-vec2(0.,.05))*1.25)*(1.-al)*smoothstep(2.1,1.3,r);c+=vec3(1.,.34,.06)*g*(.20+.16*L);
+ gl_FragColor=vec4(c,clamp(max(al,max(max(c.r,c.g)*.8,g*.46)),0.,1.));}`;
   let gl; const U = {}; let A = 0, lt = 0, odd = false;
   const init = () => { gl = cv.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false}); if(!gl) return; const sh = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error("후드", gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); ["Z", "T", "A", "R", "L", "M"].forEach(k => U[k] = gl.getUniformLocation(p, k)); gl.viewport(0, 0, cv.width, cv.height); }; revive(cv, init);
