@@ -8,7 +8,7 @@ import { LOOP, TP, SPOT, yard } from "./utopia-fire.js";
 const { min, max, sin, cos, atan2, hypot, PI } = Math, sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 const DRX = .217, DRZ = .976;
 // 공원에서 길로 나가는 걸음. s 이야기 시각, 돌려주는 값 = 지금까지 간 거리와 돌아오는 중인지
-const V0 = 8.4, GONE = 17; export const away = (s, lap, u) => { const t0 = 7.2 + (u.ph * 5.7 % 1) * 1.3, run = t => { const x = max(0, t - t0); return V0 * (x < 1 ? x * x / 2 : x - .5); }, D = run(GONE), q = s < 5 ? s + LOOP : s; if (q > 25.5) return lap || s >= 5 ? [D * (1 - sm(25.5, 38.5, q)), -1] : [0, 1]; return [min(D, run(s)), 1]; };
+const V0 = 8.4, GONE = 17; export const away = (s, lap, u) => { const t0 = 7.2 + (u.ph * 5.7 % 1) * 1.3, run = t => { const x = max(0, t - t0); return V0 * (x < 1 ? x * x / 2 : x - .5); }, D = run(GONE), q = s < 5 ? s + LOOP : s; if (q > 25.5) return lap || s >= 5 ? [D * .5 * (1 - sm(25.5, 35.5, q)), -1] : [0, 1]; return [min(D, run(s)), 1]; };
 export const route = (u, d, rz, out) => { const hx = u.x0, hz = u.z0, ex = hx - 5, lane = 3.7 + (u.ph * 3.1 % 1) * 1.5, ez = rz(ex) + lane, L = hypot(ex - hx, ez - hz); if (d < L) { const k = d / L; out.x = mix(hx, ex, k); out.z = mix(hz, ez, k); out.ry = atan2(ex - hx, ez - hz); } else { out.x = ex - (d - L); out.z = rz(out.x) + lane; out.ry = -PI / 2; } const f = hypot(out.x - 4, out.z - 17.5); if (f < 5.2) { const k = 5.2 / max(f, .05); out.x = 4 + (out.x - 4) * k; out.z = 17.5 + (out.z - 17.5) * k; } return out; };
 
 export function crew({ crowd, put, keep, lit, show, T, set, done, clips, weak }) {
@@ -20,7 +20,7 @@ float w_=smoothstep(.35,.75,nn(vW.xz*.16+3.)*.7+nn(vW.xz*.5)*.3)*Wt;s_*=1.-.5*w_
   const gear = (g, n) => { const m = new InstancedMesh(g, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(DynamicDrawUsage); m.renderOrder = 1; put(m); all.push(m); return m; };
   // ── 자리: [탑에서 떨어진 거리, 옆, 맡은 불] ──
   const H1 = [[57, -7.5, 0], [60, .5, 1], [55, 9, 1], [52, -15, 3], [64, 14, 4], [66, -12, 0], [45, 21.5, 4], [62, 5.5, 2], [49, -2.5, 2], [58, -19, 3]], H2 = [[61, -3.5, 2], [68, -2.2, 1], [53, 4.5, 2], [59, 11, 4], [63, -9.5, 0], [67, 8.5, 4], [56, -12, 3]], Cc = [[66, -17, 0], [60, 20, 0], [70, 12, 0]];
-  const mk = L => i => { const [d, l, k] = L[i], p = TP(d, l, Y + .1), a = SPOT[k], f = TP(a[0], a[1], Y + .1); return { p, ry: atan2(f.x - p.x, f.z - p.z), k, ph: (i * .618) % 1, f, t0: 15.2 + (i * .37 % 1) * 1.1, c: ["#bbb", "#555"] }; };
+  const mk = L => i => { const [d, l, k] = L[i], p = TP(d, l, Y + .1), a = SPOT[k], f = TP(a[0], a[1], Y + .1); return { p, ry: atan2(f.x - p.x, f.z - p.z), k, ph: (i * .618) % 1, f, t0: 16.4 + (i * .37 % 1) * .8, c: ["#bbb", "#555"] }; };
   const A = crowd("droid1", 6, mk(H1)), B = crowd("droid2", 4, i => mk(H1)(i + 6)), G = crowd("dogbot", H2.length, mk(H2)), K = crowd("carrier", 3, mk(Cc)), gP = gear(pack(), 10), gG = gear(dogGun(), H2.length), gK = gear(tank(), 3), gD = gear(debris(), SPOT.length);
   SPOT.forEach(([d, l], i) => { M.compose(TP(d, l, Y + .1), Q.setFromEuler(E.set(0, i * 1.7, 0)), SC.set(1, 1, 1).multiplyScalar(i === 2 ? .8 : 1)); gD.setMatrixAt(i, M); }); SC.set(1, 1, 1);
   // 데리고 나오는 사람과 안내 로봇

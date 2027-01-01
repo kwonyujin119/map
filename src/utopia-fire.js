@@ -15,16 +15,16 @@ export const WALL = `if(Fi.z>.002&&abs(vW.x-(${f1(TW.x)}))<31.&&abs(vW.z-(${f1(T
 
 export const TP = (d, l, y) => new Vector3(TW.x + .217 * d + .976 * l, y, TW.z + .976 * d - .217 * l);
 // 떨어진 외장재에 옮겨붙은 불 [거리, 옆, 크기, 꺼지는 시각]
-export const SPOT = [[36, -11, 1, 21.2], [32, -3, 1.15, 22.2], [41, 1, .7, 20.4], [34, -22, 1, 21.8], [37, 20, 1, 22.6]];
+export const SPOT = [[36, -11, 1, 21.2], [32, -3, 1.15, 20.9], [41, 1, .7, 20.4], [34, -22, 1, 21.8], [37, 20, 1, 20.7]];
 // 시점 나누기 [시작, 끝, 눈 자리, 바라보는 곳, 화각, 앞마당이 보이나, 호수가 보이나]. k = 그 시점 안에서 지난 정도(0~1), b = 소방정 자리, n = 세로 화면. 나머지 시간은 공원 전경이다
 const Y_ = d => yard.y + d;
 const SHOTS = [
   [7.6, 10, k => TP(84 - 12 * k, 46 - 26 * k, FY - 6 + 14 * k), () => TP(6, 0, FY + 12), 50, 0, 1],                 // 불난 층 가까이
   [10, 13, k => new Vector3(-24 - 3 * k, 3.4 + .8 * k, -26.9), k => new Vector3(2 - 12 * k, 1.2, -20.2), 54, 0, 0],       // 호수 앞 도로: 소방차와 로봇이 지나간다
-  [13, 15.4, (k, b) => new Vector3(b.x + 17 - 5 * k, 5.5 + 2 * k, b.z + 30 - 4 * k), (k, b) => new Vector3(b.x - 12, 20 + 8 * k, b.z - 40), 56, 0, 1], // 호수 위: 소방정 너머 불난 탑과 헬기
-  [15.4, 18.4, k => TP(88 - 9 * k, -7 + 9 * k, Y_(5.5 - 2.6 * k)), k => TP(20, 1, Y_(9 - 2 * k)), 56, 1, 0],          // 현장 앞마당: 로봇이 뛰어 들어와 자리를 잡는다
-  [18.4, 20.8, k => TP(64.5 - k, 4.2 - 1.6 * k, Y_(1.9)), (k, b, n) => TP(38, n ? -12 : -3, Y_(1.5)), 50, 1, 0],                       // 사람형 로봇 어깨 너머
-  [20.8, 23, k => TP(43.5 + k, 6.2 - .6 * k, Y_(1.65)), (k, b, n) => TP(31 + 3 * k, n ? 9.6 : 8.6, Y_(1.25)), 46, 1, 0],                               // 사람들을 데리고 나온다
+  [13, 17.2, (k, b) => new Vector3(b.x + 17 - 5 * k, 5.5 + 2 * k, b.z + 30 - 4 * k), (k, b) => new Vector3(b.x - 12, 20 + 8 * k, b.z - 40), 56, 0, 1], // 호수 위: 소방정 너머 불난 탑과 헬기
+  [17.2, 19.4, k => TP(88 - 9 * k, -7 + 9 * k, Y_(5.5 - 2.6 * k)), k => TP(20, 1, Y_(9 - 2 * k)), 56, 1, 0],          // 현장 앞마당: 로봇이 뛰어 들어와 자리를 잡는다
+  [19.4, 21.2, k => TP(64.5 - k, 4.2 - 1.6 * k, Y_(1.9)), (k, b, n) => TP(38, n ? -12 : -3, Y_(1.5)), 50, 1, 0],                       // 사람형 로봇 어깨 너머
+  [21.2, 23, k => TP(43.5 + k, 6.2 - .6 * k, Y_(1.65)), (k, b, n) => TP(31 + 3 * k, n ? 10.6 : 8.6, Y_(1.25)), 46, 1, 0],                               // 사람들을 데리고 나온다
   [23, 25, k => TP(74 - 4 * k, -34 + 14 * k, FY + 22 - 6 * k), () => TP(4, 3, FY + 2), 56, 1, 1],                       // 방수 드론 옆
   [25, 27.2, k => TP(104 + 12 * k, 34 - 18 * k, 54 + 12 * k), () => TP(16, 0, 48), 64, 1, 1],                            // 불이 꺼진 탑과 현장을 함께
 ];
@@ -50,7 +50,7 @@ void main(){float y=u.y,A=T*1.25+s.x;vec2 q=vec2(u.x*1.9+s.x,y*1.5-A*1.3),w=vec2
 
   const SMF = `varying vec2 u;varying vec4 s;varying vec3 w;
 void main(){float l=length(u)*2.;if(l>1.)discard;vec2 q=u*2.3+s.x*3.1+vec2(0.,-T*.10),e=vec2(nn(q*1.3+T*.06),nn(q*1.3+9.))-.5;float n=fb(q+e*1.5),d=ss(.16,.72,n*1.15*(1.-l*l)+.28*(1.-l));float a=min(.97,d*s.z*1.12);if(a<.02)discard;vec2 L=mat2(cos(s.x),-sin(s.x),sin(s.x),cos(s.x))*vec2(-.10,.085);float li=clamp(.5+(n*.86-(nn(q+e*1.5+L*2.3)*.54+nn(mat2(.8,.6,-.6,.8)*(q+e*1.5+L*2.3)*2.03)*.28+.05))*2.9+dot(u,L)*4.,0.,1.);
- vec3 dk=mix(vec3(.030,.028,.028),vec3(.20,.175,.155),li),wt=mix(vec3(.50,.56,.64),vec3(1.35,1.27,1.15),li);dk+=vec3(1.5,.42,.06)*exp(-s.y*8.)*clamp(fire(C),0.,1.)*(1.-li*.5);vec3 c=mix(dk,wt,s.w);c=haze(c,w-cameraPosition);K=a;gl_FragColor=vec4(c,a);`;
+ vec3 dk=mix(vec3(.030,.028,.028),vec3(.20,.175,.155),li),wt=mix(vec3(.50,.56,.64),vec3(1.35,1.27,1.15),li);dk+=vec3(.62,.16,.02)*exp(-s.y*8.)*clamp(fire(C),0.,1.)*(1.-li*.5);vec3 c=mix(dk,wt,s.w);c=haze(c,w-cameraPosition);K=a;gl_FragColor=vec4(c,a);`;
   // ── 연기와 김: 불이 셀수록 검게 솟고, 물이 닿으면 흰 김으로 바뀌며 걷힌다 ──
   const smokeN = weak ? 24 : 39, smoke = (() => { const g = quad(smokeN), a = [], b = []; for (let i = 0; i < smokeN; i++) { const st = i % 3 === 2; a.push(rr(-13, 13), rr(-8, 30), i * .618 % 1, rnd() * 40); b.push(st ? 1 : 0, st ? rr(4.2, 5.4) : 9.5, st ? rr(9, 14) : rr(11, 16), st ? rr(26, 42) : rr(66, 108)); } at(g, "iP", a, 4); at(g, "iQ", b, 4);
     return fx(g, `attribute vec4 iP,iQ;varying vec2 u;varying vec4 s;varying vec3 w;void main(){float ta=mod(C+35.-iP.z*iQ.y,iQ.y),a=ta/iQ.y,tb=C-ta;float em=iQ.x<.5?max(clamp(fire(tb)*1.3,0.,1.),ss(15.8,16.6,tb)*ss(25.6,23.6,tb)*.55):ss(15.4,16.4,tb)*ss(26.4,24.4,tb);em*=ss(29.9,27.6,C)*step(0.,tb);float gr=ss(5.,10.5,tb);vec3 o=vec3(${f1(TW.x)},${f1(FY)},${f1(TW.z)})+vec3(.976,0.,-.217)*iP.x+vec3(.217,0.,.976)*(iQ.x<.5?19.:26.)+vec3(0.,iP.y*(.3+.7*gr),0.);float up=iQ.x<.5?15.5:8.;o+=vec3(.55,0.,-.10)*ta*ta*(iQ.x<.5?.62:.5)+vec3(0.,up*ta*(1.-.22*a),0.)+vec3(sin(iP.w+ta*.8),0.,0.)*3.*a;
@@ -71,7 +71,7 @@ void main(){float t=u.y,vis=ss(s.x,s.x-.10,t)*ss(s.y-.10,s.y,t);if(s.z>.5&&s.z<1
   const MM = new Matrix4(), MR = new Matrix4(), blade = (i, base, x, y, z, r, n, sp, rz = 0) => { MR.makeRotationFromEuler(new Euler(0, 0, rz)).scale(SC.set(r, r, r)).setPosition(x, y, z); MM.multiplyMatrices(base, MR); for (let j = 0; j < 4; j++) rotor.geometry["M" + j].array.set(MM.elements.slice(j * 4, j * 4 + 4), i * 4); RK.set([n, sp], i * 2); };
 
   // ── 경광등 · 전조등 · 불빛 번짐 ──
-  const nG = 72, GA = new Float32Array(nG * 4), GB = new Float32Array(nG * 4); let gi = 0; const glow = (() => { const g = quad(nG); g.A = at(g, "iA", GA, 4, 1); g.B = at(g, "iB", GB, 4, 1); return fx(g, "attribute vec4 iA,iB;varying vec2 u;varying vec4 s;void main(){u=position.xy*2.-vec2(0.,1.);s=iB;vec4 v=viewMatrix*vec4(iA.xyz,1.);v.xy+=u*iA.w;v.z+=.8;gl_Position=iB.w<.01?vec4(2.,2.,2.,1.):projectionMatrix*v;}", "varying vec2 u;varying vec4 s;void main(){float l=length(u);if(l>1.)discard;float a=pow(1.-l,2.6)+.8*pow(max(0.,1.-l*3.2),2.);K=min(1.,s.w*a);gl_FragColor=vec4(s.rgb*1.6,0.);", 28); })();
+  const nG = 72, GA = new Float32Array(nG * 4), GB = new Float32Array(nG * 4); let gi = 0; const glow = (() => { const g = quad(nG); g.A = at(g, "iA", GA, 4, 1); g.B = at(g, "iB", GB, 4, 1); return fx(g, "attribute vec4 iA,iB;varying vec2 u;varying vec4 s;void main(){u=position.xy*2.-vec2(0.,1.);s=iB;vec4 v=viewMatrix*vec4(iA.xyz,1.);v.xy+=u*iA.w*min(1.,-v.z/32.);v.z+=.8;gl_Position=iB.w<.01?vec4(2.,2.,2.,1.):projectionMatrix*v;}", "varying vec2 u;varying vec4 s;void main(){float l=length(u);if(l>1.)discard;float a=pow(1.-l,2.6)+.8*pow(max(0.,1.-l*3.2),2.);K=min(1.,s.w*a);gl_FragColor=vec4(s.rgb*1.6,0.);", 28); })();
   const light = (p, size, r, g, b, k) => { if (gi >= nG || k < .01) return; GA.set([p.x, p.y, p.z, size], gi * 4); GB.set([r, g, b, k], gi * 4); gi++; }, blink = (t, o) => { const f = (t * 1.15 + o) % 1; return f < .12 || f > .2 && f < .32 ? 1 : .06; };
   // 배가 가르는 물살 · 바퀴 밑 그늘
   const wake = fx(quad(1), "uniform mat4 B;uniform float V;varying vec2 u;varying vec3 w;void main(){u=vec2(position.x*2.,position.y);vec4 p=B*vec4(position.x*34.,0.,18.-position.y*92.,1.);p.y=" + f1(WY) + "+.05;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}", "uniform float V;varying vec2 u;varying vec3 w;void main(){float y=u.y,x=abs(u.x),n=fb(w.xz*.55+T*.3),m=nn(w.xz*2.1-T*.6),v=.10+.62*y,a=ss(.13,.0,abs(x-v)-(n-.5)*.12)*(1.-y)+ss(.20+.1*y,.03,x+(n-.5)*.2)*step(.36,y)*ss(1.,.5,y)*.9;a=clamp(a*ss(.30,.66,n*.6+m*.5)*1.5,0.,.9)*V*ss(0.,.04,y);if(a<.01)discard;K=a;gl_FragColor=vec4(haze(vec3(.95,1.,1.02),w-cameraPosition),a);", 18, { uniforms: { T, C, B: { value: new Matrix4() }, V: { value: 0 } }, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
