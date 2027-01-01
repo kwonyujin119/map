@@ -14,6 +14,8 @@
 <link rel="icon" href="assets/app/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/app/apple-180.png">
 <script>
+// 켜다가 꺼졌는지: 15초를 버티거나 화면을 떠나면 지운다. 남아 있으면 지난번에 켜는 도중 죽은 것이니 이번에는 가볍게 연다(무거운 배경 때문에 앱이 계속 안 열리는 일을 막는다)
+window.SAFE = (() => { const K = "map-boot"; let bad = false; try{ bad = !!localStorage.getItem(K); localStorage.setItem(K, "1"); const ok = () => { try{ localStorage.removeItem(K); }catch(_){} }; setTimeout(ok, 15000); addEventListener("pagehide", ok); document.addEventListener("visibilitychange", () => { if(document.hidden) ok(); }); if(document.hidden) ok(); }catch(_){} return bad; })();
 // 지난번 버전의 캐릭터 그림만 미리 받는다(폴더로 바로 들어오면 홈에 갈 때 받는다)
 window.CHAR0 = (() => { let v; try{ v = localStorage.getItem("map-ver"); }catch(_){} return {fire: "assets/kyj-fire.webp", cyber: "assets/47ai.webp"}[v] || "assets/kyj.webp"; })();
 window.DEEP = /^#[farip]$/i.test(location.hash);
@@ -1091,6 +1093,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const pickVer = e => { const a = e.target.closest?.(".ci[data-ver]"); if(!a || root.dataset.lock) return; e.preventDefault(); set(a.dataset.ver, true); };
   $("cloud").addEventListener("click", pickVer); $("cloud").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " ") pickVer(e); });
   let saved = "space"; try{ saved = localStorage.getItem(KEY) || "space"; }catch(_){}
+  if(SAFE && saved !== "utopia") saved = "space"; if(SAFE) setTimeout(() => lockToast("지난번에 화면이 갑자기 꺼져 가볍게 열었습니다"), 1500);
   set(saved, false);
 })();
 
@@ -1104,13 +1107,16 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
 (() => {
   const root = document.documentElement, cv = $("utopia-bg"), hero = $("hero"); let U = null, st = "", run = false, lt = 0, q = 1, slow = 0, fast = 0, ups = 2, dn = null, b0 = null, lost = false, no = 0, busy = Promise.resolve();
   const on = () => root.dataset.ver === "utopia" && root.dataset.sec === "home" && !document.hidden;
+  // 휴대폰 · 태블릿, 그리고 지난번에 켜다가 꺼진 기기는 3D 를 만들지 않고 같은 장면을 미리 그린 그림으로 보여 준다. PC 도 3D 가 준비될 때까지 이 그림을 본다
+  const PIC = SAFE || matchMedia("(pointer: coarse)").matches, hr = new Date().getHours(), TOD = hr < 5 || hr >= 20 ? 3 : hr < 9 ? 0 : hr < 17 ? 1 : 2; let pic = "";
+  const still = () => { if(root.dataset.ver !== "utopia") return; const u = `assets/bg/utopia/${innerWidth < innerHeight ? "p" : "w"}${TOD}.webp`; if(u !== pic){ pic = u; cv.style.background = `#6f93b4 url(${u}) center/cover no-repeat`; } };
   const pace = dt => { slow = dt > 44 ? slow + 1 : Math.max(0, slow - .5); if(slow > 20 && q > .5){ q *= .82; slow = fast = 0; U.quality(q); } fast = dt < 36 ? fast + 1 : Math.max(0, fast - 4); if(q < 1 && ups && fast > 900){ ups--; q = Math.min(1, q / .82); fast = slow = 0; U.quality(q); } };
   const tick = now => { if(!on() || lost || !U || st !== "ok"){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; const d = lt ? now - lt : 33; if(d < 500) pace(d / ec); lt = now; U.frame(Math.min(d, 1000) / 1000); cv._n = (cv._n || 0) + 1; };
   // no = 만들기 차례. 만드는 중에 그래픽이 끊기면 번호가 바뀌어 낡은 장면은 스스로 버려진다
   const make = () => { if(st) return; st = "load"; lockToast("유토피아로 가는 중…"); const me = ++no, was = busy; busy = Promise.race([was, new Promise(f => setTimeout(f, 4000))]).then(() => build(me)); };
   const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import("./vendor/utopia2.js"); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); await u.ready(); if(old()){ u.dispose(); return; } U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? "유토피아는 인터넷에 한 번 연결해야 열립니다" : "이 기기에서는 유토피아를 그리지 못했습니다"); } };
-  const start = () => { if(!on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
-  addEventListener("resize", () => { if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
+  const start = () => { still(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
+  addEventListener("resize", () => { still(); if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
   addEventListener("pointermove", e => { if(U && on() && !reduce) U.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   addEventListener("deviceorientation", e => { if(!U || !on() || reduce || e.gamma == null || !matchMedia("(hover: none)").matches) return; if(b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .01; U.look(e.gamma / 28, (e.beta - b0) / 24); }, {passive: true});
   hero.addEventListener("pointerdown", e => { dn = e.target.closest(".ci,a,button") ? null : [e.clientX, e.clientY]; }, true);
@@ -1542,6 +1548,6 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   new MutationObserver(view).observe(document.getElementById("home"), {attributes: true, attributeFilter: ["hidden"]}); app.addEventListener("change", view); view();
 })();
 </script>
-<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => [CHAR0, ...({fire: ["vendor/fire.js", "assets/bg/fire-wide.webp"], cyber: ["vendor/cyber.js", "assets/47rig2.webp"]}[document.documentElement.dataset.ver] || ["assets/bg/fire-" + (innerWidth >= innerHeight ? "wide" : "tall") + ".webp"])].forEach(u => fetch(u).catch(() => {}))); w.register("sw.js").catch(() => {}); });</script>
+<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => [CHAR0, ...({fire: ["vendor/fire.js", "assets/bg/fire-wide.webp"], cyber: ["vendor/cyber.js", "assets/47rig2.webp"], utopia: []}[document.documentElement.dataset.ver] || ["assets/bg/fire-" + (innerWidth >= innerHeight ? "wide" : "tall") + ".webp"])].forEach(u => fetch(u).catch(() => {}))); w.register("sw.js").catch(() => {}); });</script>
 </body>
 </html>
