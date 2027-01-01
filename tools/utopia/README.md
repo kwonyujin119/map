@@ -12,7 +12,7 @@
 0~10초 평온 · 10~15초 탑 화재 · 15~18초 소방차와 로봇 출동 · 18~20초 소방헬기와 소방정 · 20~30초 방수 · 30~35초 완진. `U.story(초)` 로 그 시각을 바로 볼 수 있다. 코드 안의 시각은 화면 시각에서 5초를 뺀 값이다.
 
 시점은 `utopia-fire.js` 의 `SHOTS` 표에서 바꾼다(불난 층 → 호수 앞 도로 → 호수 위 → 현장 앞마당 → 로봇 어깨 너머 → 대피 → 방수 드론 → 공중 전경 → 공원). 기기에서 동작 줄이기를 켜면 시점이 바뀌지 않고 공원 전경에 머문다.
-공원의 사람형 · 네발 · 운반 로봇과 드론은 모두 출동하고(`away` · `route`), 현장에서는 `utopia-crew.js` 가 불 끄기와 대피 안내를 맡긴다. 달리기 · 방수 자세는 `python3 sculpt.py clips`(사람형) 로 `ppl.json` 에 더한 뒤 `pack.mjs` 로 묶는다.
+공원의 사람형 · 네발 · 운반 로봇과 드론은 모두 출동하고(`away` · `route`), 현장에서는 `utopia-crew.js` 가 불 끄기와 대피 안내를 맡긴다. 대피로(`EXIT`)는 불붙은 잔해가 떨어진 앞면을 피해 탑 옆면 비상구로 나온다. 달리기 · 방수 자세는 `python3 sculpt.py clips`(사람형) 로 `ppl.json` 에 더한 뒤 `pack.mjs` 로 묶는다.
 장비는 코드로 만든 모델이며 사진 · 상표는 쓰지 않았다. 치수와 배치를 참고한 공개 자료:
 
 - 전기 펌프차: https://www.rosenbauer.com/Sharepoint/VehiclesRT/Documents/PM91x_RT_DataSheet_RT-DemoCEEU1_PM912_EN.pdf
