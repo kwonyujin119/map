@@ -1,5 +1,5 @@
 // V. Cyber 홈: 코드로 그린 여섯 가상공간이 차례로 바뀌고, 47 AI 가 장면에 맞는 몸짓과 표정을 한다. 이 버전을 처음 고를 때만 내려받는다(vendor/cyber.js).
-// 장면: 비 젖은 골목 → 도시 상공(홀로그램 고래) → 데이터 터널 → 해돋이 벌판 → 가상 화재 훈련장 → 네온 거리. 그림 파일 없음 · 글자 없음. 볼거리는 캐릭터에 가리지 않게 좌우 · 위 · 바닥에 둔다.
+// 장면: 네온 거리 → 데이터 터널 → 비 젖은 골목 → 해돋이 벌판 → 도시 상공(홀로그램 고래) → 가상 화재 훈련장. 그림 파일 없음 · 글자 없음. 볼거리는 캐릭터에 가리지 않게 좌우 · 위 · 바닥에 둔다.
 // 상호작용: 마우스(휴대폰은 기울이기 · 손끝)를 따라 시점이 돌고, 누르면 바닥에 파동이 퍼지며 캐릭터가 반응한다.
 import { rig, BOX } from "./cyber-rig.js";
 
@@ -109,7 +109,7 @@ void main(){float d=distance(vec3(v.x,v.z,v.y),E);vec2 g=abs(fract(vec2(v.x,v.y-
   const BITS_V = `attribute vec4 s;uniform mat4 P;uniform float T,J,S,X,U,Rz;uniform vec3 A[4];varying vec4 vC;
 void main(){vec3 p;float q,z;float sd=s.w<.5?-1.:1.,f=fract(s.w*2.);
  if(J<.5){q=fract(T*(.35+s.x*.55)+s.y);float nw=step(X,6.),lv=floor(f*(3.-nw));p=vec3(sd*(X+(s.z-.5)*4.6*(1.-q*.55)+sin(T*3.+s.x*40.+q*5.)*.35*q),2.3+lv*3.1+q*(2.6+5.*s.x*s.x)*(.35+.65*S),-17.+(fract(s.x*17.)-.5)*3.4);z=(1.-q)*.50+.10;
-  vec3 c=mix(vec3(1.,.93,.6),vec3(1.,.42,.06),smoothstep(.0,.35,q));c=mix(c,vec3(.5,.05,.02),smoothstep(.45,1.,q));vC=vec4(c,1.)*step(s.y*.9+.02,S)*(.62-q*.3)*(1.-nw*.42);}
+  vec3 c=mix(vec3(1.,.93,.6),vec3(1.,.42,.06),smoothstep(.0,.35,q));c=mix(c,vec3(.5,.05,.02),smoothstep(.45,1.,q));vC=vec4(c,1.)*step(s.y*.9+.02,S)*(.62-q*.3)*(1.-nw*.56);}
  else if(J<1.5){q=fract(T*(.9+s.x*.15)+s.y);vec3 a=sd<0.?A[0]:A[1],b=vec3(sd*(X+(s.z-.5)*3.6),2.6+f*7.2,-15.6);p=mix(a,b,q)+vec3(0.,2.6*q*(1.-q)*2.,0.)+(vec3(s.x,s.y,s.z)-.5)*.9*q*q;z=.16+.22*q;vC=vec4(.35,.85,1.,1.)*S*(.75-.3*q);}
  else{q=fract(T*.16+s.y);p=vec3(sd*(X+(s.z-.5)*5.+q*1.5*(s.x-.5)),5.+f*5.+q*9.,-16.);z=.7+q*1.6;vC=vec4(.55,.68,.78,1.)*S*.10*(1.-q)*smoothstep(0.,.15,q);}
  p.xyz=J<1.5?floor(p*4.5+.5)/4.5:p;gl_Position=P*vec4(p,1.);gl_PointSize=vC.r+vC.g+vC.b<.01?0.:clamp(z*U/gl_Position.w,1.,Rz);if(vC.r+vC.g+vC.b<.01)gl_Position=vec4(2.,2.,2.,1.);}`;
