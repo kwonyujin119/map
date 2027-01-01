@@ -154,7 +154,7 @@ void main(){vec2 p=vec2((v.x-.5)*as2,v.y-.5);
   const img = { x: gl.createTexture(), ok: 0 }; gl.bindTexture(gl.TEXTURE_2D, img.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   const pic = new Image(); pic.onload = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, img.x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); img.ok = 1; onpic?.(); }; pic.src = "assets/bg/fire-wide.webp";
   const clampV = v => Math.max(-1.6, Math.min(1.6, v));
-  return { step, show, make, enter, look: (x, y) => { mx += (x - mx) * .05; my += (y - my) * .05; }, hold: v => { hold = v; }, state: () => ({ sc, st, ev, Z: [...Z] }), glow: () => Math.min(1, .45 + Z[1] * .3 + Z[2] * .4), ease: () => { it = Math.max(8, it - 4); }, push: (x, y, dx, dy) => { ptr.x = x; ptr.y = y; ptr.vx = clampV(ptr.vx + dx); ptr.vy = clampV(ptr.vy + dy); } };
+  return { step, show, make, enter, look: (x, y) => { mx += (x - mx) * .05; my += (y - my) * .05; }, hold: v => { hold = v; }, zero: () => { st = 0; }, state: () => ({ sc, st, ev, Z: [...Z] }), glow: () => Math.min(1, .45 + Z[1] * .3 + Z[2] * .4), ease: () => { it = Math.max(8, it - 4); }, push: (x, y, dx, dy) => { ptr.x = x; ptr.y = y; ptr.vx = clampV(ptr.vx + dx); ptr.vy = clampV(ptr.vy + dy); } };
 };
 
 export function start({ again, due, eco, revive, reduce }) {
@@ -173,9 +173,9 @@ export function start({ again, due, eco, revive, reduce }) {
   const at = (s, n) => { if (sim) { sim.hold(true); if (n) sim.enter(n); for (let i = 0; i < s * 30; i++) sim.step(1 / 30); sim.show(); } else draw(t0 + s * 1000); };      // 시험용: 장면 n 에서 s 초를 더 계산해 그린다
   const tick = now => { if (!on()) { run = false; return; } again(tick, now); const ec = eco(); if (!due(now)) return; if (lt && now - lt < 500) pace((now - lt) / ec); const d = lt ? Math.min(now - lt, 50 * ec) / 1000 : .03; lt = now; cv._n = (cv._n || 0) + 1; if (sim) { sim.look(tx, ty); if (ec > 1) sim.step(d / 2); sim.step(d / ec); sim.show(); if (cv._n % 3 === 0) root.style.setProperty("--fire", sim.glow().toFixed(2)); } else draw(now); };
   const go = () => { if (!on()) return; if (sim === undefined) { sim = fluid(cv, () => { if (reduce && cv._still && on()) sim.show(); }); if (!sim) { const c = cv.cloneNode(); cv.replaceWith(c); cv = c; revive(cv, back); } else { size(); cv._as = innerWidth / innerHeight; } cv._at = at; cv._sim = sim; }
-    if (sim && !cv._warm) { cv._warm = 1; for (let i = 0; i < 26; i++) sim.step(1 / 22); }
+    if (sim && !cv._warm) { cv._warm = 1; for (let i = 0; i < 26; i++) sim.step(1 / 22); sim.zero(); /* 불씨만 미리 키우고 시계는 0 초부터: 가스 4초를 온전히 보인다 */ }
     if (sim) { if (reduce) { if (!cv._still) { cv._still = 1; at(7.5, "room"); } else sim.show(); } else if (!run) { run = true; lt = 0; requestAnimationFrame(tick); } return; }
-    if (!gl) { if (!init()) return; size(); } pick(); if (reduce) { draw(t0 + 7500); return; } if (!run) { run = true; lt = 0; t0 = performance.now() - 2000; requestAnimationFrame(tick); } };
+    if (!gl) { if (!init()) return; size(); } pick(); if (reduce) { draw(t0 + 7500); return; } if (!run) { run = true; lt = 0; t0 = performance.now(); requestAnimationFrame(tick); } };
   const back = () => { if (sim) { sim = undefined; cv._still = cv._warm = 0; } else if (gl) { gl = null; cur = ""; } go(); }; revive(cv, back);
   // 손끝 · 마우스가 지나가면 불길이 밀린다
   let pp = null; addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; if (!sim || !run) return; const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight; if (pp) sim.push(x, y, (x - pp[0]) * 14, (y - pp[1]) * 14); pp = [x, y]; }, { passive: true });
