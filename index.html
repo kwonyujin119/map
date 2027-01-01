@@ -161,12 +161,13 @@ html[data-lock] .cloud .ci,html[data-lock] .fab-menu > a{filter:grayscale(.85) b
 /* 찾기 */
 .lockdlg.find{background:rgba(2,4,12,.8);backdrop-filter:none;-webkit-backdrop-filter:none;place-items:start center;padding-top:max(24px,10dvh)}
 .lockdlg.find .glass{width:min(620px,calc(100vw - 24px));padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(8,13,30,.94)}
-.lockdlg.find input{font:600 17px/1.4 inherit;font-family:inherit;letter-spacing:0;text-align:left;padding:12px 14px}
+.lockdlg.find input{font-size:17px;font-weight:600;font-family:inherit;letter-spacing:0;min-width:0;text-align:left;padding:12px 14px}
 .lockdlg.find[hidden]{display:none}
 .lockdlg.find small{color:var(--sub);padding:0 6px}
+.find-t{display:flex;gap:8px}.find-t button{flex:none;width:48px;border-radius:12px;border:1px solid var(--edge2);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.find-t svg{width:22px;height:22px}
 #find-list{max-height:min(56dvh,520px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px}
 #find-list a{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35;word-break:keep-all}
-#find-list a i{flex:none;min-width:52px;text-align:center;font:700 12px/1.9 inherit;font-family:inherit;font-style:normal;border-radius:8px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+#find-list a i{flex:none;min-width:52px;text-align:center;font-size:12px;font-weight:700;line-height:1.9;font-style:normal;border-radius:8px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
 #find-list a[aria-selected="true"],#find-list a:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}
 #find-list a[aria-selected="true"]{outline:1px solid var(--c)}
 .lockdlg form{width:min(320px,calc(100vw - 32px));padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -348,6 +349,7 @@ iframe.full{width:100%;height:80vh;border:0;border-radius:20px;background:#fff}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:shine 9s linear infinite}
 @keyframes shine{0%{background-position:0 0}50%{background-position:100% 100%}to{background-position:0 0}}
 .folder .sb{opacity:0;transition:opacity .35s}.folder:hover .sb,.folder:focus-visible .sb{opacity:1;animation-duration:3.5s}
+html[data-eco] .sb,html[data-eco] .ci.big::before,html[data-eco] .ci.big::after{animation-play-state:paused!important}
 /* 폴더 안에서는 테두리 빛이 열 때 한 바퀴만 돈다(가만히 읽는 동안 화면을 계속 다시 그리지 않게). 올려놓으면 다시 돈다 */
 #main > section:not(#home) .sb{animation-iteration-count:1}
 #main > section:not(#home) :is(.shine:hover,.chat.busy) > .sb{animation-iteration-count:infinite}
@@ -435,7 +437,7 @@ canvas.think{display:block;width:72px;height:28px}
 </div>
 <div class="lockdlg find" id="finddlg" role="dialog" aria-modal="true" aria-label="찾기" hidden>
   <div class="glass">
-    <input id="find-in" type="search" role="combobox" aria-expanded="true" aria-controls="find-list" aria-autocomplete="list" aria-label="찾을 말" placeholder="교안 · 자료 · 폴더 찾기" autocomplete="off" enterkeyhint="go">
+    <div class="find-t"><input id="find-in" type="text" role="combobox" aria-expanded="true" aria-controls="find-list" aria-autocomplete="list" aria-label="찾을 말" placeholder="교안 · 자료 · 폴더 찾기" autocomplete="off" enterkeyhint="go"><button type="button" id="find-x" aria-label="닫기" title="닫기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button></div>
     <div id="find-list" role="listbox" aria-label="찾은 것"></div>
     <small id="find-n" role="status" aria-live="polite"></small>
   </div>
@@ -753,10 +755,8 @@ function warm(){
 }
 
 // ── 부하 줄이기 ──
-// 2분 동안 만지지 않았거나(후드가 켜져 있으면 제외) 배터리가 20% 아래면 2 를 돌려준다 → 배경 · 캐릭터를 절반만 그린다
-const eco = (() => { let at = performance.now(), low = false; const hit = () => { at = performance.now(); }; ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach(t => addEventListener(t, hit, {passive: true, capture: true})); addEventListener("gesture", e => { if(e.detail) hit(); });
-  navigator.getBattery?.().then(b => { const f = () => { low = !b.charging && b.level <= .2; }; f(); b.onlevelchange = b.onchargingchange = f; }).catch(() => {});
-  const f = () => low || performance.now() - at > 120000 && !$("cloud").classList.contains("jv-on") ? 2 : 1; f.test = ms => { at -= ms; }; return f; })();
+// 충전하지 않는 배터리가 20% 아래면 2 를 돌려준다 → 배경 · 캐릭터를 절반만 그리고(움직이는 빠르기는 그대로) 테두리 빛을 멈춘다
+const eco = (() => { let low = false; navigator.getBattery?.().then(b => { const f = () => { low = !b.charging && b.level <= .2; document.documentElement.toggleAttribute("data-eco", low); }; f(); b.addEventListener("levelchange", f); b.addEventListener("chargingchange", f); }).catch(() => {}); return () => low ? 2 : 1; })();
 // 폰이 그래픽 기억을 거둬 가면(다른 앱을 오래 썼을 때) 배경이 까맣게 남는다 → 돌려받는 즉시 다시 만든다
 const revive = (cv, f) => { cv.addEventListener("webglcontextlost", e => e.preventDefault()); cv.addEventListener("webglcontextrestored", f); };
 
@@ -950,7 +950,7 @@ function iconCloud(el, items, {words = false} = {}){
   el._jv = {on: v => { jv.to = +v; jv.at = performance.now(); if(!v) jv.pick = -1; el.classList.toggle("jv-on", !!v); draw(); }, pick: i => { jv.pick = i; draw(); }, from: (x, y) => { jv.from = [x, y]; jv.d = 0; }, state: () => ({...jv}), nodes, items, node: nodes[J]};
   el._clamp = () => { const d = el._dock, m = el.clientWidth < 640 ? 58 : 78, X = innerWidth / 2 - m, Y = innerHeight / 2 - m; if(d){ d.x = Math.max(-X, Math.min(X, d.x)); d.y = Math.max(-Y, Math.min(Y, d.y)); } };
   let lt = 0;
-  const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < (jv.to || jv.k ? 15 : 30 * eco())) return; lt = now; if(!hold && !drag){ ay += vy; ax += vx; vx *= .96; if(Math.abs(vy) > .01) vy *= .97; else if(Math.abs(vy) < .01) vy = Math.sign(vy || 1) * .01; } draw(); };
+  const tick = now => { if(!el.offsetParent || document.hidden || !seen(el)){ run = false; return; } requestAnimationFrame(tick); if(now - lt < (jv.to || jv.k ? 15 : 30 * eco())) return; const kk = jv.to || jv.k ? 1 : Math.min(3, Math.max(1, (now - lt) / 33)); lt = now; if(!hold && !drag){ ay += vy * kk; ax += vx * kk; vx *= .96; if(Math.abs(vy) > .01) vy *= .97; else if(Math.abs(vy) < .01) vy = Math.sign(vy || 1) * .01; } draw(); };
   el.addEventListener("pointerover", e => { hold = !!e.target.closest(".ci"); }); el.addEventListener("pointerleave", () => { hold = false; });
   el.addEventListener("focusin", () => hold = true); el.addEventListener("focusout", () => hold = false);
   el.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId, cap: false}; moved = 0; });
@@ -1309,7 +1309,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float ra=R.x/R.y;vec2 q=vec2(p.x*ra,p.y);
   // 기기가 느리면 그림 크기를 줄여 부드러움을 지킨다
   const pace = dt => { slow = dt > 58 ? slow + 1 : Math.max(0, slow - .5); if(slow > 24 && q > .5){ q *= .8; slow = 0; sim?.ease(); size(); } };
   const at = s => { if(sim){ for(let i = 0; i < s * 30; i++) sim.step(1 / 30); sim.show(); } else draw(t0 + s * 1000); };
-  const tick = now => { if(!on()){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; if(lt && now - lt < 500) pace((now - lt) / ec); const d = lt ? Math.min(now - lt, 50) / 1000 : .03; lt = now; if(sim){ sim.step(d); sim.show(); } else draw(now); };
+  const tick = now => { if(!on()){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; if(lt && now - lt < 500) pace((now - lt) / ec); const d = lt ? Math.min(now - lt, 50 * ec) / 1000 : .03; lt = now; if(sim){ if(ec > 1) sim.step(d / 2); sim.step(d / ec); sim.show(); } else draw(now); };
   const start = () => { if(!on()) return;
     if(sim === undefined){ sim = fireFluid(cv); if(!sim){ const c = cv.cloneNode(); cv.replaceWith(c); cv = c; revive(cv, back); } else size(); cv._at = at; }
     if(sim){ if(reduce) at(7); else if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } return; }
@@ -1494,7 +1494,7 @@ c*=mid;float a=clamp(max(c.r,max(c.g,c.b))*1.35,0.,.93);gl_FragColor=vec4(c/max(
   const draw = now => { gl.uniform1f(uT, ((now - t0) / 1000) % 1400); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const tick = now => { if(!cv.offsetParent || document.hidden || !seen(cv)){ run = false; return; } requestAnimationFrame(tick); if(now - last < (slow ? 48 : 30) * eco()) return; last = now; draw(now); };
   const start = () => { if(run || !cv.offsetParent || document.hidden || gl === null || !gl && !init()) return; size(); if(reduce){ draw(t0 + 9500); return; } run = true; requestAnimationFrame(tick); };
-  addEventListener("resize", () => { if(gl && cv.offsetParent){ size(); if(reduce) draw(t0 + 9500); } }); revive(cv, () => { if(gl && init()) size(); });
+  addEventListener("resize", () => { if(gl && cv.offsetParent){ size(); if(reduce) draw(t0 + 9500); } }); revive(cv, () => { if(gl && init()){ size(); run || start(); } });
   document.addEventListener("visibilitychange", start); cv._go = start; io?.observe(cv);
   return start;
 })();
@@ -1556,8 +1556,9 @@ const finder = (() => {
   const flat = t => t.toLowerCase().replace(/[^0-9a-zㄱ-ㅎ가-힣]/g, ""), lead = t => [...t].map(c => { const n = c.charCodeAt(0) - 0xac00; return n < 0 || n > 11171 ? c : LEAD[n / 588 | 0]; }).join("");
   const mk = (k, t, h, c, x = "") => ({k, t, h, c, f: flat(t), l: lead(flat(t)), x: flat(x)});
   const deckUrl = n => `${SITE}/present.html?deck=${encodeURIComponent(n)}`;
-  const icons = () => $("cloud")._jv.items.filter(i => i.href).map(i => mk(i.big ? "폴더" : "바로가기", i.label, i.href, i.c?.startsWith("var") || i.c ? i.c : "var(--cyan)"));
-  let base = [], dk = [], ref = [], sel = 0, shown = [], from = null, bad = "";
+  const icons = () => $("cloud")._jv.items.filter(i => i.href).map(i => mk(i.big ? "폴더" : "바로가기", i.label, i.href, i.c || "var(--cyan)", i.big ? ALIAS[i.label[0]] : ""));
+  const ALIAS = {F: "화재 데이터 통계 자료 파이어", A: "클로드 에이전트 채팅 대화 인공지능", R: "레퍼런스 참고자료 자료실", I: "현장지휘관 지휘관 대시보드", P: "프레젠테이션 프리젠테이션 교안 발표자료"};
+  let base = [], dk = [], ref = [], sel = 0, shown = [], from = null, bad = "", moved = false, cw = null;
   const recent = () => { try{ return JSON.parse(localStorage.getItem(RKEY)) || []; }catch(_){ return []; } };
   const keep = it => { try{ localStorage.setItem(RKEY, JSON.stringify([{k: it.k, t: it.t, h: it.h, c: it.c}, ...recent().filter(x => x.h !== it.h)].slice(0, 6))); }catch(_){} };
   // 모든 낱말이 들어 있는 것만. 번호 일치 → 앞부분 일치 → 이름 → 설명 차례
@@ -1568,21 +1569,22 @@ const finder = (() => {
     list.innerHTML = shown.map((it, i) => `<a id="find-${i}" role="option" tabindex="-1" aria-selected="false" style="--c:${esc(it.c)}" href="${esc(it.h)}"${it.h[0] === "#" ? "" : ' target="_blank" rel="noopener"'}><i>${esc(it.k)}</i><span>${esc(it.t)}</span></a>`).join(""); mark();
     note.textContent = all ? (all.length ? `${all.length}개 찾음${all.length > 40 ? " · 앞의 40개만 보입니다" : ""}` : "찾은 것이 없습니다. 낱말을 줄이거나 초성으로 찾아보세요.") + bad : "번호 · 낱말 · 초성(ㅎㅈㅈㅎ)으로 찾습니다" + bad; };
   const fill = () => { base = icons(); const put = d => { if(d?.decks) dk = d.decks.map(n => { const no = deckNo(n); return {...mk(no >= 0 ? `${no}` : "교안", n.replace(/^\d+[A-Za-z0-9-]*\.\s?/, "") || n, deckUrl(n), "var(--fire2)", n), no: no >= 0 ? no : null}; }); }; put(D);
-    const again = () => { if(!dlg.hidden){ const s = sel; draw(); if(s < shown.length){ sel = s; mark(); } } }; bad = "";
+    const again = () => { if(!dlg.hidden){ const h = shown[sel]?.h; draw(); const k = shown.findIndex(x => x.h === h); if(moved && k > 0){ sel = k; mark(); } } }; bad = "";
     const a = decks().then(d => { put(d); if(!d.decks) bad += " · 교안 목록을 받지 못했습니다"; again(); });
     const b = ref.length ? 0 : j(`${EH}/data/references.json`).then(r => { ref = r.items.map(i => mk("자료", i.title, i.url, "var(--ok)", `${i.category} ${i.summary}`)); again(); }).catch(() => { bad += " · 자료실을 받지 못했습니다"; again(); });
     return Promise.all([a, b]); };
-  const close = () => { if(dlg.hidden) return; dlg.hidden = true; if(from?.isConnected) from.focus?.(); from = null; };
-  const open = (q = "", voice) => { if(root.dataset.lock){ lockToast(); return; } if(dlg.hidden) from = document.activeElement; dlg.hidden = false; inp.value = q; const p = fill(); draw(); if(!voice) inp.focus(); return p; };
-  inp.addEventListener("input", draw);
-  dlg.addEventListener("keydown", e => { if(e.isComposing || e.keyCode === 229) return; const n = shown.length; if(e.key === "Escape"){ e.stopPropagation(); close(); } else if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if(n){ sel = (sel + (e.key === "ArrowDown" ? 1 : n - 1)) % n; mark(); } } else if(e.key === "Enter"){ e.preventDefault(); list.children[sel]?.click(); } else if(e.key === "Tab"){ e.preventDefault(); inp.focus(); } });
+  const close = () => { if(dlg.hidden) return; dlg.hidden = true; cw?.destroy(); cw = null; if(from?.isConnected) from.focus?.(); from = null; };
+  const open = (q = "", voice) => { if(root.dataset.lock){ lockToast(); return; } if(dlg.hidden) from = document.activeElement; dlg.hidden = false; if(!cw && window.CloseWatcher){ cw = new CloseWatcher(); cw.onclose = () => { cw = null; close(); }; } moved = false; inp.value = q; const p = fill(); draw(); if(!voice) inp.focus(); return p; };
+  inp.addEventListener("input", () => { moved = false; draw(); });
+  dlg.addEventListener("keydown", e => { if(e.isComposing || e.keyCode === 229) return; const n = shown.length; if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if(n){ moved = true; sel = (sel + (e.key === "ArrowDown" ? 1 : n - 1)) % n; mark(); } } else if(e.key === "Enter"){ e.preventDefault(); list.children[sel]?.click(); } else if(e.key === "Tab"){ e.preventDefault(); inp.focus(); } });
   list.addEventListener("click", e => { const a = e.target.closest("a"); if(!a) return; keep(shown[+a.id.slice(5)]); setTimeout(close, 0); });
   dlg.addEventListener("click", e => { if(e.target === dlg) close(); });
   addEventListener("keydown", e => { const k = (e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyK", sl = e.code === "Slash" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName); if(!k && !sl || e.isComposing) return; e.preventDefault(); dlg.hidden ? open() : close(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !dlg.hidden && !e.isComposing){ e.stopPropagation(); close(); } }, true); addEventListener("hashchange", close); $("find-x").addEventListener("click", close);
   $("fab-find").addEventListener("click", e => { e.stopPropagation(); document.dispatchEvent(new Event("fabclose")); open(); });
   new MutationObserver(() => { if(root.dataset.lock) close(); }).observe(root, {attributes: true, attributeFilter: ["data-lock"]});
   // 후드용: 번호가 같은 교안들
-  return {open, close, byNo: async no => ((await decks()).decks || []).filter(n => deckNo(n) === no).map(n => ({n, url: deckUrl(n)}))};
+  return {open, close, warm: () => { fill().catch(() => {}); }, has: q => !!look(q)?.length, byNo: async no => { const d = await decks(); if(!d.decks) throw new Error("목록 없음"); return d.decks.filter(n => deckNo(n) === no).map(n => ({n, url: deckUrl(n)})); }};
 })();
 
 // ── 후드: 누르면 홈 아이콘이 모두 뭉쳐 구체가 되고, 한국어로 부르면 그 아이콘이 튀어나와 열린다 ──
@@ -1695,8 +1697,10 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
     if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|파이어(?!데이터)|universe|cyber)/.test(s)){ if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
     const bare = s.replace(TAIL, "") || s; for(const k in ONE) if(ONE[k].includes(bare)) return {i: api.items.findIndex(it => it.big && it.label[0] === k)};
     if(/몇시|시간알려|시각/.test(s)) return {act: "time"}; if(/고마|감사|수고/.test(s)) return {act: "thanks"}; if(/^(안녕|반가)/.test(s)) return {act: "hello"}; if(/도움말|뭐할수|뭘할수|무엇을할수|명령어/.test(s)) return {act: "help"};
-    const no = s.match(/^(?:교안(\d{1,4})번?|(\d{1,4})번(?:교안|피티|발표)?)(?:을|를)?좀?(?:열어|보여|띄워|켜|틀어|실행|시작)?(?:해)?(?:줘|주세요|줄래|라|봐)?요?$/); if(no) return {act: "deck", no: +(no[1] || no[2])};
-    if(/^.{1,30}(찾아|검색)(해|봐)?(줘|주세요|줄래|라|봐)?요?$/.test(s)){ const q = raw.replace(/\s*(을|를|좀)?\s*(좀\s*)?(찾아|검색).*$/, "").replace(/^\s*(헤이|야)?\s*(후드|후두|자비스)(야|아)?[\s,.]*/, "").replace(/^(교안|자료)(에서|중에)?\s+|\s+(교안|자료)$/g, "").trim(); if(q) return {act: "find", q}; }
+    // 번호로 교안 열기: "교안"이나 "열어"가 있을 때만("3번" 한마디에는 열지 않는다)
+    const no = s.match(/^(교안)?(\d{1,4})번?(교안|피티|발표)?(?:을|를)?좀?(열어|보여|띄워|켜|틀어|실행|시작)?(?:해)?(?:줘|주세요|줄래|라|봐)?요?$/); if(no && (no[1] || no[3] || no[4] && /번/.test(s))) return {act: "deck", no: +no[2]};
+    if(/^.{1,30}(찾아|검색)(해|봐)?(줘|주세요|줄래|라|봐)?요?$/.test(s)){ const q0 = raw.replace(/\s*(을|를|좀)?\s*(좀\s*)?(찾아|검색).*$/, "").replace(/^\s*(헤이|야)?\s*(후드|후두|자비스)(야|아)?[\s,.]*/, "").trim(), q = q0.replace(/^(교안|자료)(에서|중에)?\s+|\s+(교안|자료)$/g, "").trim(), at = words.findIndex(ws => ws.includes(norm(q0)));
+      if(at >= 0) return {i: at}; if(q) return {act: "find", q, sure: q !== q0}; }      // 폴더 · 아이콘 이름이면 바로 연다
     let best = null, len = 1; words.forEach((ws, i) => ws.forEach(w => { if(w.length > len && s.includes(w)){ best = i; len = w.length; } })); return best === null ? null : {i: best}; };
 
   // 비슷한 소리 찾기: 글자를 자모로 풀어 얼마나 닮았는지 잰다
@@ -1717,12 +1721,13 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
     setTimeout(() => { a.classList.remove("pick"); api.pick(-1); if(id !== said || !on || root.dataset.lock) return; const href = it.href; if(href[0] === "#"){ location.hash = href; return; } go(href); }, reduce ? 300 : 1100); };
   // 바깥 주소 열기: 새 창이 막히면 같은 창에서 연다
   const go = href => { const w = window.open(href, "_blank"); if(w){ try{ w.opener = null; }catch(_){} } else location.href = href; };
-  const deck = async no => { const id = ++said; let hit = []; try{ hit = await finder.byNo(no); }catch(_){} if(id !== said || !on || root.dataset.lock) return; if(hit.length === 1){ flash("ok", 660, 1320); reply(ROGER, undefined, "point"); setTimeout(() => { if(id === said && on && !root.dataset.lock) go(hit[0].url); }, reduce ? 300 : 1100); } else if(hit.length){ flash("ok", 520, 1040); reply(ROGER, undefined, "tablet"); finder.open(String(no), true); } else { flash("bad", 300, 180); reply(`${no}번 교안을 찾지 못했습니다. 이상.`); } };
+  const help = () => reply(`${SAY.help} 교안은 “204번 교안 열어 줘”, “드론 교안 찾아 줘”처럼 말하면 됩니다.`, [SAY.help]);      // 녹음은 앞부분만 있다
+  const deck = async no => { const id = ++said; let hit = []; try{ hit = await finder.byNo(no); }catch(_){ if(id === said && on) reply("교안 목록을 받지 못했습니다. 연결을 확인해 주십시오. 이상."); return; } if(id !== said || !on || root.dataset.lock) return; if(hit.length === 1){ flash("ok", 660, 1320); reply(ROGER, undefined, "point"); setTimeout(() => { if(id === said && on && !root.dataset.lock) go(hit[0].url); }, reduce ? 300 : 1100); } else if(hit.length){ flash("ok", 520, 1040); reply(ROGER, undefined, "tablet"); finder.open(String(no), true); } else { flash("bad", 300, 180); reply(`${no}번 교안을 찾지 못했습니다. 이상.`); } };
   const hear = text => { const r = parse(text); if(!r) return false; miss = 0; if(r.act === "off"){ off(); speak(BYE); return true; } if(r.act === "mute"){ setWake(false); NAT?.mute(); try{ localStorage.setItem(MUTE, "1"); }catch(_){} off(); radio("마이크를 끕니다. 다시 쓰려면 눌러 주세요. 이상."); return true; } if(r.act === "lock"){ off(); if(!root.dataset.lock) $("fab-lock").click(); return true; }
     if(r.act === "call"){ aim = 1; reply(CALL[turn++ % CALL.length], undefined, "salute"); return true; }
     if(r.act === "time"){ const d = new Date(); const a = `현재 시각 ${d.getHours()}시`, b = `${d.getMinutes()}분입니다. 이상.`; reply(`${a} ${b}`, [a, b]); return true; }
     if(r.act === "thanks"){ reply(SAY.thanks); return true; } if(r.act === "hello"){ reply(SAY.hello, undefined, "wave"); return true; }
-    if(r.act === "help"){ reply(SAY.help); return true; }
+    if(r.act === "help"){ help(); return true; }
     if(r.act === "deck"){ deck(r.no); return true; }
     if(r.act === "find"){ flash("ok", 520, 1040); reply(ROGER, undefined, "tablet"); finder.open(r.q, true); return true; }
     if(r.act === "home"){ finder.close(); flash("ok", 520, 1040); reply(SAY.home); location.hash = "#home"; return true; }
@@ -1751,13 +1756,13 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
     const alts = alts0.map(tail46), t46 = alts.some((t, i) => t !== alts0[i]); ack = t46; try{ take2(alts, t46); }finally{ ack = false; } };
   const take2 = (alts, t46) => { const raw = alts[0], called2 = alts.some(isWake), near2 = t46 || called2 || performance.now() < until, brain = !!key();
     if(guess !== null){ const g = guess, s = norm(raw); guess = null; if(/^(47|사칠|네|예|응|어|그래|맞아|맞습니다|맞어|오케이|좋아|열어)/.test(s)){ mine(raw, true); open(g); return; } if(/^(아니|아냐|노)/.test(s) && s.length < 6){ mine(raw, true); reply(REDO); return; } }
-    const cmd = alts.find(t => parse(t)); if(cmd && !(brain && near2 && asking(cmd) && !["off", "mute", "lock"].includes(parse(cmd).act))){ mine(cmd, true); hear(cmd); return; }
+    const cmd = alts.find(t => parse(t)), cp = cmd && parse(cmd); if(cmd && !(brain && near2 && cp.act === "find" && !cp.sure && !finder.has(cp.q)) && !(brain && near2 && asking(cmd) && !["off", "mute", "lock"].includes(parse(cmd).act))){ mine(cmd, true); hear(cmd); return; }
     mine(raw, true); const n = alts.map(nearest).reduce((a, b) => b.v > a.v ? b : a), order = /열어|보여|켜|이동|띄워/.test(norm(raw));
     if(n.v >= .8 && (near2 || order)){ open(n.i); return; }
     if(brain && near2){ chat2(raw, t46); return; }
     ack = false;
     if(n.v >= .6 && (near2 || order)){ guess = n.i; reply(asks(api.items[n.i])); return; }
-    if(near2 || order){ beep(300, 180); miss++; if(!brain && (!nokey || asking(raw))){ nokey = true; reply(NOKEY); } else if(miss > 2){ miss = 0; reply(SAY.help); } else reply(AGAIN); return; }      // 세 번 이어 못 알아들으면 할 수 있는 말을 알려 준다
+    if(near2 || order){ beep(300, 180); miss++; if(!brain && (!nokey || asking(raw))){ nokey = true; reply(NOKEY); } else if(miss > 2){ miss = 0; help(); } else reply(AGAIN); return; }      // 세 번 이어 못 알아들으면 할 수 있는 말을 알려 준다
     far = performance.now() + 5000; };
 
   // ── 듣기: 켜져 있는 동안 끊기면 다시 잇는다 ──
@@ -1768,7 +1773,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
   const fail = m => { stop(); setWake(false); if(on){ mode = "bad"; say(m); } };
   addEventListener("hoodcall", () => { if(root.dataset.lock) return; nap = false; said++; want = true; if(!on) wakeUp(); aim = 1; until = performance.now() + 9e4; reply(CALL[turn++ % CALL.length], undefined, "salute"); });
   addEventListener("claudekey", () => { if(on){ ready().catch(() => {}); voiceUp(); } });
-  const wakeUp = () => { on = true; quick = 0; mode = "listen"; mark(true); settle(); api.on(true); beep(440, 880); CALL.forEach(t => ac && clip(t).catch(() => {})); if(key()){ ready().catch(() => {}); voiceUp(); } };
+  const wakeUp = () => { finder.warm(); on = true; quick = 0; mode = "listen"; mark(true); settle(); api.on(true); beep(440, 880); CALL.forEach(t => ac && clip(t).catch(() => {})); if(key()){ ready().catch(() => {}); voiceUp(); } };
   const listen = () => { clearTimeout(wait); if(!(on || wake) || rec || away() || root.dataset.lock) return; if(NAT && (!on || performance.now() > until && !think)){ nap = true; want = true; NAT.idle(); return; } nap = false; if(!SR){ mode = "idle"; say("이 브라우저는 음성 인식을 지원하지 않습니다 · 크롬에서 열어 주세요"); return; }
     want = true; if(on && mode !== "ok") mode = "listen"; const t0 = performance.now(), r = rec = new SR(); r.lang = "ko-KR"; r.interimResults = true; r.maxAlternatives = 4; r.continuous = !/Android/i.test(navigator.userAgent);
     r.onaudiostart = () => { if(rec === r && !wake) setWake(true); try{ localStorage.removeItem(MUTE); }catch(_){} };
@@ -1792,8 +1797,8 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p),th=atan(p.y,p.x);
 
   // ── 켜기 · 끄기: 뭉치면 켜짐, 다시 누르면 꺼지며 흩어짐 ──
   const KEEP = "map-jv-on", fb = $("fab-jv"), mark = v => { node.setAttribute("aria-pressed", v); fb.setAttribute("aria-pressed", v); fb.title = v ? "후드 해제" : "후드"; fb.setAttribute("aria-label", v ? "후드 해제" : "후드 부르기"); node.setAttribute("aria-label", v ? "후드 켜짐 · 누르면 해제" : "후드"); try{ v ? sessionStorage.setItem(KEEP, "1") : sessionStorage.removeItem(KEEP); }catch(_){} };
-  const start = quiet => { if(root.dataset.lock){ if(!quiet) lockToast(); return; } on = true; quick = 0; mark(true); settle(); api.on(true); if(!quiet){ beep(440, 880); radio(HI); gest("salute"); until = performance.now() + span(); } if(key()){ ready().catch(() => {}); voiceUp(); } listen(); };
-  const off = silent => { said++; guess = null; until = 0; const c = think; think = null; c?.abort();  on = false; mark(false); stop(); busy = performance.now() + 500; if(wake){ want = true; wait = setTimeout(listen, 700); } mode = "idle"; quiet(); api.nodes.forEach(n => n.classList.remove("pick")); api.on(false); if(!silent){ beep(700, 350); radio(BYE); gest("wave"); awake(3200); } };
+  const start = quiet => { if(root.dataset.lock){ if(!quiet) lockToast(); return; } finder.warm(); on = true; quick = 0; mark(true); settle(); api.on(true); if(!quiet){ beep(440, 880); radio(HI); gest("salute"); until = performance.now() + span(); } if(key()){ ready().catch(() => {}); voiceUp(); } listen(); };
+  const off = silent => { said++; finder.close(); guess = null; until = 0; const c = think; think = null; c?.abort();  on = false; mark(false); stop(); busy = performance.now() + 500; if(wake){ want = true; wait = setTimeout(listen, 700); } mode = "idle"; quiet(); api.nodes.forEach(n => n.classList.remove("pick")); api.on(false); if(!silent){ beep(700, 350); radio(BYE); gest("wave"); awake(3200); } };
   const toggle = () => on ? off() : start();
   addEventListener("pointerdown", () => { if(wake || on) try{ ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }catch(_){} }, {passive: true});
   node.addEventListener("click", e => { e.preventDefault(); toggle(); });
