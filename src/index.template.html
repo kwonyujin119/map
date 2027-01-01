@@ -1362,7 +1362,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float ra=R.x/R.y;vec2 q=vec2(p.x*ra,p.y);
 (() => {
   const root = document.documentElement, cv = $("utopia-bg"), hero = $("hero"); let U = null, st = "", run = false, lt = 0, q = 1, slow = 0, dn = null, b0 = null, lost = false;
   const on = () => root.dataset.ver === "utopia" && root.dataset.sec === "home" && !document.hidden;
-  const pace = dt => { slow = dt > 58 ? slow + 1 : Math.max(0, slow - .5); if(slow > 20 && q > .5){ q *= .82; slow = 0; U.quality(q); } };
+  const pace = dt => { slow = dt > 44 ? slow + 1 : Math.max(0, slow - .5); if(slow > 20 && q > .5){ q *= .82; slow = 0; U.quality(q); } };
   const tick = now => { if(!on() || lost){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; const d = lt ? now - lt : 33; if(d < 500) pace(d / ec); lt = now; U.frame(Math.min(d, 100) / 1000); cv._n = (cv._n || 0) + 1; };
   const make = async () => { if(st) return; st = "load"; lockToast("유토피아로 가는 중…"); try{ const m = await import("./vendor/utopia.js"); await new Promise(f => setTimeout(f, 60)); if(!on()){ st = ""; return; } U = await m.create(cv, {stop: () => !on()}); if(!U){ st = ""; start(); return; } U.quality(q); await U.ready(); st = "ok"; start(); }catch(e){ console.warn(e); st = ""; try{ U?.dispose(); }catch(_){} U = null; lockToast(navigator.onLine === false ? "유토피아는 인터넷에 한 번 연결해야 열립니다" : "이 기기에서는 유토피아를 그리지 못했습니다"); } };
   const start = () => { if(!on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
