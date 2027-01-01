@@ -138,13 +138,13 @@ def dogbot(): # 네발 순찰 로봇: 스팟 비율(길이 1.1m · 걷는 높이
     s.box((0,.57,0),(.11,.075,.50),.05,w,0,5).box((0,.648,0),(.075,.012,.36),.01,k,0,4).box((0,.545,0),(.114,.018,.44),.012,k,0,4).box((0,.57,.49),(.088,.058,.05),.04,k,0,6).ell((0,.585,.538),(.05,.012,.012),'#bff3ff',0,7,hard=1).box((0,.70,.1),(.05,.035,.07),.02,w,0,5).ell((0,.735,.1),(.028,.02,.028),k,0,6,hard=1)
     for i,(h,kn,a,f) in enumerate(L):
         b=1+i*3;q=1 if i%2==0 else -1; s.cone(h-A([q*.06,0,0]),h+A([q*.012,0,0]),.056,.056,k,0,6,hard=1).cone(h,h+(kn-h)*.97,.052,.036,w,b,5,sq=(.72,1,1),hard=1).cone(kn-A([.028,0,0]),kn+A([.028,0,0]),.033,.033,k,b,6,hard=1).cone(kn,a,.022,.017,g,b+1,6,hard=1).cone(a,f,.017,.016,g,b+2,6,hard=1).ell(f+A([0,-.017,0]),(.026,.028,.03),'#15171a',b+2,4,hard=1)
-    m=s.mesh(.0085); m['clips']={'walk':dict(dur=.72,len=.72,fr=gait(L,.72*.55,.08,.55,[0,.5,.5,0],[.1,.1,.1,.1],20,.006,lambda t,r,b:[]))}; return m
+    m=s.mesh(.0085); m['clips']={'walk':dict(dur=.72,len=.72,fr=gait(L,.72*.55,.08,.55,[0,.5,.5,0],[.1,.1,.1,.1],20,.006,lambda t,r,b:[])),'run':dict(dur=.3,len=2.1,fr=gait(L,.66,.15,.36,[0,.5,.5,0],[.25,.25,.25,.25],20,.022,lambda t,r,b:[])),'idle':dict(dur=2.4,len=0,fr=gait(L,.0001,0,.99,[0,0,0,0],[.1,.1,.1,.1],8,.006,lambda t,r,b:[]))}; return m
 def carrier(): # 정원 로봇: 화분을 싣고 다니는 큰 네발 운반 로봇(어깨 1.5m)
     w='#c4c8c6';k='#272c30';g='#555c62';t='#7f8f86';s=S(.02);L=four([(.5,1.35,.72),(.52,.78,.48),(.52,.26,.70),(.52,.12,.76)],[(.5,1.35,-.72),(.52,.78,-.96),(.52,.26,-.74),(.52,.12,-.68)])
     s.box((0,1.38,0),(.36,.17,1.02),.12,w,0,5).box((0,1.30,0),(.375,.05,.92),.03,k,0,4).box((0,1.40,1.04),(.24,.12,.10),.08,k,0,6).ell((0,1.44,1.14),(.13,.022,.02),'#bff3ff',0,7,hard=1).box((0,1.66,-.12),(.40,.16,.68),.05,'#6d5a49',0,4).box((0,1.80,-.12),(.35,.03,.63),.02,'#2e241b',0,4)
     for i,(h,kn,a,f) in enumerate(L):
         b=1+i*3;q=1 if i%2==0 else -1; s.cone(h-A([q*.22,0,0]),h+A([q*.03,0,0]),.15,.15,k,0,6,hard=1).cone(h,kn,.135,.085,w,b,5,sq=(.7,1,1),hard=1).cone(kn-A([.07,0,0]),kn+A([.07,0,0]),.085,.085,k,b,6,hard=1).cone(kn,a,.06,.045,g,b+1,6,hard=1).cone(a,f,.045,.045,g,b+2,6,hard=1).ell(f+A([0,-.045,.01]),(.085,.075,.11),'#15171a',b+2,4,hard=1)
-    m=s.mesh(.024); m['clips']={'walk':dict(dur=1.5,len=1.5,fr=gait(L,1.5*.62,.16,.62,PH,[.1,.1,.1,.1],24,.012,lambda t,r,b:[]))}; return m
+    m=s.mesh(.024); m['clips']={'walk':dict(dur=1.5,len=1.5,fr=gait(L,1.5*.62,.16,.62,PH,[.1,.1,.1,.1],24,.012,lambda t,r,b:[])),'run':dict(dur=.7,len=4.6,fr=gait(L,1.25,.30,.40,[0,.5,.5,0],[.25,.25,.25,.25],24,.04,lambda t,r,b:[]))}; return m
 def android(v): # 사람 뼈대를 그대로 쓰는 로봇: 걸음은 사람의 보행 기록을 따른다
     J={j[0]:A(j[1:]) for j in json.load(open('ppl.json'))['m1']['joints']};nm=[j[0] for j in json.load(open('ppl.json'))['m1']['joints']];b=lambda n:nm.index(n)
     w,f,k=[('#c8ccce','#6f777d','#202429'),('#b9b2a6','#4c4a48','#1d1c1c')][v]; s=S(.012); hp,sp,ch,nk,hd=[J[n] for n in('Hips','Spine1','Spine2','Neck','Head')]
@@ -201,6 +201,39 @@ def ship(): # 하늘 정원 비행선: 길이 60m
     w='#cfd4d5';s=S(1.2); s.ell((0,0,0),(8.2,5.2,26),w,0,5).ell((0,-3.4,4),(5,2.6,13),'#15242f',0,6,hard=1).ell((0,0,-20),(13,.5,4),w,0,5).ell((0,4.2,-21),(.5,5,4),w,0,5).ell((0,2.6,0),(6.8,3.6,19),'#3f5530',0,4,hard=1)
     for q in(1,-1): s.ell((q*11,-.6,2),(6,.4,3.4),w,0,5,q=qrot(Z,q*.12)).tor((q*14,-.2,2),2.2,.25,'#3a4147',0,4)
     return s.mesh(.42,blend=.1)
+# ── 사람 뼈대 로봇의 달리기 · 방수 자세: 발과 손이 갈 자리를 정하고 뼈를 거꾸로 맞춘다 ──
+def arc(a,b):
+    a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);q=np.r_[v,1+a@b]; return q/np.linalg.norm(q) if np.linalg.norm(q)>1e-6 else A([0,1,0,0.])
+def human(Jn,hip,lean,twist,feet,hands,toe=(0,0),head=0):
+    J={j[0]:A(j[1:4],float) for j in Jn};nm=[j[0] for j in Jn];Q={};P={};O=A(hip,float)
+    def put(n,par,q=ID): P[n]=P[par]+qv(Q[par],J[n]-J[par]); Q[n]=qm(Q[par],A(q,float))
+    Q['Hips']=qm(qrot(Y,twist*.5),qrot(X,lean*.35));P['Hips']=O; put('Spine','Hips',qrot(X,lean*.25));put('Spine1','Spine',qm(qrot(Y,-twist*.8),qrot(X,lean*.25)));put('Spine2','Spine1',qm(qrot(Y,-twist*.7),qrot(X,lean*.15)));put('Neck','Spine2',qm(qrot(Y,twist),qrot(X,-lean*.5)));put('Head','Neck',qrot(X,-lean*.4+head));put('HeadTop_End','Head')
+    def limb(a,b,c,par,T,pole):
+        P[a]=P[par]+qv(Q[par],J[a]-J[par]);l1=np.linalg.norm(J[b]-J[a]);l2=np.linalg.norm(J[c]-J[b]);d=A(T,float)-P[a];L=min(np.linalg.norm(d),(l1+l2)*.998);u=d/np.linalg.norm(d);co=np.clip((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1);w=A(pole,float)-u*(A(pole,float)@u);w/=np.linalg.norm(w);e=P[a]+u*l1*co+w*l1*np.sqrt(1-co*co);h=P[a]+u*L
+        Q[a]=qm(arc(qv(Q[par],J[b]-J[a]),e-P[a]),Q[par]);P[b]=e;Q[b]=qm(arc(qv(Q[a],J[c]-J[b]),h-e),Q[a]);P[c]=h;Q[c]=Q[b]
+    for i,S_ in enumerate(('Left','Right')):
+        q=1-2*i; limb(S_+'UpLeg',S_+'Leg',S_+'Foot','Hips',feet[i],(q*.12,0,1)); Q[S_+'Foot']=qrot(X,toe[i]); put(S_+'ToeBase',S_+'Foot');put(S_+'Toe_End',S_+'ToeBase'); put(S_+'Shoulder','Spine2'); limb(S_+'Arm',S_+'ForeArm',S_+'Hand',S_+'Shoulder',hands[i],(q*.5,-.7,-.5))
+    o=[]
+    for n in nm:
+        if n not in P: put(n,'RightHand')
+        o.append(rel(J[n],P[n],Q[n]))
+    return o
+def droidclips(Jn):
+    run=[];N=24
+    for n in range(N):
+        t=n/N;ft=[];to=[];hd=[];hip=A([0,.875+.045*np.cos(4*np.pi*(t-.40)),0])
+        for i in(0,1):
+            u=(t+.5*i)%1;q=1-2*i
+            if u<.30: k=u/.30;z=.34-.86*k;y=.098+.10*max(0,k-.6)**1.5*4;a=-.18+.9*max(0,k-.5)*1.6
+            else:
+                k=(u-.30)/.70;e=k*k*(3-2*k);z=-.52+.98*e-.12*np.sin(np.pi*max(0,(k-.7)/.3));y=.098+.10+.42*np.sin(np.pi*min(1,k*1.08))**1.1-.10*k;a=.9*(1-k)**1.5+.55*np.sin(np.pi*k)-.18*k
+            ft.append((q*.085,y,z));to.append(a);g=np.sin(2*np.pi*(t+.5*i)+.5);hd.append((q*(.20-.05*max(0,-g)),1.10+.14*max(0,-g)+hip[1]-.875,.16-.30*g))
+        run.append(human(Jn,hip,.27,.30*np.sin(2*np.pi*t+.5),ft,hd,to))
+    aim=[]
+    for n in range(16):
+        t=n/16;k=np.sin(2*np.pi*t);j=.006*np.sin(4*np.pi*t); aim.append(human(Jn,(0,.855+.008*k,.02+j),.20,-.22+.02*k,[(.15,.098,.30),(-.19,.098,-.27)],[(.00,1.14+.006*k,.50+j),(-.13,1.07+.006*k,.20+j)],(0,.12),.05))
+    return dict(run=dict(dur=.5,len=4.0,fr=run),aim=dict(dur=1.4,len=0,fr=aim))
 L=dict(stag=lambda:deer(1),doe=lambda:deer(0),eleph=elephant,dog=dog,dogbot=dogbot,carrier=carrier,droid1=lambda:android(0),droid2=lambda:android(1),swan=swan,bird=bird,pod=pod,drone=drone,train=train,ship=ship)
 if __name__=='__main__':
+    if sys.argv[1:]==['clips']: d=json.load(open('ppl.json'));d['m1']['clips'].update(droidclips(d['m1']['joints']));json.dump(d,open('ppl.json','w'));sys.exit()
     for n in sys.argv[1:]: m=L[n](); json.dump(m,open(f'raw/{n}.json','w')); print(n,len(m['P'])//3,'점',len(m['I'])//3,'면',flush=True)
