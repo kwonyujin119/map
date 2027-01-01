@@ -1838,7 +1838,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragC
     if(r.ver){ flash("ok", 520, 1040); const vi = api.items.findIndex(it => it.ver === r.ver), vn = api.nodes[vi]; vn.classList.add("pick"); api.pick(vi); setTimeout(() => { vn.classList.remove("pick"); api.pick(-1); }, 1300); reply(`수신. ${VN[r.ver]} 버전으로 바꿉니다. 이상.`); if(root.dataset.sec !== "home") location.hash = "#home"; dispatchEvent(new CustomEvent("setver", {detail: r.ver})); return true; }
     open(r.i); return true; };
 
-  // ── 자유 대화: A 폴더에 키를 넣어 둔 기기에서만. 후드를 부른 말이거나 대답 뒤 2분 안에 이어 한 말만 보낸다(주변 말소리는 보내지 않는다) ──
+  // ── 자유 대화: A 폴더에 키를 넣어 둔 기기에서만. 후드를 부른 말이거나 대답 뒤 40초 안에 이어 한 말만 보낸다(주변 말소리는 보내지 않는다) ──
   let hood = null, hoodKey = "", nokey = false; const key = () => { try{ return localStorage.getItem("map-claude-key") || ""; }catch(_){ return ""; } }, tidy = it => it.big ? KO[it.label[0]] : it.label;
   const DO = ["교안 번호로 열기", "찾기", "내 컴퓨터에서 찾기", "화면 잠그기"], doing = () => [...DO, ...api.items.filter(it => it.href && !it.act && !it.ver).map(tidy), ...Object.values(VN).map(v => v + " 버전"), "홈 화면"];
   // 후드가 F 폴더의 숫자로 대답할 수 있게 요약해 준다
@@ -1936,17 +1936,18 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
 <script>
 // ── 앱 설치 단추: 홈에만 보인다. 브라우저가 설치 창을 내주면 바로 띄우고, 아니면 브라우저별 방법을 알려 준다. 앱으로 열었거나 설치한 뒤에는 숨긴다 ──
 (() => {
-  const bt = document.getElementById("inst"), dlg = document.getElementById("insdlg"), KEY = "map-installed", ua = navigator.userAgent, app = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)");
+  const bt = document.getElementById("inst"), dlg = document.getElementById("insdlg"), KEY = "map-installed", ua = navigator.userAgent, app = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui), (display-mode: fullscreen)");
   let ask = null, has = false; try{ has = !!localStorage.getItem(KEY); }catch(_){}
   const mark = v => { has = v; try{ v ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); }catch(_){} view(); };
   // 안드로이드: 화면이 꺼져 있어도 "후드"로 열리는 앱(app/map.apk)을 받는다. 앱 안에서는 그 설정을 여는 단추가 된다
   const NAT = window.MapNative, DROID = !NAT && /Android/.test(ua), GOT = "map-hood-apk"; let got = false; try{ got = !!localStorage.getItem(GOT); }catch(_){}
+  const inApp = () => app.matches || navigator.standalone === true || document.referrer.startsWith("android-app://");      // 홈 화면의 [MAP] 으로 열었으면 받으라고 하지 않는다
   if(NAT) bt.querySelector("span").textContent = "후드 부르기 설정"; else if(DROID) bt.querySelector("span").textContent = "후드 앱 받기";
   // 웹에서는 폰에 앱이 깔렸는지 알 수 없다. 받았거나 "이미 받았음"을 누르면 이 브라우저에 적어 두고 다시 띄우지 않는다
   const keepGot = () => { got = true; try{ localStorage.setItem(GOT, "1"); }catch(_){} view(); }, more = document.createElement("div"); more.style.cssText = "display:flex;gap:8px;white-space:nowrap"; more.innerHTML = '<button class="chip" type="button" id="apk-get">앱 받기</button><button class="chip" type="button" id="apk-have">이미 받았음</button>'; if(DROID) document.getElementById("ins-ok").before(more);
   const apk = () => { more.style.display = "flex"; document.getElementById("ins-how").replaceChildren(...["내려받은 map.apk 를 엽니다", "‘출처를 알 수 없는 앱’ 설치를 허용합니다", "막히면 폰 설정에서 ‘보안 위험 자동 차단’을 잠시 끕니다", "앱을 열고 설정 화면의 네 가지를 모두 켭니다", "후드를 켜고 ‘클로드 연결’을 눌러 키를 넣습니다"].map(t => Object.assign(document.createElement("li"), {textContent: t}))); document.getElementById("ins-n").textContent = "설치한 뒤 예전 [MAP] 아이콘은 지워도 됩니다."; dlg.hidden = false; document.getElementById("apk-get").focus(); };
   more.addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; if(b.id === "apk-get"){ const a = Object.assign(document.createElement("a"), {href: "app/map.apk", download: "map.apk"}); document.body.append(a); a.click(); a.remove(); more.style.display = "none"; document.getElementById("ins-ok").focus(); } else dlg.hidden = true; keepGot(); });
-  const view = () => { if(NAT || DROID){ bt.hidden = DROID && got || document.getElementById("home").hidden; return; } bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
+  const view = () => { if(NAT || DROID){ bt.hidden = DROID && (got || inApp()) || document.getElementById("home").hidden; return; } bt.hidden = app.matches || navigator.standalone === true || has || document.getElementById("home").hidden; };
   const how = () => {
     if(/iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return ["아래쪽 공유 단추를 누릅니다", "‘홈 화면에 추가’를 누릅니다"];
     if(/SamsungBrowser/.test(ua)) return ["오른쪽 아래 메뉴(줄 세 개)를 누릅니다", "‘현재 페이지 추가’를 누릅니다", "‘홈 화면’을 고릅니다"];
