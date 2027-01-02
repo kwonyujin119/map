@@ -21,7 +21,7 @@ jobs:
         run: |
           cp -r android /tmp/t; python3 android/test/patch.py /tmp/t
           keytool -genkeypair -keystore /tmp/k.jks -storepass testtest -alias map -keyalg RSA -keysize 2048 -validity 30 -dname CN=TEST
-          ANDROID=/tmp/sdk KEY=/tmp/k.jks PASS=testtest VER=1 OUT=/tmp/o /tmp/t/build.sh
+          ANDROID=/tmp/sdk KEY=/tmp/k.jks PASS=testtest VER=2 OUT=/tmp/o /tmp/t/build.sh
       - name: 가상 폰에서 부르기
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH

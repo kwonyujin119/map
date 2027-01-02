@@ -71,7 +71,7 @@ public class EarService extends Service {
     private void call() {
         Intent go = new Intent(this, MainActivity.class).setAction("hood").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         boolean dark = !getSystemService(PowerManager.class).isInteractive() || getSystemService(KeyguardManager.class).isKeyguardLocked();
-        if (Settings.canDrawOverlays(this)) try { startActivity(go); if (!dark) return; } catch (RuntimeException ignored) { }
+        go.putExtra("over", !dark && !MainActivity.shown); if (Settings.canDrawOverlays(this)) try { startActivity(go); if (!dark) return; } catch (RuntimeException ignored) { }
         PendingIntent p = PendingIntent.getActivity(this, 4, go, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         getSystemService(NotificationManager.class).notify(2, new Notification.Builder(this, "call").setSmallIcon(R.drawable.ic_ear).setContentTitle("후드").setContentText("부르셨습니까? 눌러서 열기").setCategory(Notification.CATEGORY_CALL).setContentIntent(p).setFullScreenIntent(p, true).setAutoCancel(true).setTimeoutAfter(15000).build());
     }
