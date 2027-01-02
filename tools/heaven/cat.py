@@ -11,21 +11,21 @@ K=dict(fur=0,nose=1,ear=2,whisk=3,eye=9)
 def raw(c): return '#%02x%02x%02x'%tuple(int(round((12.92*x if x<=.0031308 else 1.055*x**(1/2.4)-.055)*255)) for x in c)
 F='#000000'
 def sm(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-_mk=[(0,-.0092),(0,-.0125),(.0002,-.0158),(.0020,-.0182),(.0048,-.0196),(.0080,-.0199),(.0108,-.0194),(.0126,-.0187)]
+_mk=[(0,-.0080),(0,-.0112),(.0003,-.0141),(.0022,-.0163),(.0050,-.0184),(.0082,-.0199),(.0114,-.0206),(.0140,-.0205)]
 MOUTH=[tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)) for a,b,c,d in zip(*[[A(x,float) for x in ([_mk[0]]+_mk+[_mk[-1]])[q:q+len(_mk)-1]] for q in range(4)]) for t in(0,.25,.5,.75)]+[_mk[-1]]
 def head(m,H,q,bone,nb):
     """머리는 따로 곱게 빚어 몸에 얹는다. H = 머리 가운데, q = 기울기"""
     s=S(.0045)
     s.ell((0,.006,-.010),(.0375,.034,.042),F,0).ell((0,.016,.012),(.028,.022,.024),F,0).ell((0,-.018,-.016),(.032,.026,.034),F,0)
     for k in(1,-1):
-        s.ell((k*.0225,-.009,.011),(.0220,.0220,.0235),F,0).ell((k*.0085,-.0165,.0395),(.0112,.0088,.0118),F,0).ell((k*.0185,.0200,.0240),(.0120,.0055,.0070),F,0)
-    s.cone((0,.011,.028),(0,-.0055,.0440),.0125,.0072,F,0).ell((0,-.0255,.0335),(.0095,.0065,.0095),F,0)
+        s.ell((k*.0225,-.009,.011),(.0220,.0220,.0235),F,0).ell((k*.0084,-.0142,.0405),(.0116,.0096,.0128),F,0).ell((k*.0180,.0172,.0236),(.0128,.0062,.0076),F,0)
+    s.cone((0,.011,.028),(0,-.0045,.0446),.0126,.0068,F,0).ell((0,-.0252,.0350),(.0100,.0068,.0098),F,0)
     def col(v,c):
         x,y,z=np.abs(v[:,0]),v[:,1],v[:,2]
         # 이마의 M 무늬, 뺨 줄, 콧잔등
         st=sm(.1,.75,np.sin(x*520+1.2+3*(y-.03)*40))*sm(.018,.030,y)*sm(-.045,-.005,z); ck=sm(.25,.85,np.sin((y+.4*z)*420+x*60))*sm(.026,.034,x)*sm(.012,-.004,y); bk=sm(.0,.7,np.sin(z*260))*sm(-.012,-.022,z)
         wh=np.clip(sm(-.006,-.016,y)*sm(.0,.02,z)+sm(.011,.004,x+.25*np.maximum(y,0))*sm(.022,.032,z)*sm(.034,.012,y),0,1); wh=np.maximum(wh,sm(-.022,-.032,y)*sm(-.02,.0,z))
-        ln=.35+.65*sm(.046,.010,z); ln=np.where(z>.042,np.maximum(.37,ln*.6),ln); ln*=1-.75*np.exp(-(((x-.0198)/.0135)**2+((y-.005)/.0125)**2))*(z>.01); ln=np.where((np.hypot(x,(y+.007))<.0085)&(z>.046),.02,ln); ln=ln+.35*sm(.03,.04,x)*sm(.0,-.02,y)
+        ln=.24+.76*sm(.040,-.004,z); ln=np.where(z>.042,np.maximum(.26,ln*.6),ln); ln=ln*(1-.35*sm(.010,.024,y)*(z>-.01)); ln*=1-.75*np.exp(-(((x-.0190)/.0122)**2+((y-.005)/.0125)**2))*(z>.01); ln=np.where((np.hypot(x,(y+.0062)*1.9)<.0062)&(z>.046),.02,ln); ln=ln+.35*sm(.03,.04,x)*sm(.0,-.02,y)
         # 입선 둘레는 털을 짧게 해서 선이 묻히지 않게 한다
         q=np.c_[x,y]; M=A(MOUTH); d=np.min([np.linalg.norm(q-(a+np.clip(((q-a)@(b-a))/((b-a)@(b-a)),0,1)[:,None]*(b-a)),axis=1) for a,b in zip(M[:-1],M[1:])],0); ln=np.where(z>.03,ln*sm(.0004,.0030,d),ln)
         return np.c_[np.clip(np.maximum(st,np.maximum(ck,bk)),0,1),wh,np.clip(ln,0,1)]
@@ -34,33 +34,33 @@ def head(m,H,q,bone,nb):
     # 목 쪽은 목뼈와 나눠 움직인다
     w=sm(-.052,-.018,P[:,2]+.35*(P[:,1]+.02)); m['JI']+=np.tile([bone,nb],(n,1)).ravel().tolist(); m['W']+=np.clip(w,0,1).round(4).tolist(); m['I']+=(A(h['I'])+o).tolist()
     # 코: 콧구멍과 인중까지 따로 곱게
-    s=S(.0009); s.ell((0,-.0058,.0502),(.0050,.0026,.0030),F,0)
-    for k in(1,-1): s.ell((k*.0034,-.0068,.0498),(.0026,.0023,.0030),F,0)
-    s.cone((0,-.0080,.0510),(0,-.0105,.0506),.0022,.0010,F,0)
-    def hole(g): x=np.abs(g[...,0]); return .0016*np.exp(-(((x-.0040)/.0011)**2+((g[...,1]+.0072)/.0008)**2))+.0008*np.exp(-((x/.0005)**2))*(g[...,1]<-.0062)
-    h=s.mesh(.00055,None,hole,blend=.002,wb=.01); P=A(h['P']).reshape(-1,3); x=np.abs(P[:,0]); dk=np.exp(-(((x-.0040)/.0013)**2+((P[:,1]+.0073)/.0010)**2)); add(m,T(P),A(h['I']).reshape(-1,3),'#ffffff',K['nose'],bone); m['C'][-3*len(P):]=np.c_[dk,0*dk,0*dk].round(4).ravel().tolist()
+    s=S(.0009); s.ell((0,-.0050,.0512),(.0055,.0019,.0032),F,0).cone((0,-.0052,.0520),(0,-.0086,.0522),.0031,.0014,F,0)
+    for k in(1,-1): s.ell((k*.0032,-.0061,.0513),(.0023,.0016,.0027),F,0)
+    s.cone((0,-.0080,.0520),(0,-.0105,.0516),.0018,.0009,F,0)
+    def hole(g): x=np.abs(g[...,0]); return .0016*np.exp(-(((x-.0039)/.0011)**2+((g[...,1]+.0066)/.0007)**2))+.0008*np.exp(-((x/.0005)**2))*(g[...,1]<-.0062)
+    h=s.mesh(.00055,None,hole,blend=.002,wb=.01); P=A(h['P']).reshape(-1,3); x=np.abs(P[:,0]); dk=np.exp(-(((x-.0040)/.0012)**2+((P[:,1]+.0068)/.0007)**2)); add(m,T(P),A(h['I']).reshape(-1,3),'#ffffff',K['nose'],bone); m['C'][-3*len(P):]=np.c_[dk,0*dk,0*dk].round(4).ravel().tolist()
     # 입선: 인중에서 양옆으로 내려가는 가는 선
     for k in(1,-1):
         pts=[]
         for a,b in MOUTH:
             d2=(face[:,0]-k*a)**2+(face[:,1]-b)**2; w=np.exp(-d2/(2*.0011**2)); pts.append(A([k*a,b,(w@face[:,2])/w.sum()+.00035]))
-        V,f=tube(pts,[.00042*min(1,.45+i/6,(len(pts)-i)/9) for i in range(len(pts))],5); add(m,T(V),f,'#ffffff',K['nose'],bone); m['C'][-3*len(V):]=np.tile([.62,0,0],(len(V),1)).ravel().tolist()
+        V,f=tube(pts,[.00036*min(1,.55+i/6,(len(pts)-i)/16) for i in range(len(pts))],5); add(m,T(V),f,'#ffffff',K['nose'],bone); m['C'][-3*len(V):]=np.tile([.62,0,0],(len(V),1)).ravel().tolist()
     # 눈알: 반구를 촘촘한 격자로
     for k in(1,-1):
-        c=A([k*.0198,.0050,.0248]);d=A([k*.34,.03,1.]);d/=np.linalg.norm(d);u=np.cross(Y,d);u/=np.linalg.norm(u);v=np.cross(d,u);V=[];D=[]
+        c=A([k*.0190,.0050,.0262]);d=A([k*.34,.03,1.]);d/=np.linalg.norm(d);u=np.cross(Y,d);u/=np.linalg.norm(u);v=np.cross(d,u);V=[];D=[]
         nu,nv=40,15
         for i in range(nu):
-            for j in range(nv): a=2*np.pi*i/nu;b=j/(nv-1)*1.25; l=A([np.sin(b)*np.cos(a),np.sin(b)*np.sin(a),np.cos(b)]); bul=1+.05*max(0,1-(b/.7)**2); V.append(c+.0134*bul*(l[0]*u+l[1]*v+l[2]*d)); D.append(l*.5+.5)
+            for j in range(nv): a=2*np.pi*i/nu;b=j/(nv-1)*1.25; l=A([np.sin(b)*np.cos(a),np.sin(b)*np.sin(a),np.cos(b)]); bul=1+.05*max(0,1-(b/.7)**2); V.append(c+.0118*bul*(l[0]*u+l[1]*v+l[2]*d)); D.append(l*.5+.5)
         f=[[x[0],x[2],x[1]] for x in grid(nu,nv,True)]; add(m,T(V),f,'#ffffff',K['eye'],bone); m['C'][-3*len(V):]=A(D).round(5).ravel().tolist()
     # 귀: 앞으로 살짝 말린 얇은 판. 안쪽은 분홍 살
     for k in(1,-1):
-        b0=A([k*.0265,.0265,-.004]);up=A([k*.42,1.,-.05]);up/=np.linalg.norm(up);ac=A([k*.80,-.30,-.42]);ac-=up*(ac@up);ac/=np.linalg.norm(ac);fw=np.cross(ac,up)*k*-1; fw=fw if fw[2]>0 else -fw
+        b0=A([k*.0265,.0265,-.004]);up=A([k*.52,1.,-.05]);up/=np.linalg.norm(up);ac=A([k*.80,-.30,-.42]);ac-=up*(ac@up);ac/=np.linalg.norm(ac);fw=np.cross(ac,up)*k*-1; fw=fw if fw[2]>0 else -fw
         nu,nv=17,15
         for side in(0,1):
             V=[];C=[]
             for i in range(nu):
                 for j in range(nv):
-                    a=i/(nu-1)*2-1;t=j/(nv-1); wd=.0212*(1-t**1.7)**.8+.0006; curl=(a*a)*.0135*(1-.55*t)-.006*t*t; V.append(b0+up*(.049*t-.010-.004*a*a*(1-t))+ac*a*wd+fw*(curl-(.0011 if side==0 else 0)*(1-abs(a)**4)))
+                    a=i/(nu-1)*2-1;t=j/(nv-1); wd=.0232*(1-t**1.9)**.85+.0006; curl=(a*a)*.0135*(1-.55*t)-.006*t*t; V.append(b0+up*(.0430*t-.010-.004*a*a*(1-t))+ac*a*wd+fw*(curl-(.0011 if side==0 else 0)*(1-abs(a)**4)))
                     C.append([.25+.5*sm(.6,1,t),0.,.55*(1-.5*t)] if side==0 else [sm(.55,1,abs(a)),0.,.5*max(sm(.62,.95,abs(a)),sm(.86,1,t))])
             f=grid(nu,nv); nrm=np.cross(V[nv]-V[0],V[1]-V[0]); 
             e=np.cross(V[(nu//2+1)*nv+5]-V[(nu//2)*nv+5],V[(nu//2)*nv+6]-V[(nu//2)*nv+5]); front=(e@fw)>0
@@ -69,10 +69,10 @@ def head(m,H,q,bone,nb):
     # 귓속에서 바깥으로 뻗는 흰 잔털
     rt=np.random.default_rng(7)
     for k in(1,-1):
-        for i in range(34):
-            u=rt.random(); p=A([k*(.0165+.012*u+.002*rt.normal()),.0265+.013*rt.random()*(1-.4*u),.0045-.004*u]); d=A([k*(.15+.75*u)+rt.normal()*.10,1.,.25+.25*rt.random()]); d/=np.linalg.norm(d); L=.013+.010*rt.random(); pts=[p]
+        for i in range(64):
+            u=rt.random(); p=A([k*(.0165+.012*u+.002*rt.normal()),.0265+.013*rt.random()*(1-.4*u),.0045-.004*u]); d=A([k*(.15+.75*u)+rt.normal()*.10,1.,.25+.25*rt.random()]); d/=np.linalg.norm(d); L=.008+.010*rt.random(); pts=[p]
             for j in range(3): d=d+A([k*.05,-.02,-.05]); d/=np.linalg.norm(d); pts.append(pts[-1]+d*L/3)
-            V,f=tube(pts,[.00034,.00030,.00020,.00005],3); add(m,T(V),f,'#ffffff',K['whisk'],bone)
+            V,f=tube(pts,[.00022,.00020,.00014,.00004],3); add(m,T(V),f,'#ffffff',K['whisk'],bone)
     # 수염과 눈썹 털
     rg=np.random.default_rng(3)
     for k in(1,-1):
