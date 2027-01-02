@@ -8,6 +8,29 @@ play(){ adb shell "cp /data/local/tmp/$1.raw $D/a.raw; chmod 666 $D/a.raw; touch
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb push hood.raw say.raw /data/local/tmp/ >/dev/null
 adb shell "pm grant $P android.permission.RECORD_AUDIO; pm grant $P android.permission.POST_NOTIFICATIONS; appops set $P SYSTEM_ALERT_WINDOW allow; am start -n $P/.MainActivity"; sleep 12; shot setup
 adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look; adb logcat -d -s MAPT | tail -25; ok '조용할 때 저절로 안 불림' "$(adb logcat -d -s MAPT | grep -c CALL)" 0
+# 후드의 손: 웹에서 시킨 일을 폰이 실제로 하는지 본다
+act(){ echo "$1 $2 => $(node eval.js "(async()=>{const k=await new Promise(r=>{const o=window.__mapKey;window.__mapKey=x=>{o?.(x);r(x)};MapNative.hello()});const d=window.__mapDid,id=9e6+Math.floor(performance.now());MapNative.busy(k,true);return await new Promise(r=>{window.__mapDid=(i,t)=>{if(i!==id)return d?.(i,t);window.__mapDid=d;r(t)};MapNative.run(${3:-k},id,'$1',JSON.stringify($2));setTimeout(()=>r('답 없음'),${4:-9000})})})()" | cut -c1-900)"; }
+top(){ adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r'; }; has(){ if echo "$2" | grep -qE "$3"; then echo "통과 $1"; else echo "실패 $1: $(echo "$2" | cut -c1-500)"; fail=1; fi; }; lacks(){ if echo "$2" | grep -qE "$3"; then echo "실패 $1: $2"; fail=1; else echo "통과 $1"; fi; }
+back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
+adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null
+node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),MapNative.version()"
+adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; cmd notification post -t 은행 T1 '인증번호 482913 입니다'"; sleep 3
+has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
+has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
+R="$(act notifications '{}')"; has "알림 읽기" "$R" "인증번호"; lacks "인증번호 가림" "$R" 482913
+has "사진기" "$(act open_app '{name:"사진기"}')" "열었습니다"; sleep 4; has "사진기가 앞에" "$(top)" "[Cc]amera"; back
+has "유튜브" "$(act open_app '{name:"유튜브"}'; sleep 4; top)" "youtube|찾지 못했습니다"; back
+has "크롬 검색" "$(act open_web '{where:"google",q:"소방"}'; sleep 5; top)" "chrome|irefox|rowser"; back
+has "갤러리" "$(act open_app '{name:"갤러리"}'; sleep 4; top)" "photos|gallery|찾지 못했습니다"; back
+has "전화는 번호만" "$(act call '{to:"01012345678"}'; sleep 3; top)" "dialer"; lacks "걸지 않음" "$(adb shell dumpsys telecom | grep -c 'state=DIALING')" "^[1-9]"; back
+has "문자 초안" "$(act message '{to:"01012345678",text:"시험"}'; sleep 3; top)" "messaging|찾지|없습니다"; back
+has "음량" "$(act device '{action:"volume_set",value:40}')" "40퍼센트"
+has "타이머" "$(act timer '{seconds:600,label:"시험"}')" "시작했습니다"; back
+has "일정 읽기" "$(act calendar_read '{days:1}')" "ok"
+has "설정 앱은 막음" "$(adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; act screen_read '{}')" "읽거나 누르지 않습니다"; back
+adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact >/dev/null; sleep 5; R="$(act screen_read '{}')"; has "화면 읽기" "$R" "screen"; echo "$R"; shot read
+SV=$(echo "$R" | grep -oE '[0-9]+ (단추|목록|켜짐|꺼짐) (Save|저장)' | head -1 | cut -d' ' -f1); if [ -n "$SV" ]; then (act screen_act "{action:'tap',id:$SV}" k 29000 > /tmp/ask) & sleep 4; shot ask; wait $!; has "되돌릴 수 없는 단추는 확인" "$(cat /tmp/ask)" "취소했거나 답하지"; else echo "저장 단추를 못 찾음"; fi
+back; node eval.js "MapNative.stop()" >/dev/null
 adb shell "locksettings set-pin 1234; input keyevent KEYCODE_SLEEP"; sleep 8; ok "화면 꺼짐" "$(wake)" Asleep; adb logcat -c
 adb shell dumpsys window | grep -oE "isKeyguardShowing=[a-z]*|KeyguardServiceDelegate|showing=[a-z]*|mKeyguardOccluded=[a-z]*|occluded=[a-z]*" | sort | uniq -c
 adb logcat -c; sleep 10; ok "가만히 있을 때 안 켜짐" "$(wake)" Asleep; play say; sleep 12; ok "다른 말에는 안 켜짐" "$(wake)" Asleep
