@@ -5,6 +5,8 @@ wake(){ adb shell dumpsys power | grep -o 'mWakefulness=[A-Za-z]*' | cut -d= -f2
 look(){ adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null; node eval.js "JSON.stringify({ready:document.readyState,nat:typeof MapNative,st:(({on,ready,wake})=>({on,ready,wake}))(document.querySelector('.ci.jv')?._j?.state()??{}),chip:document.querySelector('.rs')?.textContent,log:document.querySelector('.radio')?.textContent,inst:document.getElementById('inst')?.textContent,home:!document.getElementById('home').hidden,vis:document.visibilityState,audio:navigator.userActivation?.hasBeenActive})"; }
 shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 360x -quality 60 /tmp/s.jpg; echo "그림 $1 $(base64 -w0 /tmp/s.jpg)"; }
 play(){ adb shell "cp /data/local/tmp/$1.raw $D/a.raw; chmod 666 $D/a.raw; touch $D/go; chmod 666 $D/go"; }
+# 막 켜진 가상 폰은 1~2분 동안 몹시 바쁘다. 그때 띄우면 첫 화면을 그리다 멈추므로 차분해질 때까지(최대 3분) 기다린다
+for i in $(seq 36); do [ "$(adb shell cat /proc/loadavg | cut -d. -f1)" -lt 3 ] && break; sleep 5; done; echo "기다린 시간 $((i*5))초, 부하 $(adb shell cat /proc/loadavg)"
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb push hood.raw say.raw /data/local/tmp/ >/dev/null
 # 그래픽 칩이 없는 가상 폰은 3D 를 CPU 로 그려 기계 전체가 멈추곤 한다. 움직임 줄이기를 켜서 앱의 손과 귀만 시험한다
 adb shell "settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0"
@@ -12,7 +14,7 @@ adb shell "pm grant $P android.permission.RECORD_AUDIO; pm grant $P android.perm
 adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look; adb logcat -d -s MAPT | tail -25; ok '조용할 때 저절로 안 불림' "$(adb logcat -d -s MAPT | grep -c CALL)" 0
 # 후드의 손: 웹에서 시킨 일을 폰이 실제로 하는지 본다
 act(){ echo "$1 $2 => $(node eval.js "(async()=>{const k=await new Promise(r=>{const o=window.__mapKey;window.__mapKey=x=>{o?.(x);r(x)};MapNative.hello()});const d=window.__mapDid,id=9e6+Math.floor(performance.now());MapNative.busy(k,true);return await new Promise(r=>{window.__mapDid=(i,t)=>{if(i!==id)return d?.(i,t);window.__mapDid=d;r(t)};MapNative.run(${3:-k},id,'$1',JSON.stringify($2));setTimeout(()=>r('답 없음'),${4:-9000})})})()" | cut -c1-900)"; }
-top(){ adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r'; }; has(){ if echo "$2" | grep -qE "$3"; then echo "통과 $1"; else echo "실패 $1: $(echo "$2" | cut -c1-500)"; fail=1; fi; }; lacks(){ if echo "$2" | grep -qE "$3"; then echo "실패 $1: $2"; fail=1; else echo "통과 $1"; fi; }
+top(){ adb shell "dumpsys window | grep -m1 mCurrentFocus; dumpsys activity activities | grep -m1 topResumedActivity" | tr -d '\r' | tr '\n' ' '; }; has(){ if echo "$2" | grep -qE "$3"; then echo "통과 $1"; else echo "실패 $1: $(echo "$2" | cut -c1-500)"; fail=1; fi; }; lacks(){ if echo "$2" | grep -qE "$3"; then echo "실패 $1: $2"; fail=1; else echo "통과 $1"; fi; }
 # 시킨 뒤 그 앱이 앞에 나올 때까지 20초까지 본다(느린 가상 폰에서도 정말 열렸는지 가린다)
 opens(){ local R T="" t0=$SECONDS; R="$(act "$2" "$3")"; while [ $((SECONDS-t0)) -lt 20 ]; do T="$(top)"; echo "$T" | grep -qE "$4" && break; echo "$R" | grep -qE "찾지 못했습니다|없습니다" && break; sleep 1; done; has "$1 $((SECONDS-t0))초" "$T $(echo "$R" | grep -oE '찾지 못했습니다|앱이 폰에 없습니다')" "$4|찾지|없습니다"; }
 back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
