@@ -6,6 +6,8 @@ look(){ adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell p
 shot(){ adb exec-out screencap -p > /tmp/s.png; convert /tmp/s.png -resize 360x -quality 60 /tmp/s.jpg; echo "그림 $1 $(base64 -w0 /tmp/s.jpg)"; }
 play(){ adb shell "cp /data/local/tmp/$1.raw $D/a.raw; chmod 666 $D/a.raw; touch $D/go; chmod 666 $D/go"; }
 adb root; sleep 3; adb wait-for-device; adb install -r "$1"; adb push hood.raw say.raw /data/local/tmp/ >/dev/null
+# 그래픽 칩이 없는 가상 폰은 3D 를 CPU 로 그려 기계 전체가 멈추곤 한다. 움직임 줄이기를 켜서 앱의 손과 귀만 시험한다
+adb shell "settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0"
 adb shell "pm grant $P android.permission.RECORD_AUDIO; pm grant $P android.permission.POST_NOTIFICATIONS; appops set $P SYSTEM_ALERT_WINDOW allow; am start -n $P/.MainActivity"; sleep 12; shot setup
 adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; am start -n $P/.MainActivity"; sleep 4; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am start -n $P/.MainActivity; sleep 25; shot open; look; adb logcat -d -s MAPT | tail -25; ok '조용할 때 저절로 안 불림' "$(adb logcat -d -s MAPT | grep -c CALL)" 0
 # 후드의 손: 웹에서 시킨 일을 폰이 실제로 하는지 본다
@@ -16,10 +18,8 @@ opens(){ local R T="" t0=$SECONDS; R="$(act "$2" "$3")"; while [ $((SECONDS-t0))
 back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
 adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null
 node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),MapNative.version()"
-# 그래픽 칩이 없는 가상 폰은 3D 를 CPU 로 그려 기계 전체가 멈추곤 한다. 손 시험 동안에는 움직임 줄이기를 켜고, 멈춘 기록(앱 주 스레드)을 남겨 앱 탓인지 본다
-anr(){ adb shell "uptime; top -b -n1 -m6 -o %CPU,ARGS | tail -7; for f in \$(ls /data/anr 2>/dev/null | tail -4); do echo \"== \$f\"; grep -m1 -E 'Subject|Cmd line' /data/anr/\$f; grep -m1 -A14 '^\"main\"' /data/anr/\$f; done" | cut -c1-200 | sed "s/^/멈춤($1) /"; }
-anr 처음; adb shell "settings put global hide_error_dialogs 1; settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; rm -f /data/anr/*; am force-stop $P; am start -n $P/.MainActivity" >/dev/null; sleep 20
-adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null; node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),matchMedia('(prefers-reduced-motion: reduce)').matches"
+# 멈춘 기록(앱 주 스레드)을 남겨 앱 탓인지 기계 탓인지 본다
+anr(){ adb shell "uptime; pidof $P; for f in \$(ls /data/anr 2>/dev/null | tail -2); do grep -m1 Subject /data/anr/\$f; sed -n '/^\"main\"/,/^\$/p' /data/anr/\$f | head -45; done; logcat -d -b events | grep -E 'am_(anr|kill|proc_died|crash).*$P' | tail -5" | cut -c1-230 | sed "s/^/멈춤($1) /"; }; anr 처음
 adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; "; adb shell "su shell cmd notification post -t 은행 T1 '인증번호 482913 입니다'; su shell cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 4; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|android.title|flags=" | head -12 | cut -c1-240
 has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
 has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
