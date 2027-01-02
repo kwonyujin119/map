@@ -1,6 +1,6 @@
 // 사람 · 동물 · 로봇 · 탈것을 줄이고 그늘(AO)을 구워 한 파일(actors.bin, gzip)로 묶는다
 import {MeshoptSimplifier as MS,MeshoptEncoder as ME} from 'meshoptimizer';import * as THREE from 'three';import {MeshBVH} from 'three-mesh-bvh';import fs from 'fs';import zlib from 'zlib';
-await MS.ready;await ME.ready;const TG={uni:12000,god1:7000,god2:8000,god3:7000,god4:7000,che1:9000,che2:9000};
+await MS.ready;await ME.ready;const TG={uni:12000,god1:7000,god2:8000,god3:7000,god4:7000,che1:9000,che2:9000,cat:16000,cats:60000};
 const all={};for(const n of Object.keys(TG)){const r=JSON.parse(fs.readFileSync(`../ppl/raw/${n}.json`));
  const P=new Float32Array(r.P),nv=P.length/3,at=new Float32Array(nv*4);for(let i=0;i<nv;i++){at[i*4]=Math.sqrt(r.C[i*3]);at[i*4+1]=Math.sqrt(r.C[i*3+1]);at[i*4+2]=Math.sqrt(r.C[i*3+2]);at[i*4+3]=r.R[i]*.2}
  const [o,err]=MS.simplifyWithAttributes(new Uint32Array(r.I),P,3,at,4,[.35,.35,.35,.5],null,Math.min(TG[n]*3,r.I.length),.05,[]);const g0=new THREE.BufferGeometry();g0.setAttribute('position',new THREE.BufferAttribute(P,3));g0.setIndex(r.I);g0.computeVertexNormals();const N0=g0.attributes.normal.array;

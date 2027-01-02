@@ -1106,7 +1106,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   new MutationObserver(go).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); addEventListener("online", go); go();
 })();
 
-// V. Utopia · 천상세계 홈 배경: 처음 고를 때만 3D 장면(vendor/)을 내려받는다. 다른 버전에는 부하가 없다. 다른 버전으로 넘어간 지 20초가 지나면 장면을 치워 그래픽 기억 공간을 돌려준다.
+// V. Utopia · 천상세계 홈 배경: 처음 고를 때만 3D 장면(vendor/)을 내려받는다. 다른 버전에는 부하가 없다. 다른 버전으로 넘어간 지 20초가 지나면 장면과 받아 둔 영상을 치워 기억 공간을 돌려준다.
 // parts = 영상 편 수(유토피아는 시간대 네 편, 천상세계는 네 곳을 한 바퀴 도는 한 편)
 [{K: "utopia", NM: "유토피아", lib: "utopia2", parts: 4, tint: "#6f93b4"}, {K: "heaven", NM: "천상세계", lib: "heaven", parts: 1, tint: "#d9c6dc"}].forEach(({K, NM, lib, parts, tint}) => {
   const root = document.documentElement, cv = $(K + "-bg"), hero = $("hero"); let U = null, st = "", run = false, lt = 0, q = 1, slow = 0, fast = 0, ups = 2, dn = null, b0 = null, lost = false, no = 0, busy = Promise.resolve();
@@ -1133,10 +1133,10 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
     v.addEventListener("error", () => { if(!v._u) return; if(v === film){ v.classList.remove("on"); fs = hq ? "" : "bad"; } else ns = "no"; if(hq){ hq = false; roll(); } }); }); addEventListener("online", roll);
   // no = 만들기 차례. 만드는 중에 그래픽이 끊기면 번호가 바뀌어 낡은 장면은 스스로 버려진다
   const make = () => { if(st) return; st = "load"; lockToast(`${NM}로 가는 중…`); const me = ++no, was = busy; busy = Promise.race([was, new Promise(f => setTimeout(f, 4000))]).then(() => build(me)); };
-  const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import(`./vendor/${lib}.js`); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); await u.ready(); if(old()){ u.dispose(); return; } U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? NM + "는 인터넷에 한 번 연결해야 열립니다" : `이 기기에서는 ${NM}를 그리지 못했습니다`); } };
-  let rest = 0; const tidy = () => { clearTimeout(rest); rest = 0; if(U && root.dataset.ver !== K) rest = setTimeout(() => { rest = 0; if(!U || root.dataset.ver === K) return; no++; U.dispose(); U = null; st = ""; }, 20000); };
+  const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import(`./vendor/${lib}.js`); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); const full = await u.ready(); if(old()){ u.dispose(); return; } if(full === false){ u.dispose(); st = ""; start(); return; } if(reduce && parts < 2) u.story(13); U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? NM + "는 인터넷에 한 번 연결해야 열립니다" : `이 기기에서는 ${NM}를 그리지 못했습니다`); } };
+  let rest = 0; const tidy = () => { clearTimeout(rest); rest = 0; if((U || fs) && root.dataset.ver !== K) rest = setTimeout(() => { rest = 0; if(root.dataset.ver === K) return; gen++; films.forEach(empty); fs = ns = ""; if(!U) return; no++; U.dispose(); U = null; st = ""; cv.width = cv.height = 1; }, 20000); };
   const start = () => { tidy(); still(); roll(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
-  addEventListener("resize", () => { still(); roll(); if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
+  let rz = 0; addEventListener("resize", () => { still(); roll(); clearTimeout(rz); rz = setTimeout(() => { if(U){ U.size(); if(reduce && on()) U.frame(.03); } }, 150); });
   addEventListener("pointermove", e => { if(U && on() && !reduce) U.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   addEventListener("deviceorientation", e => { if(!U || !on() || reduce || e.gamma == null || !matchMedia("(hover: none)").matches) return; if(b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .01; U.look(e.gamma / 28, (e.beta - b0) / 24); }, {passive: true});
   hero.addEventListener("pointerdown", e => { dn = e.target.closest(".ci,a,button") ? null : [e.clientX, e.clientY]; }, true);
@@ -1399,7 +1399,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragC
     if(/^(그만|종료|꺼|해제|해산|흩어|취소|됐어|사라져|잘가)/.test(s)) return {act: "off"};
     if(/^(홈|메인|처음|돌아가|뒤로)/.test(s)) return {act: "home"};
     if(/^(화면)?(잠가|잠궈|잠금|잠그)/.test(s) && !/(해제|풀)/.test(s)) return {act: "lock"};
-    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|유토피아|미래도시|천상|천국|하늘나라|파이어(?!데이터)|universe|cyber|utopia|heaven)/.test(s)){ if(/천상|천국|하늘나라|heaven/.test(s)) return {ver: "heaven"}; if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/유토피아|미래도시|utopia/.test(s)) return {ver: "utopia"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
+    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|유토피아|미래도시|천상세계|파이어(?!데이터)|universe|cyber|utopia|heaven)/.test(s) || /^(천상|천국|하늘나라)((으로|로)?(바꿔|변경|전환|이동|가|켜|띄워|보여|열어)(해)?(자|줘|주세요|줄래)?|으로|로)?요?$/.test(s)){ if(/천상|천국|하늘나라|heaven/.test(s)) return {ver: "heaven"}; if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/유토피아|미래도시|utopia/.test(s)) return {ver: "utopia"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
     { const p = quickly(raw, s); if(p) return p; }
     const bare = s.replace(TAIL, "") || s; for(const k in ONE) if(ONE[k].includes(bare)) return {i: api.items.findIndex(it => it.big && it.label[0] === k)};
     if(/몇시|시간알려|시각/.test(s)) return {act: "time"}; if(/고마|고맙|감사|수고/.test(s)) return {act: "thanks"}; if(/^(안녕|반가)/.test(s)) return {act: "hello"}; if(/도움말|뭐할수|뭘할수|무엇을할수|명령어/.test(s)) return {act: "help"};
