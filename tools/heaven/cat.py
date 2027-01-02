@@ -11,7 +11,7 @@ K=dict(fur=0,nose=1,ear=2,whisk=3,eye=9)
 def raw(c): return '#%02x%02x%02x'%tuple(int(round((12.92*x if x<=.0031308 else 1.055*x**(1/2.4)-.055)*255)) for x in c)
 F='#000000'
 def sm(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-_mk=[(0,-.0092),(0,-.0125),(.0002,-.0158),(.0020,-.0182),(.0050,-.0195),(.0082,-.0191),(.0108,-.0175),(.0120,-.0163)]
+_mk=[(0,-.0092),(0,-.0125),(.0002,-.0158),(.0020,-.0182),(.0048,-.0196),(.0080,-.0199),(.0108,-.0194),(.0126,-.0187)]
 MOUTH=[tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)) for a,b,c,d in zip(*[[A(x,float) for x in ([_mk[0]]+_mk+[_mk[-1]])[q:q+len(_mk)-1]] for q in range(4)]) for t in(0,.25,.5,.75)]+[_mk[-1]]
 def head(m,H,q,bone,nb):
     """머리는 따로 곱게 빚어 몸에 얹는다. H = 머리 가운데, q = 기울기"""
@@ -25,7 +25,7 @@ def head(m,H,q,bone,nb):
         # 이마의 M 무늬, 뺨 줄, 콧잔등
         st=sm(.1,.75,np.sin(x*520+1.2+3*(y-.03)*40))*sm(.018,.030,y)*sm(-.045,-.005,z); ck=sm(.25,.85,np.sin((y+.4*z)*420+x*60))*sm(.026,.034,x)*sm(.012,-.004,y); bk=sm(.0,.7,np.sin(z*260))*sm(-.012,-.022,z)
         wh=np.clip(sm(-.006,-.016,y)*sm(.0,.02,z)+sm(.011,.004,x+.25*np.maximum(y,0))*sm(.022,.032,z)*sm(.034,.012,y),0,1); wh=np.maximum(wh,sm(-.022,-.032,y)*sm(-.02,.0,z))
-        ln=.35+.65*sm(.046,.010,z); ln=np.where(z>.042,np.maximum(.24,ln*.6),ln); ln*=1-.75*np.exp(-(((x-.0198)/.0135)**2+((y-.005)/.0125)**2))*(z>.01); ln=np.where((np.hypot(x,(y+.007))<.0085)&(z>.046),.02,ln); ln=ln+.35*sm(.03,.04,x)*sm(.0,-.02,y)
+        ln=.35+.65*sm(.046,.010,z); ln=np.where(z>.042,np.maximum(.37,ln*.6),ln); ln*=1-.75*np.exp(-(((x-.0198)/.0135)**2+((y-.005)/.0125)**2))*(z>.01); ln=np.where((np.hypot(x,(y+.007))<.0085)&(z>.046),.02,ln); ln=ln+.35*sm(.03,.04,x)*sm(.0,-.02,y)
         # 입선 둘레는 털을 짧게 해서 선이 묻히지 않게 한다
         q=np.c_[x,y]; M=A(MOUTH); d=np.min([np.linalg.norm(q-(a+np.clip(((q-a)@(b-a))/((b-a)@(b-a)),0,1)[:,None]*(b-a)),axis=1) for a,b in zip(M[:-1],M[1:])],0); ln=np.where(z>.03,ln*sm(.0004,.0030,d),ln)
         return np.c_[np.clip(np.maximum(st,np.maximum(ck,bk)),0,1),wh,np.clip(ln,0,1)]
@@ -60,7 +60,7 @@ def head(m,H,q,bone,nb):
             V=[];C=[]
             for i in range(nu):
                 for j in range(nv):
-                    a=i/(nu-1)*2-1;t=j/(nv-1); wd=.0195*(1-t**1.7)**.8+.0006; curl=(a*a)*.0135*(1-.55*t)-.006*t*t; V.append(b0+up*(.043*t-.010-.004*a*a*(1-t))+ac*a*wd+fw*(curl-(.0011 if side==0 else 0)*(1-abs(a)**4)))
+                    a=i/(nu-1)*2-1;t=j/(nv-1); wd=.0212*(1-t**1.7)**.8+.0006; curl=(a*a)*.0135*(1-.55*t)-.006*t*t; V.append(b0+up*(.049*t-.010-.004*a*a*(1-t))+ac*a*wd+fw*(curl-(.0011 if side==0 else 0)*(1-abs(a)**4)))
                     C.append([.25+.5*sm(.6,1,t),0.,.55*(1-.5*t)] if side==0 else [sm(.55,1,abs(a)),0.,.5*max(sm(.62,.95,abs(a)),sm(.86,1,t))])
             f=grid(nu,nv); nrm=np.cross(V[nv]-V[0],V[1]-V[0]); 
             e=np.cross(V[(nu//2+1)*nv+5]-V[(nu//2)*nv+5],V[(nu//2)*nv+6]-V[(nu//2)*nv+5]); front=(e@fw)>0
