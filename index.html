@@ -90,18 +90,19 @@ html[data-sec="F"] #orbit-bg,html[data-sec="P"] #orbit-bg{opacity:.55}
 #fire-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:#0a0302}
 html[data-ver="fire"][data-sec="home"] #fire-bg{opacity:1}
 /* V. Utopia: 캐릭터 없이 2500년 미래도시만. 그리기 전에는 하늘과 들판 색만 보인다 */
-#utopia-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(#7fb4e2,#b9d8ec 40%,#cfe0e6 52%,#5d7f45 62%,#66792f)}
-html[data-ver="utopia"][data-sec="home"] #utopia-bg{opacity:1}
-.utopia-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
-html[data-ver="utopia"][data-sec="home"] .utopia-film.on{opacity:1}
-html[data-ver="utopia"][data-sec="home"] .veil{display:none}
-html[data-ver="utopia"] #home .hero{background:none;box-shadow:none}
+#utopia-bg,#heaven-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(#7fb4e2,#b9d8ec 40%,#cfe0e6 52%,#5d7f45 62%,#66792f)}
+#heaven-bg{background:linear-gradient(#8fa0cf,#f2d3d8 60%,#d9c6dc)}
+html[data-ver="utopia"][data-sec="home"] #utopia-bg,html[data-ver="heaven"][data-sec="home"] #heaven-bg{opacity:1}
+.utopia-film,.heaven-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
+html[data-ver="utopia"][data-sec="home"] .utopia-film.on,html[data-ver="heaven"][data-sec="home"] .heaven-film.on{opacity:1}
+html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] .veil{display:none}
+html:is([data-ver="utopia"],[data-ver="heaven"]) #home .hero{background:none;box-shadow:none}
 /* 배경이 쉬지 않고 바뀌므로 흐림과 반짝임을 끈다(화면을 매번 다시 섞지 않게) */
-html[data-ver="utopia"][data-sec="home"] :is(.lg,.glass,.navbar,.fab-btn){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-ver="utopia"][data-sec="home"] .cloud .ci.big::after,html[data-ver="utopia"][data-sec="home"] .cloud .rim i,html[data-ver="utopia"][data-sec="home"] .sb::before{animation:none;will-change:auto}
-html[data-ver="utopia"][data-sec="home"] .cloud .ci.big::after{opacity:.5}
-html[data-ver="utopia"] #cloud .ci{background-color:rgba(7,24,46,.66);text-shadow:0 1px 3px #000a}
-html[data-ver="utopia"] .hero :is(.bg,.char,.stage,.ring,.aura,.embers,#rig,#holo,#holo-b,.sweep){display:none!important}
+html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] :is(.lg,.glass,.navbar,.fab-btn){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] .cloud .ci.big::after,html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] .cloud .rim i,html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] .sb::before{animation:none;will-change:auto}
+html:is([data-ver="utopia"],[data-ver="heaven"])[data-sec="home"] .cloud .ci.big::after{opacity:.5}
+html:is([data-ver="utopia"],[data-ver="heaven"]) #cloud .ci{background-color:rgba(7,24,46,.66);text-shadow:0 1px 3px #000a}
+html:is([data-ver="utopia"],[data-ver="heaven"]) .hero :is(.bg,.char,.stage,.ring,.aura,.embers,#rig,#holo,#holo-b,.sweep){display:none!important}
 /* V. Cyber: 47 AI + 사이버펑크 가상공간(코드로 그림) */
 #cyber-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:#05010f}
 html[data-ver="cyber"][data-sec="home"] #cyber-bg{opacity:1}
@@ -437,7 +438,7 @@ canvas.think{display:block;width:72px;height:28px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><canvas id="fire-bg" aria-hidden="true"></canvas><canvas id="cyber-bg" aria-hidden="true"></canvas><canvas id="utopia-bg" aria-hidden="true"></canvas><video class="utopia-film" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture disableremoteplayback></video><video class="utopia-film" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture disableremoteplayback></video><div class="veil" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><canvas id="fire-bg" aria-hidden="true"></canvas><canvas id="cyber-bg" aria-hidden="true"></canvas><canvas id="utopia-bg" aria-hidden="true"></canvas><video class="utopia-film" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture disableremoteplayback></video><video class="utopia-film" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture disableremoteplayback></video><canvas id="heaven-bg" aria-hidden="true"></canvas><video class="heaven-film" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture disableremoteplayback></video><div class="veil" aria-hidden="true"></div>
 <div class="page">
 <div class="lockdlg" id="lockdlg" role="dialog" aria-modal="true" aria-labelledby="lock-t" hidden>
   <form class="glass" id="lock-form" autocomplete="off">
@@ -970,7 +971,7 @@ const PC_OK = "showDirectoryPicker" in window && "Worker" in window && matchMedi
 const homeCloud = iconCloud($("cloud"), [
   ...[["P", "presentation", "var(--fire2)", "Presentation"], ["A", "message-chatbot", "var(--vio)", "Claude Agent AI"], ["R", "books", "var(--ok)", "Reference"], ["I", "gauge", "var(--run)", "ICTC DashBoard"], ["F", "flame", "var(--fire)", "Fire Data"]].map(([k, ic, c, l]) => ({href: "#" + k, html: `${ICONS[ic]}<b>${k}</b>`, label: `${k} · ${l}`, c, big: 1})),
   // 버전 아이콘(끼워 넣는 자리는 구 둘레에 서로 가장 멀리 벌어지게 고른 값): 그 버전의 전체 화면을 줄인 그림. 누르면 그 버전으로 바뀐다
-  ...MIX.flatMap((it, n) => { const v = {1: ["space", "유니버스 버전", "#9a8cff"], 7: ["fire", "파이어 버전", "#ff8a2a"], 11: ["cyber", "사이버 버전", "#2fe6ff"], 18: ["utopia", "유토피아 버전", "#7be08a"]}[n]; return v ? [{ver: v[0], cls: "vw", c: v[2], label: v[1], html: `<img src="assets/ver/${v[0]}.webp" alt="" width="54" height="96" decoding="async" draggable="false">`}, it] : [it]; }), ...(PC_OK ? [{pc: 1, cls: "pc", c: "#47d1ff", label: "내 컴퓨터 찾기", html: ICONS.search}] : []), {act: 1, cls: "jv", c: "#ff8a2a", label: "후드", html: '<canvas aria-hidden="true"></canvas>'}
+  ...MIX.flatMap((it, n) => { const v = {1: ["space", "유니버스 버전", "#9a8cff"], 7: ["fire", "파이어 버전", "#ff8a2a"], 11: ["cyber", "사이버 버전", "#2fe6ff"], 18: ["utopia", "유토피아 버전", "#7be08a"], 15: ["heaven", "천상세계 버전", "#ffc4ea"]}[n]; return v ? [{ver: v[0], cls: "vw", c: v[2], label: v[1], html: `<img src="assets/ver/${v[0]}.webp" alt="" width="54" height="96" decoding="async" draggable="false">`}, it] : [it]; }), ...(PC_OK ? [{pc: 1, cls: "pc", c: "#47d1ff", label: "내 컴퓨터 찾기", html: ICONS.search}] : []), {act: 1, cls: "jv", c: "#ff8a2a", label: "후드", html: '<canvas aria-hidden="true"></canvas>'}
 ]);
 // 판 바꾸기: V. Space(기본) ↔ V. Fire. 홈에서 오른쪽→왼쪽으로 빠르게 밀면 Fire, 왼쪽→오른쪽이면 Space.
 // ── 캐릭터 몸짓 ──
@@ -979,7 +980,7 @@ const homeCloud = iconCloud($("cloud"), [
 // 자연스러움의 규칙: 목표를 한 번 걸러(천천히 출발) 관절마다 다른 용수철로 따라가게 하고(몸 → 머리 → 팔 → 손 차례), 앞 관절의 빠르기가 다음 관절을 끌고 간다.
 (() => {
   const root = document.documentElement, hero = $("hero"), img = $("char"), aura = $("aura"); if(!hero || !img || reduce) return;
-  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock && !["utopia", "cyber"].includes(root.dataset.ver);
+  const shown = () => root.dataset.sec === "home" && !document.hidden && !root.dataset.lock && !["utopia", "heaven", "cyber"].includes(root.dataset.ver);
   const sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let fits = 0, axis = "";      // 불꽃 막의 축은 자리 · 크기가 바뀔 때만 다시 잰다
   const fit = () => { fits++; };
 
@@ -1072,7 +1073,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const tick = now => { if(root.dataset.ver !== "fire" || document.hidden || !sight(hero)){ run = false; return; } again(tick, now); if(!due(now)) return; draw(now); };
   const start = () => { if(root.dataset.ver !== "fire" || root.dataset.sec !== "home") return; if(!gl && !init()) return; place(); upload(); if(reduce){ draw(t0 + 2500); return; } if(!run){ run = true; requestAnimationFrame(tick); } };
   // 판 순서: V. Space → V. Fire → V. Cyber → V. Utopia (오른쪽→왼쪽으로 끌면 다음 판, 왼쪽→오른쪽은 앞 판)
-  const VERS = ["space", "fire", "cyber", "utopia"], NAME = {space: "유니버스 버전", fire: "파이어 버전", cyber: "사이버 버전", utopia: "유토피아 버전"}, SRC = {space: SPACE_SRC, fire: FIRE_SRC || SPACE_SRC, cyber: img.dataset.cyber || SPACE_SRC};
+  const VERS = ["space", "fire", "cyber", "utopia", "heaven"], NAME = {space: "유니버스 버전", fire: "파이어 버전", cyber: "사이버 버전", utopia: "유토피아 버전", heaven: "천상세계 버전"}, SRC = {space: SPACE_SRC, fire: FIRE_SRC || SPACE_SRC, cyber: img.dataset.cyber || SPACE_SRC};
   const cur = () => VERS.includes(root.dataset.ver) ? root.dataset.ver : "space";
   const set = (v, say) => { if(!VERS.includes(v)) v = "space"; if(v === cur() && say) return; if(v === "space") delete root.dataset.ver; else root.dataset.ver = v;
     if(SRC[v] && img.getAttribute("src") !== SRC[v]) img.src = SRC[v];
@@ -1095,7 +1096,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const pickVer = e => { const a = e.target.closest?.(".ci[data-ver]"); if(!a || root.dataset.lock) return; e.preventDefault(); set(a.dataset.ver, true); };
   $("cloud").addEventListener("click", pickVer); $("cloud").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " ") pickVer(e); });
   let saved = "space"; try{ saved = localStorage.getItem(KEY) || "space"; }catch(_){}
-  if(SAFE && saved !== "utopia") saved = "space"; if(SAFE) setTimeout(() => lockToast("지난번에 화면이 갑자기 꺼져 가볍게 열었습니다"), 1500);
+  if(SAFE && !["utopia", "heaven"].includes(saved)) saved = "space"; if(SAFE) setTimeout(() => lockToast("지난번에 화면이 갑자기 꺼져 가볍게 열었습니다"), 1500);
   set(saved, false);
 })();
 
@@ -1105,34 +1106,36 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   new MutationObserver(go).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); addEventListener("online", go); go();
 })();
 
-// V. Utopia 홈 배경: 처음 고를 때만 3D 장면(vendor/utopia2.js)을 내려받는다. 다른 버전에는 부하가 없다.
-(() => {
-  const root = document.documentElement, cv = $("utopia-bg"), hero = $("hero"); let U = null, st = "", run = false, lt = 0, q = 1, slow = 0, fast = 0, ups = 2, dn = null, b0 = null, lost = false, no = 0, busy = Promise.resolve();
-  const on = () => root.dataset.ver === "utopia" && root.dataset.sec === "home" && !document.hidden;
+// V. Utopia · 천상세계 홈 배경: 처음 고를 때만 3D 장면(vendor/)을 내려받는다. 다른 버전에는 부하가 없다. 다른 버전으로 넘어간 지 20초가 지나면 장면을 치워 그래픽 기억 공간을 돌려준다.
+// parts = 영상 편 수(유토피아는 시간대 네 편, 천상세계는 네 곳을 한 바퀴 도는 한 편)
+[{K: "utopia", NM: "유토피아", lib: "utopia2", parts: 4, tint: "#6f93b4"}, {K: "heaven", NM: "천상세계", lib: "heaven", parts: 1, tint: "#d9c6dc"}].forEach(({K, NM, lib, parts, tint}) => {
+  const root = document.documentElement, cv = $(K + "-bg"), hero = $("hero"); let U = null, st = "", run = false, lt = 0, q = 1, slow = 0, fast = 0, ups = 2, dn = null, b0 = null, lost = false, no = 0, busy = Promise.resolve();
+  const on = () => root.dataset.ver === K && root.dataset.sec === "home" && !document.hidden;
   // 휴대폰 · 태블릿, 그리고 지난번에 켜다가 꺼진 기기는 3D 를 만들지 않고 같은 장면을 미리 그린 그림으로 보여 준다. PC 도 3D 가 준비될 때까지 이 그림을 본다
-  const PIC = SAFE || matchMedia("(pointer: coarse)").matches, hr = new Date().getHours(), TOD = hr < 5 || hr >= 20 ? 3 : hr < 9 ? 0 : hr < 17 ? 1 : 2; let pic = "";
-  const still = () => { if(root.dataset.ver !== "utopia") return; const u = `assets/bg/utopia/${innerWidth < innerHeight ? "p" : "w"}${TOD}.webp`; if(u !== pic){ pic = u; cv.style.background = `#6f93b4 url(${u}) center/cover no-repeat`; } };
+  const PIC = SAFE || matchMedia("(pointer: coarse)").matches, hr = new Date().getHours(), TOD = parts < 2 ? 0 : hr < 5 || hr >= 20 ? 3 : hr < 9 ? 0 : hr < 17 ? 1 : 2; let pic = "";
+  const still = () => { if(root.dataset.ver !== K) return; const u = `assets/bg/${K}/${innerWidth < innerHeight ? "p" : "w"}${TOD}.webp`; if(u !== pic){ pic = u; cv.style.background = `${tint} url(${u}) center/cover no-repeat`; } };
   const pace = dt => { slow = dt > 44 ? slow + 1 : Math.max(0, slow - .5); if(slow > 20 && q > .5){ q *= .82; slow = fast = 0; U.quality(q); } fast = dt < 36 ? fast + 1 : Math.max(0, fast - 4); if(q < 1 && ups && fast > 900){ ups--; q = Math.min(1, q / .82); fast = slow = 0; U.quality(q); } };
   const tick = now => { if(!on() || lost || !U || st !== "ok"){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; const d = lt ? now - lt : 33; if(d < 500) pace(d / ec); lt = now; U.frame(Math.min(d, 1000) / 1000); cv._n = (cv._n || 0) + 1; };
   // 휴대폰 · 태블릿: 같은 장면을 미리 찍은 35초 영상 네 편. 켠 시각의 시간대부터 아침 → 한낮 → 노을 → 밤 순서로 돌려 튼다. 앱이 다 열린 뒤에 받고(한 번 받으면 보관), 안 보이면 멈춘다. 데이터 절약 · 움직임 줄이기 · 켜다 꺼진 다음에는 그림만 쓴다
   // 영상 칸은 둘: 하나가 도는 동안 끝나기 25초 전에 다음 편을 다른 칸에 받아 두고, 끝나면 맞바꾼다. 다음 편을 못 받았으면 지금 편을 다시 튼다
-  const FILM = PIC && !SAFE && !reduce && !navigator.connection?.saveData, films = [...document.querySelectorAll(".utopia-film")]; let film = films[0], spare = films[1], fs = "", ns = "", part = TOD, gen = 0, wide = innerWidth > innerHeight;
+  const FILM = PIC && !SAFE && !reduce && !navigator.connection?.saveData, films = [...document.querySelectorAll(`.${K}-film`)]; let film = films[0], spare = films[1], fs = "", ns = "", part = TOD, gen = 0, wide = innerWidth > innerHeight;
   const show3 = on, empty = v => { v.pause(); v.classList.remove("on"); if(v._u){ URL.revokeObjectURL(v._u); v._u = ""; v.removeAttribute("src"); v.load(); } };
   // 화면을 돌리면 그 방향 영상으로 처음부터(글 쓰는 중 자판 때문에 납작해진 것은 돌린 것이 아니다). gen 은 돌리기 전에 받던 것을 버리는 표시
   const turn = () => { const w = innerWidth > innerHeight; if(w === wide || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; wide = w; gen++; films.forEach(empty); fs = ns = ""; };
   // 고화질 세로 h(1080 · 30장 · 한 편 약 26MB) · 가로 w(1920x1200). 느린 인터넷이거나 고화질을 못 트는 기기는 작은 판 m · 가로 s(24장 · 8MB)
   let hq = !/2g|3g/.test(navigator.connection?.effectiveType || "");
-  const reel = async (v, i) => { const g = gen, res = await fetch(`assets/utopia/film/${wide ? hq ? "w" : "s" : hq ? "h" : "m"}${i}.mp4?v=1`); if(!res.ok) throw 0; const d = await res.arrayBuffer(); if(g !== gen) throw 0; empty(v); v._u = URL.createObjectURL(new Blob([d], {type: "video/mp4"})); v.muted = true; v.preload = "auto"; v.src = v._u; };
+  const reel = async (v, i) => { const g = gen, res = await fetch(`assets/${K}/film/${wide ? hq ? "w" : "s" : hq ? "h" : "m"}${i}.mp4?v=1`); if(!res.ok) throw 0; const d = await res.arrayBuffer(); if(g !== gen) throw 0; empty(v); v._u = URL.createObjectURL(new Blob([d], {type: "video/mp4"})); v.muted = true; v.preload = "auto"; v.src = v._u; };
   const roll = async () => { if(!FILM) return; turn(); if(!show3()){ films.forEach(v => v.pause()); return; } if(fs === "ok"){ film.play().then(() => { film.classList.add("on"); if(!show3()) film.pause(); }, () => {}); return; } if(fs) return; fs = "load"; const g = gen;
     try{ if(document.readyState !== "complete") await new Promise(f => addEventListener("load", f, {once: true})); await new Promise(f => setTimeout(f, 1500)); if(g !== gen) return; if(!on()){ fs = ""; return; } await reel(film, part); fs = "ok"; roll(); }catch(_){ if(g === gen) fs = ""; } };
   const swap = () => { const old = film, v = spare, g = gen; v.style.transition = old.style.transition = "none"; v.play().then(() => { if(g !== gen) return; film = v; spare = old; part = (part + 1) % 4; ns = ""; v.classList.add("on"); empty(old); if(!show3()) v.pause(); }, () => { if(g !== gen) return; ns = ""; old.currentTime = 0; roll(); }); };
-  films.forEach(v => { v.addEventListener("timeupdate", () => { if(v !== film || ns || !v.duration || v.duration - v.currentTime > 25) return; ns = "load"; const g = gen; reel(spare, (part + 1) % 4).then(() => { ns = "ok"; }, () => { if(g === gen) ns = "no"; }); });
+  films.forEach(v => { v.loop = parts < 2; v.addEventListener("timeupdate", () => { if(parts < 2 || v !== film || ns || !v.duration || v.duration - v.currentTime > 25) return; ns = "load"; const g = gen; reel(spare, (part + 1) % 4).then(() => { ns = "ok"; }, () => { if(g === gen) ns = "no"; }); });
     v.addEventListener("ended", () => { if(v !== film) return; if(ns === "ok") swap(); else { if(ns === "no") ns = ""; v.currentTime = 0; roll(); } });
     v.addEventListener("error", () => { if(!v._u) return; if(v === film){ v.classList.remove("on"); fs = hq ? "" : "bad"; } else ns = "no"; if(hq){ hq = false; roll(); } }); }); addEventListener("online", roll);
   // no = 만들기 차례. 만드는 중에 그래픽이 끊기면 번호가 바뀌어 낡은 장면은 스스로 버려진다
-  const make = () => { if(st) return; st = "load"; lockToast("유토피아로 가는 중…"); const me = ++no, was = busy; busy = Promise.race([was, new Promise(f => setTimeout(f, 4000))]).then(() => build(me)); };
-  const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import("./vendor/utopia2.js"); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); await u.ready(); if(old()){ u.dispose(); return; } U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? "유토피아는 인터넷에 한 번 연결해야 열립니다" : "이 기기에서는 유토피아를 그리지 못했습니다"); } };
-  const start = () => { still(); roll(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
+  const make = () => { if(st) return; st = "load"; lockToast(`${NM}로 가는 중…`); const me = ++no, was = busy; busy = Promise.race([was, new Promise(f => setTimeout(f, 4000))]).then(() => build(me)); };
+  const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import(`./vendor/${lib}.js`); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); await u.ready(); if(old()){ u.dispose(); return; } U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? NM + "는 인터넷에 한 번 연결해야 열립니다" : `이 기기에서는 ${NM}를 그리지 못했습니다`); } };
+  let rest = 0; const tidy = () => { clearTimeout(rest); rest = 0; if(U && root.dataset.ver !== K) rest = setTimeout(() => { rest = 0; if(!U || root.dataset.ver === K) return; no++; U.dispose(); U = null; st = ""; }, 20000); };
+  const start = () => { tidy(); still(); roll(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
   addEventListener("resize", () => { still(); roll(); if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
   addEventListener("pointermove", e => { if(U && on() && !reduce) U.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   addEventListener("deviceorientation", e => { if(!U || !on() || reduce || e.gamma == null || !matchMedia("(hover: none)").matches) return; if(b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .01; U.look(e.gamma / 28, (e.beta - b0) / 24); }, {passive: true});
@@ -1140,7 +1143,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   hero.addEventListener("pointerup", e => { if(!dn || !U || !on() || reduce) return; if(Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 10) U.poke(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); dn = null; }, true);
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; }); cv.addEventListener("webglcontextrestored", () => { lost = false; no++; U?.dispose(); U = null; st = ""; start(); });
   document.addEventListener("visibilitychange", start); new MutationObserver(start).observe(root, {attributes: true, attributeFilter: ["data-ver", "data-sec"]}); start();
-})();
+});
 
 // V. Cyber 홈: 여덟 가상공간과 움직이는 47 AI. 처음 고를 때만 vendor/cyber.js 를 내려받는다(다른 버전에는 부하가 없다)
 (() => {
@@ -1396,7 +1399,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragC
     if(/^(그만|종료|꺼|해제|해산|흩어|취소|됐어|사라져|잘가)/.test(s)) return {act: "off"};
     if(/^(홈|메인|처음|돌아가|뒤로)/.test(s)) return {act: "home"};
     if(/^(화면)?(잠가|잠궈|잠금|잠그)/.test(s) && !/(해제|풀)/.test(s)) return {act: "lock"};
-    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|유토피아|미래도시|파이어(?!데이터)|universe|cyber|utopia)/.test(s)){ if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/유토피아|미래도시|utopia/.test(s)) return {ver: "utopia"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
+    if(/(버전|모드|배경|테마|브이|판으로|v)/.test(s) || /^(유니버스|우주|스페이스|사이버|유토피아|미래도시|천상|천국|하늘나라|파이어(?!데이터)|universe|cyber|utopia|heaven)/.test(s)){ if(/천상|천국|하늘나라|heaven/.test(s)) return {ver: "heaven"}; if(/사이버|cyber/.test(s)) return {ver: "cyber"}; if(/유토피아|미래도시|utopia/.test(s)) return {ver: "utopia"}; if(/파이어|화염|불|fire/.test(s)) return {ver: "fire"}; if(/유니버스|우주|스페이스|space|universe/.test(s)) return {ver: "space"}; }
     { const p = quickly(raw, s); if(p) return p; }
     const bare = s.replace(TAIL, "") || s; for(const k in ONE) if(ONE[k].includes(bare)) return {i: api.items.findIndex(it => it.big && it.label[0] === k)};
     if(/몇시|시간알려|시각/.test(s)) return {act: "time"}; if(/고마|고맙|감사|수고/.test(s)) return {act: "thanks"}; if(/^(안녕|반가)/.test(s)) return {act: "hello"}; if(/도움말|뭐할수|뭘할수|무엇을할수|명령어/.test(s)) return {act: "help"};
@@ -1417,7 +1420,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragC
   const asking = raw => { const s = norm(raw); return s.length > 7 && !/(열어|켜|띄워|이동|실행|보여|들어가)(줘|주세요|줄래|라|봐|요)?$/.test(s) && !/몇시/.test(s) && (/(왜|어떻게|어때|얼마|누구|언제|어디|무슨|무엇|뭐|뭘|몇|설명|추천|요약|방법|차이|생각)/.test(s) || /(까|나|니|냐|나요|가요|까요|은지|는지|알려줘|말해줘|해줄래|만들어줘|써줘|도와줘)$/.test(s) || s.length > 16); };
 
   // 클로드가 연결된 기기에서는 짧고 분명한 명령만 바로 하고, 나머지 말은 모두 후드(클로드)가 생각해서 답한다
-  const GO = "(으로|로)?(바꿔|변경|전환|이동|돌아가|가|켜|띄워|보여|열어)?(해)?(자|줘|주세요|라)?요?$", WHOLE = {ver: RegExp("^((배경|화면|테마|버전)(을|를|은)?)?(v|브이)?(유니버스|우주|스페이스|사이버|파이어|화염|불|유토피아|미래도시|universe|space|cyber|fire|utopia)(버전|모드|배경|테마|판)?" + GO), home: RegExp("^(홈|메인|처음)(화면)?" + GO + "|^(돌아가|뒤로)(가)?(자|줘)?$"),
+  const GO = "(으로|로)?(바꿔|변경|전환|이동|돌아가|가|켜|띄워|보여|열어)?(해)?(자|줘|주세요|라)?요?$", WHOLE = {ver: RegExp("^((배경|화면|테마|버전)(을|를|은)?)?(v|브이)?(유니버스|우주|스페이스|사이버|파이어|화염|불|유토피아|미래도시|천상세계|천상|천국|하늘나라|universe|space|cyber|fire|utopia|heaven)(버전|모드|배경|테마|판)?" + GO), home: RegExp("^(홈|메인|처음)(화면)?" + GO + "|^(돌아가|뒤로)(가)?(자|줘)?$"),
     off: /^(이제)?(그만|종료|꺼|해제|해산|흩어져?|취소|됐어|사라져|잘가)(해|하자|할게|줘|해줘|요|라)?$/, mute: /^(마이크|대기|듣기|완전히)(를|도|은|는)?(꺼|끄|종료|중지|그만|해제)(기|자|해|해줘|줘|라)?$/, lock: /^(화면)?(잠가|잠궈|잠금|잠그)(기|자|해|해줘|줘|라)?$/, time: /^(지금|현재)?(몇시|시간|시각)(야|이야|지|죠|니|인가|예|에|알려|말)?(해)?(줘)?(요)?$/, thanks: /^(정말|너무|아주)?(고마|고맙|감사|수고)(워|웠어|하|했|합|해|어|니다|습니다|요)*$/, hello: /^(안녕|반가)(하세요|워|워요|습니다)?$/, help: /^(도움말|명령어|뭐할수있어|뭘할수있어|무엇을할수있어)(알려줘|보여줘)?$/};
   // "좀 꺼 주세요"처럼 공손하게 말해도 같은 명령이다
   const soft = s => s.replace(/좀/g, "").replace(/(해)?(주세요|주십시오|주시겠어요|주실래요|줄래|줘)요?$/, ""), full = (k, s) => !!WHOLE[k] && (WHOLE[k].test(s) || WHOLE[k].test(soft(s)));
@@ -1426,7 +1429,7 @@ void main(){vec2 p=(gl_FragCoord.xy-Z*.5)/R;float r=length(p);if(r>2.1){gl_FragC
   // 말하는 동안은 듣지 않는다(자기 목소리를 명령으로 알아듣지 않게)
   const mute = ms => { busy = performance.now() + ms; const r = rec; rec = null; try{ r?.abort(); }catch(_){} clearTimeout(wait); if(want) wait = setTimeout(listen, ms + 100); };
   const flash = (m, a, b, msg) => { mode = m; aim = 1; beep(a, b); if(msg) say(msg); setTimeout(() => { if(on && mode === m) mode = want ? "listen" : "idle"; }, 1200); };
-  const KO = {F: "화재 데이터", A: "클로드 대화", R: "레퍼런스", I: "지휘관 대시보드", P: "프레젠테이션"}, VN = {space: "유니버스", fire: "파이어", cyber: "사이버", utopia: "유토피아"}, BYE = "교신을 마칩니다. 이상.", HI = "교신을 시작합니다. 말씀하세요. 이상.", CALL = ["네, 후드입니다. 말씀하세요.", "네, 듣고 있습니다.", "네, 말씀하세요. 후드입니다."]; let turn = 0;
+  const KO = {F: "화재 데이터", A: "클로드 대화", R: "레퍼런스", I: "지휘관 대시보드", P: "프레젠테이션"}, VN = {space: "유니버스", fire: "파이어", cyber: "사이버", utopia: "유토피아", heaven: "천상세계"}, BYE = "교신을 마칩니다. 이상.", HI = "교신을 시작합니다. 말씀하세요. 이상.", CALL = ["네, 후드입니다. 말씀하세요.", "네, 듣고 있습니다.", "네, 말씀하세요. 후드입니다."]; let turn = 0;
   const ROGER = "사칠.", WAITING = "잠시만 기다려 주십시오.", NOKEY = "그 말에 답하려면 클로드 연결이 필요합니다. 화면의 칸에 키를 넣어 주십시오.", REDO = "그럼 다시 말씀해 주십시오.", asks = it => `혹시 ${it.big ? KO[it.label[0]] : it.label} 말씀이십니까?`, AGAIN = "잘 못 들었습니다. 다시 말씀해 주십시오.", SAY = {thanks: "수신. 언제든 불러 주십시오. 이상.", hello: "안녕하십니까. 후드 대기 중입니다. 이상.", help: "폴더와 아이콘 이름을 말하면 엽니다. 홈으로, 사이버 버전으로, 잠가 줘, 해제도 됩니다. 이상.", home: "수신. 홈으로 이동합니다. 이상."}, eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? "을" : "를"); }, opens = it => `수신. ${eul(it.big ? KO[it.label[0]] : it.label)} 엽니다. 이상.`, none = it => `${it.label}에는 연결된 주소가 없습니다. 이상.`;
   const phrases = () => [...CALL, ROGER, BYE, AGAIN, ...Object.values(SAY), WAITING, NOKEY, REDO, ...api.items.filter(it => it.href && !it.act && !it.ver).map(asks), ...api.items.filter(it => !it.act && !it.ver && !it.pc).map(it => it.href ? opens(it) : none(it)), ...Object.values(VN).map(v => `수신. ${v} 버전으로 바꿉니다. 이상.`), ...Array.from({length: 24}, (_, i) => `현재 시각 ${i}시`), ...Array.from({length: 60}, (_, i) => `${i}분입니다. 이상.`)].map(t => [t, vid(t)]), known = new Set(phrases().map(x => x[0]));
   const open = (i, told) => { miss = 0; finder.close(); const a = api.nodes[i], it = api.items[i]; if(!it.href){ flash("bad", 300, 180); reply(none(it)); return; }
@@ -1614,6 +1617,6 @@ if(document.readyState === "complete") warm(); else addEventListener("load", war
   new MutationObserver(view).observe(document.getElementById("home"), {attributes: true, attributeFilter: ["hidden"]}); app.addEventListener("change", view); view();
 })();
 </script>
-<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => [CHAR0, ...({fire: ["vendor/fire.js", "assets/bg/fire-wide.webp"], cyber: ["vendor/cyber.js", "assets/47rig2.webp"], utopia: []}[document.documentElement.dataset.ver] || ["assets/bg/fire-" + (innerWidth >= innerHeight ? "wide" : "tall") + ".webp"])].forEach(u => fetch(u).catch(() => {}))); w.register("sw.js").catch(() => {}); });</script>
+<script>if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { const w = navigator.serviceWorker; w.addEventListener("controllerchange", () => [CHAR0, ...({fire: ["vendor/fire.js", "assets/bg/fire-wide.webp"], cyber: ["vendor/cyber.js", "assets/47rig2.webp"], utopia: [], heaven: []}[document.documentElement.dataset.ver] || ["assets/bg/fire-" + (innerWidth >= innerHeight ? "wide" : "tall") + ".webp"])].forEach(u => fetch(u).catch(() => {}))); w.register("sw.js").catch(() => {}); });</script>
 </body>
 </html>
