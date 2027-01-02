@@ -17,6 +17,10 @@ back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
 adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null
 node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),MapNative.version()"
 adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; "; adb shell "su shell cmd notification post -t 은행 T1 '인증번호 482913 입니다'; su shell cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 4; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|android.title|flags=" | head -12 | cut -c1-240
+# 그래픽 칩이 없는 가상 폰은 3D 를 CPU 로 그려 기계 전체가 멈추곤 한다. 손 시험 동안에는 움직임 줄이기를 켜고, 멈춘 기록(앱 주 스레드)을 남겨 앱 탓인지 본다
+anr(){ adb shell "uptime; top -b -n1 -m6 -o %CPU,ARGS | tail -7; for f in \$(ls /data/anr 2>/dev/null | tail -4); do echo \"== \$f\"; grep -m1 -E 'Subject|Cmd line' /data/anr/\$f; grep -m1 -A14 '^\"main\"' /data/anr/\$f; done" | cut -c1-200 | sed "s/^/멈춤($1) /"; }
+anr 처음; adb shell "settings put global hide_error_dialogs 1; settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; rm -f /data/anr/*; am force-stop $P; am start -n $P/.MainActivity" >/dev/null; sleep 20
+adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null; node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),matchMedia('(prefers-reduced-motion: reduce)').matches"
 has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
 has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
 R="$(act notifications '{}')"; has "알림 읽기" "$R" "인증번호"; lacks "인증번호 가림" "$R" "482913|719204"
@@ -35,7 +39,7 @@ LS=$(echo "$R" | grep -oE '[0-9]+ 목록' | head -1 | cut -d' ' -f1); if [ -n "$
 SV=$(echo "$R" | grep -oE '[0-9]+ (단추|목록|켜짐|꺼짐) (Save|저장)' | head -1 | cut -d' ' -f1); if [ -n "$SV" ]; then (act screen_act "{action:'tap',id:$SV}" k 29000 > /tmp/ask) & sleep 4; shot ask; wait $!; has "정해지지 않은 단추는 확인" "$(cat /tmp/ask)" "취소했거나 답하지"; else echo "저장 단추를 못 찾음"; fi
 # 다른 앱을 보다가 부른 것처럼 두 번 불러, 화면 읽기가 MAP 이 아니라 보던 앱을 읽는지 본다
 for k in 1 2; do adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact >/dev/null; sleep 4; adb shell am start -n $P/.MainActivity -a hood --ez over true -f 0x30000000 >/dev/null; sleep 3; R="$(act screen_read '{}')"; has "보던 앱 읽기 $k" "$R" "app.{1,6}(Contacts|연락처)"; done
-back; node eval.js "MapNative.stop()" >/dev/null
+anr 손; back; node eval.js "MapNative.stop()" >/dev/null
 adb shell "locksettings set-pin 1234; input keyevent KEYCODE_SLEEP"; sleep 8; ok "화면 꺼짐" "$(wake)" Asleep; adb logcat -c
 adb shell dumpsys window | grep -oE "isKeyguardShowing=[a-z]*|KeyguardServiceDelegate|showing=[a-z]*|mKeyguardOccluded=[a-z]*|occluded=[a-z]*" | sort | uniq -c
 adb logcat -c; sleep 10; ok "가만히 있을 때 안 켜짐" "$(wake)" Asleep; play say; sleep 12; ok "다른 말에는 안 켜짐" "$(wake)" Asleep
