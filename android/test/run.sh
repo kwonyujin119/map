@@ -25,6 +25,8 @@ has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
 has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
 R="$(act notifications '{}')"; has "알림 읽기" "$R" "인증번호"; lacks "인증번호 가림" "$R" "482913|719204"
 opens "사진기" open_app '{name:"사진기"}' "[Cc]amera"; back
+# 유튜브가 처음 켜지며 스스로 묻는 알림 허용 창이 앞을 가리지 않게 미리 허용한다
+adb shell pm grant com.google.android.youtube android.permission.POST_NOTIFICATIONS
 opens "유튜브" open_app '{name:"유튜브"}' "youtube"; back
 opens "크롬 검색" open_web '{where:"google",q:"소방"}' "chrome|irefox|rowser"; back
 opens "갤러리" open_app '{name:"갤러리"}' "photos|gallery"; back
