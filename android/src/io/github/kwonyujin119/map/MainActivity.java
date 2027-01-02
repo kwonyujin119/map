@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
     private volatile boolean pending;
     private long rung = -9000;
     private static long crash = -60000;
-    private boolean loaded, broken; boolean front, started, over;      // over = 다른 앱을 보던 중에 불려 왔다
+    private boolean loaded, broken; static volatile boolean shown; boolean front, started, over;      // over = 다른 앱을 보던 중에 불려 왔다
     private final String token = UUID.randomUUID().toString(); private final Hands hands = new Hands(this); private boolean working; private final Handler late = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
@@ -47,17 +47,17 @@ public class MainActivity extends Activity {
 
     /** "후드"로 불려 왔을 때만 잠금 화면 위에 띄운다. 화면을 떠나면 다시 잠금 뒤로 돌아간다. */
     private void wake(Intent i) {
-        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); over = !started && i.getBooleanExtra("over", false); long n = SystemClock.elapsedRealtime(); if (n - rung > 4000) pending = true; rung = n;      // 화면 띄우기와 알림이 함께 들어와도 한 번만 대답한다
+        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); over = i.getBooleanExtra("over", false); long n = SystemClock.elapsedRealtime(); if (n - rung > 4000) pending = true; rung = n;      // 화면 띄우기와 알림이 함께 들어와도 한 번만 대답한다
          setShowWhenLocked(true); setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); new Handler(Looper.getMainLooper()).postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 60000);
         getSystemService(NotificationManager.class).cancel(2);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); wake(i); if (front) ring(); }
     private void ring() { if (broken && front && pending) { broken = false; web.loadUrl(HOME + "#home"); return; } if (loaded && pending && front) js("window.dispatchEvent(new Event('hoodring'))"); }
-    @Override protected void onStart() { super.onStart(); started = true; web.onResume(); }
+    @Override protected void onStart() { super.onStart(); started = shown = true; web.onResume(); }
     @Override protected void onResume() { super.onResume(); front = true; web.onResume(); EarService.start(this); web.postDelayed(this::ring, 250); web.postDelayed(() -> getSystemService(NotificationManager.class).cancel(2), 1500); }
     @Override protected void onPause() { front = false; super.onPause(); }
-    @Override protected void onStop() { started = over = false; stopHear(); EarService.paused = false; setShowWhenLocked(false); setTurnScreenOn(false); if (!working) web.onPause(); super.onStop(); }
+    @Override protected void onStop() { started = shown = over = false; stopHear(); EarService.paused = false; setShowWhenLocked(false); setTurnScreenOn(false); if (!working) web.onPause(); super.onStop(); }
     @Override protected void onDestroy() { busy(false); if (sr != null) sr.destroy(); sr = null; EarService.paused = false; web.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
     /** 인터넷이 안 되면 빈 화면 대신 알려 주고, 누르거나 다시 부르면 새로 연다. */

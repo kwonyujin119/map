@@ -36,7 +36,7 @@ final class Hands {
     }
     private static final Set<String> SHOW = new HashSet<>(Arrays.asList("open_app", "open_web", "navigate", "call", "message", "calendar_add", "timer", "alarm"));       // 화면을 띄우는 일
     private void go(String name, JSONObject in, Done cb) {
-        if (SHOW.contains(name) && !a.started && Screen.me == null && !android.provider.Settings.canDrawOverlays(a)) { cb.go(err("다른 앱이 앞에 있어 띄우지 못했습니다. 후드 부르기 설정에서 다른 앱 위에 표시를 켜면 됩니다.")); return; }
+        if ((SHOW.contains(name) || in.optString("action").matches("wifi|bluetooth")) && !a.started && Screen.me == null && !android.provider.Settings.canDrawOverlays(a)) { cb.go(err("다른 앱이 앞에 있어 띄우지 못했습니다. 후드 부르기 설정에서 다른 앱 위에 표시를 켜면 됩니다.")); return; }
         try { switch (name) {
             case "open_app": cb.go(app(in.optString("name"))); return;
             case "open_web": cb.go(web(in.optString("where"), in.optString("q"))); return;

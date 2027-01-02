@@ -14,12 +14,12 @@ top(){ adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r'; }; has(){
 back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
 adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null
 node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),MapNative.version()"
-adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; cmd notification post -t 은행 T1 '인증번호 482913 입니다'; cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 3
+adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; cmd notification post -t 은행 T1 '인증번호 482913 입니다'; cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 4; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|android.title|flags=" | head -12 | cut -c1-240
 has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
 has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
 R="$(act notifications '{}')"; has "알림 읽기" "$R" "인증번호"; lacks "인증번호 가림" "$R" "482913|719204"
 has "사진기" "$(act open_app '{name:"사진기"}')" "열었습니다"; sleep 4; has "사진기가 앞에" "$(top)" "[Cc]amera"; back
-has "유튜브" "$(act open_app '{name:"유튜브"}'; sleep 4; top)" "youtube|찾지 못했습니다"; back
+R="$(act open_app '{name:"유튜브"}')"; for k in 1 2 3 4 5 6; do sleep 3; T="$(adb shell dumpsys activity activities | grep -iE 'topResumed|ResumedActivity' | head -3 | tr -d '\r')"; echo "$T" | grep -qi youtube && break; done; has "유튜브" "$R $T" "/com.google.android.youtube|youtube/|찾지 못했습니다"; back
 has "크롬 검색" "$(act open_web '{where:"google",q:"소방"}'; sleep 5; top)" "chrome|irefox|rowser"; back
 has "갤러리" "$(act open_app '{name:"갤러리"}'; sleep 4; top)" "photos|gallery|찾지 못했습니다"; back
 has "전화는 번호만" "$(act call '{to:"01012345678"}'; sleep 3; top)" "dialer"; lacks "걸지 않음" "$(adb shell dumpsys telecom | grep -c 'state=DIALING')" "^[1-9]"; back
@@ -31,6 +31,8 @@ has "설정 앱은 막음" "$(adb shell am start -a android.settings.SETTINGS >/
 adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact >/dev/null; sleep 5; R="$(act screen_read '{}')"; has "화면 읽기" "$R" "screen"; echo "$R"; shot read
 LS=$(echo "$R" | grep -oE '[0-9]+ 목록' | head -1 | cut -d' ' -f1); if [ -n "$LS" ]; then has "목록은 못 누름" "$(act screen_act "{action:'tap',id:$LS}")" "밀기만"; else echo "목록이 없는 화면"; fi
 SV=$(echo "$R" | grep -oE '[0-9]+ (단추|목록|켜짐|꺼짐) (Save|저장)' | head -1 | cut -d' ' -f1); if [ -n "$SV" ]; then (act screen_act "{action:'tap',id:$SV}" k 29000 > /tmp/ask) & sleep 4; shot ask; wait $!; has "정해지지 않은 단추는 확인" "$(cat /tmp/ask)" "취소했거나 답하지"; else echo "저장 단추를 못 찾음"; fi
+# 다른 앱을 보다가 부른 것처럼 두 번 불러, 화면 읽기가 MAP 이 아니라 보던 앱을 읽는지 본다
+for k in 1 2; do adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact >/dev/null; sleep 4; adb shell am start -n $P/.MainActivity -a hood --ez over true -f 0x30000000 >/dev/null; sleep 3; R="$(act screen_read '{}')"; has "보던 앱 읽기 $k" "$R" "app.{1,6}(Contacts|연락처)"; done
 back; node eval.js "MapNative.stop()" >/dev/null
 adb shell "locksettings set-pin 1234; input keyevent KEYCODE_SLEEP"; sleep 8; ok "화면 꺼짐" "$(wake)" Asleep; adb logcat -c
 adb shell dumpsys window | grep -oE "isKeyguardShowing=[a-z]*|KeyguardServiceDelegate|showing=[a-z]*|mKeyguardOccluded=[a-z]*|occluded=[a-z]*" | sort | uniq -c
