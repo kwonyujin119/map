@@ -57,6 +57,8 @@ export async function checkKey(apiKey) {
 }
 
 // 후드가 쓸 수 있는 일. phone 이 참이면(새 [MAP] 앱) 폰을 움직이는 일까지 준다.
+// 쓴 돈(달러): 보관된 글은 20분의 1, 보관할 때는 1.25배, 웹 검색은 한 번에 1센트
+const cost = (u, m) => ((u.input_tokens + (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * .05) * m.price[0] + u.output_tokens * m.price[1]) / 1e6 + (u.server_tool_use?.web_search_requests || 0) * .01;
 const T = (name, description, properties = {}, required = []) => ({ name, description, input_schema: { type: "object", properties, required, additionalProperties: false } });
 const S = (description, more) => ({ type: "string", description, ...more }), N = description => ({ type: "integer", description });
 function tools(doing, phone) {
@@ -110,19 +112,21 @@ export function createHood(apiKey, { doing, facts = "", phone = false, run }) {
 - 지금은 웹 화면이라 폰의 사진기 · 갤러리 · 알람 · 전화는 움직일 수 없습니다. 부탁받으면 폰의 새 맵 앱에서 된다고 말하세요.`}
 - 대시보드 자료는 아래 화재 통계와 교안 제목만 볼 수 있습니다. 교안 내용은 여는 것까지만 돕습니다. 모르면 모른다고 말하고, 통계에 없는 원인은 단정하지 마세요. 소방 활동 절차처럼 안전이 걸린 답이 불확실하면 확인이 필요하다고 말하세요.${facts ? "\n\n[화재 통계]\n" + facts : ""}`;
   const mine = tools(doing, phone), all = [...mine, { type: "web_search_20260318", name: "web_search", max_uses: 3, allowed_callers: ["direct"], user_location: { type: "approximate", country: "KR", city: "Incheon", timezone: "Asia/Seoul" } }];
-  let messages = [], last = 0, told = null;
+  let messages = [], last = 0, told = null, left = "";
   return {
-    async ask(text, { model, screen, memory = "", signal, onStep }) {
-      if (messages.length >= 60 || Date.now() - last > 15 * 60e3) { messages = []; told = null; }
+    async ask(text, { model, screen, memory = "", fresh = false, signal, onStep, onCost }) {
+      if (fresh || messages.length >= 60 || Date.now() - last > 15 * 60e3) { messages = []; told = null; if (fresh) left = ""; }
       const id = MODELS[model] ? model : "claude-opus-5-6", m = MODELS[id];
       // 앞 기록은 고치지 않고 덧붙이기만 한다. 기억은 바뀌었을 때만 다시 알려 준다
-      const turn = { role: "user", content: `(지금 화면: ${screen}, 시각: ${new Date().toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" })})${memory !== told ? `\n(이 기기에 적어 둔 것: ${memory || "없음"})` : ""}\n${text}` };
-      const conv = [...messages, turn], params = { model: id, max_tokens: 8000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools: all, output_config: { effort: "low" } };
+      const turn = { role: "user", content: `(지금 화면: ${screen}, 시각: ${new Date().toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" })})${memory !== told ? `\n(이 기기에 적어 둔 것: ${memory || "없음"})` : ""}${left}\n${text}` };
+      const conv = [...messages, turn], params = { model: id, max_tokens: 8000, cache_control: { type: "ephemeral" }, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools: all, output_config: { effort: "low" } };
       if (m.fallbacks) { params.betas = ["server-side-fallback-2026-07-01"]; params.fallbacks = "default"; }
-      let msg, open = null, q = "", max = 8; const fails = {};
+      let msg, open = null, q = "", max = 8, slip = false; const fails = {}, did = [], words = [];
+      const halt = () => { if (did.length) left = `\n(바로 앞 부탁 "${text.slice(-80)}"은 도중에 멈췄고, 이미 한 일: ${did.join(", ")}. 다시 하라고 해도 이미 한 일은 되풀이하지 말 것)`; };
       try {
         for (let round = 1; ; round++) {
           msg = await client.beta.messages.stream({ ...params, messages: conv, ...(round >= max ? { tool_choice: { type: "none" } } : {}) }, { signal }).finalMessage();
+          onCost?.(cost(msg.usage, m)); words.push(...msg.content.filter(b => b.type === "text" && b.text.trim()).map(b => b.text.trim()));
           conv.push({ role: "assistant", content: msg.content });
           if (round >= max || msg.stop_reason !== "tool_use" && msg.stop_reason !== "pause_turn") break;
           if (msg.stop_reason === "pause_turn") continue;
@@ -134,6 +138,7 @@ export function createHood(apiKey, { doing, facts = "", phone = false, run }) {
             if (bad) r = { error: bad };
             else if (b.name === "open_screen") { open = b.input.name; q = b.input.q || ""; r = { ok: "답을 말한 뒤 엽니다." }; }
             else { if (/^screen_/.test(b.name)) max = 16; onStep?.(b.name, b.input); try { r = await run(b.name, b.input); } catch (_) { r = { error: "하지 못했습니다." }; } }
+            slip = !!r.error; if (!slip && b.name !== "open_screen") did.push(b.name + " " + JSON.stringify(b.input).slice(0, 120));
             if (r.error && (fails[key] = (fails[key] || 0) + 1) >= 2) r = { ...r, error: r.error + " 같은 일이 되풀이해 실패했습니다. 다른 방법을 쓰거나 멈추고 사용자에게 말하세요." };
             back.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(r).slice(0, 12000), ...(r.error ? { is_error: true } : {}) });
           }
@@ -141,6 +146,7 @@ export function createHood(apiKey, { doing, facts = "", phone = false, run }) {
           conv.push({ role: "user", content: back });
         }
       } catch (e) {
+        halt();
         if (e instanceof Anthropic.AuthenticationError) throw Object.assign(new Error("클로드 키가 맞지 않습니다. 키를 다시 넣어 주십시오."), { badKey: true });
         if (e instanceof Anthropic.PermissionDeniedError) throw new Error("이 키로는 고른 모델을 쓸 수 없습니다.");
         if (e instanceof Anthropic.RateLimitError) throw new Error("요청 한도를 넘었습니다. 잠시 뒤 다시 말씀해 주세요.");
@@ -149,10 +155,12 @@ export function createHood(apiKey, { doing, facts = "", phone = false, run }) {
         if (e instanceof Anthropic.APIError && /credit balance/i.test(e.message)) throw new Error("클로드 사용 잔액이 부족합니다.");
         throw new Error("클로드에서 오류가 났습니다. 다시 말씀해 주세요.");
       }
-      if (msg.stop_reason === "refusal") throw new Error("그 말에는 답하지 않겠습니다.");
+      if (msg.stop_reason === "refusal") { halt(); throw new Error("그 말에는 답하지 않겠습니다."); }
       let say = msg.content.filter(b => b.type === "text").map(b => b.text).join("").trim();
-      if (msg.stop_reason !== "end_turn" || !say && !open) throw new Error("답을 제대로 받지 못했습니다. 다시 말씀해 주세요.");
-      messages = conv; last = Date.now(); told = memory;
+      // 일을 마치고 빈 답으로 끝내면 앞에서 한 말이나 정해진 말로 대신한다(빈 기록은 다음 요청에서 거절된다)
+      if (!say && msg.stop_reason === "end_turn" && (did.length || open)) { say = words.at(-1) || (slip ? "마지막 일은 하지 못했습니다." : open ? "수신." : "했습니다."); if (!msg.content.length) conv[conv.length - 1] = { role: "assistant", content: say }; }
+      if (msg.stop_reason !== "end_turn" || !say) { halt(); throw new Error("답을 제대로 받지 못했습니다. 다시 말씀해 주세요."); }
+      messages = conv; last = Date.now(); told = memory; left = "";
       if (/^\(?무시\)?\.?$/.test(say)) say = "";
       return { say: say || (open ? "수신." : ""), open, q };
     },

@@ -34,7 +34,9 @@ final class Hands {
         if (!a.front) { cb.go(err("폰이 잠겨 있습니다.")); return; }
         a.getSystemService(KeyguardManager.class).requestDismissKeyguard(a, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { go(name, in, cb); } @Override public void onDismissCancelled() { cb.go(err("사용자가 잠금을 풀지 않았습니다.")); } @Override public void onDismissError() { cb.go(err("잠금을 풀어야 할 수 있습니다.")); } });
     }
+    private static final Set<String> SHOW = new HashSet<>(Arrays.asList("open_app", "open_web", "navigate", "call", "message", "calendar_add", "timer", "alarm"));       // 화면을 띄우는 일
     private void go(String name, JSONObject in, Done cb) {
+        if (SHOW.contains(name) && !a.started && Screen.me == null && !android.provider.Settings.canDrawOverlays(a)) { cb.go(err("다른 앱이 앞에 있어 띄우지 못했습니다. 후드 부르기 설정에서 다른 앱 위에 표시를 켜면 됩니다.")); return; }
         try { switch (name) {
             case "open_app": cb.go(app(in.optString("name"))); return;
             case "open_web": cb.go(web(in.optString("where"), in.optString("q"))); return;
@@ -46,7 +48,7 @@ final class Hands {
             case "calendar_read": need(android.Manifest.permission.READ_CALENDAR, "일정", cb, () -> cb.go(events(in.optInt("days", 1)))); return;
             case "calendar_add": cb.go(event(in)); return;
             case "notifications": if (Notes.me == null) { cb.go(off("알림 읽기")); return; } JSONArray l = Notes.me.list(); cb.go(ok(l.length() == 0 ? "새 알림이 없습니다." : l)); return;
-            case "screen_read": case "screen_act": { Screen s = Screen.me; if (s == null) { cb.go(off("화면 조작")); return; } s.begin(); if (name.equals("screen_read")) cb.go(s.read()); else s.act(in, cb::go); return; }
+            case "screen_read": case "screen_act": { Screen s = Screen.me; if (s == null) { cb.go(off("화면 조작")); return; } if (a.over && a.front) { a.moveTaskToBack(true); h.postDelayed(() -> go(name, in, cb), 1000); return; } s.begin(); if (name.equals("screen_read")) cb.go(s.read()); else s.act(in, cb::go); return; }
             default: cb.go(err("모르는 일입니다."));
         } } catch (ActivityNotFoundException e) { cb.go(err("그 일을 할 앱이 폰에 없습니다.")); } catch (Exception e) { cb.go(err("하지 못했습니다: " + e.getClass().getSimpleName())); }
     }

@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
     private volatile boolean pending;
     private long rung = -9000;
     private static long crash = -60000;
-    private boolean loaded, broken; boolean front;
+    private boolean loaded, broken; boolean front, started, over;      // over = 다른 앱을 보던 중에 불려 왔다
     private final String token = UUID.randomUUID().toString(); private final Hands hands = new Hands(this); private boolean working; private final Handler late = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
@@ -47,17 +47,17 @@ public class MainActivity extends Activity {
 
     /** "후드"로 불려 왔을 때만 잠금 화면 위에 띄운다. 화면을 떠나면 다시 잠금 뒤로 돌아간다. */
     private void wake(Intent i) {
-        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); long n = SystemClock.elapsedRealtime(); if (n - rung > 4000) pending = true; rung = n;      // 화면 띄우기와 알림이 함께 들어와도 한 번만 대답한다
+        if (i == null || !"hood".equals(i.getAction())) return; i.setAction(null); over = !started && i.getBooleanExtra("over", false); long n = SystemClock.elapsedRealtime(); if (n - rung > 4000) pending = true; rung = n;      // 화면 띄우기와 알림이 함께 들어와도 한 번만 대답한다
          setShowWhenLocked(true); setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); new Handler(Looper.getMainLooper()).postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 60000);
         getSystemService(NotificationManager.class).cancel(2);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); wake(i); if (front) ring(); }
     private void ring() { if (broken && front && pending) { broken = false; web.loadUrl(HOME + "#home"); return; } if (loaded && pending && front) js("window.dispatchEvent(new Event('hoodring'))"); }
-    @Override protected void onStart() { super.onStart(); web.onResume(); }
-    @Override protected void onResume() { super.onResume(); front = true; EarService.start(this); web.postDelayed(this::ring, 250); web.postDelayed(() -> getSystemService(NotificationManager.class).cancel(2), 1500); }
+    @Override protected void onStart() { super.onStart(); started = true; web.onResume(); }
+    @Override protected void onResume() { super.onResume(); front = true; web.onResume(); EarService.start(this); web.postDelayed(this::ring, 250); web.postDelayed(() -> getSystemService(NotificationManager.class).cancel(2), 1500); }
     @Override protected void onPause() { front = false; super.onPause(); }
-    @Override protected void onStop() { stopHear(); EarService.paused = false; setShowWhenLocked(false); setTurnScreenOn(false); if (!working) web.onPause(); super.onStop(); }
+    @Override protected void onStop() { started = over = false; stopHear(); EarService.paused = false; setShowWhenLocked(false); setTurnScreenOn(false); if (!working) web.onPause(); super.onStop(); }
     @Override protected void onDestroy() { busy(false); if (sr != null) sr.destroy(); sr = null; EarService.paused = false; web.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
     /** 인터넷이 안 되면 빈 화면 대신 알려 주고, 누르거나 다시 부르면 새로 연다. */
@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
 
     /** 후드가 여러 단계 일을 하는 동안에는 다른 앱이 앞에 있어도 웹 화면을 멈추지 않는다(길어도 2분). */
     private final Runnable tooLong = () -> { js("window.__mapStop&&__mapStop()"); busy(false); };
-    private void busy(boolean on) { working = on; late.removeCallbacks(tooLong); if (on) late.postDelayed(tooLong, 120000); else { if (Screen.me != null) Screen.me.end(); if (!front && web != null) web.onPause(); } }
+    private void busy(boolean on) { working = on; late.removeCallbacks(tooLong); if (on) late.postDelayed(tooLong, 120000); else { if (Screen.me != null) Screen.me.end(); if (!started && web != null) web.onPause(); } }
     private void work(String key, int id, String name, String args) {
         String u = web.getUrl(); if (!token.equals(key) || u == null || !u.startsWith(HOME)) return;
         boolean[] once = {false}; Hands.Done cb = r -> runOnUiThread(() -> { if (once[0] || web == null) return; once[0] = true; js("window.__mapDid&&__mapDid(" + id + "," + JSONObject.quote(r.toString()) + ")"); });
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
     private void send(int id, String type, Object v) { if (id != turn) return; js("window.__mapSR&&__mapSR(" + id + "," + JSONObject.quote(type) + "," + (v == null ? "null" : v.toString()) + ")"); }
     private void stopHear() { turn++; if (sr != null) sr.cancel(); }
     private void hear(int id) {
-        if (!front) return; if (!SpeechRecognizer.isRecognitionAvailable(this)) { turn = id; send(id, "error", JSONObject.quote("service-not-allowed")); return; }
+        if (!front) { turn = id; web.postDelayed(() -> send(id, "end", null), 900); return; } if (!SpeechRecognizer.isRecognitionAvailable(this)) { turn = id; send(id, "error", JSONObject.quote("service-not-allowed")); return; }
         if (sr != null) { sr.cancel(); sr.destroy(); } turn = id; EarService.pref(this).edit().putBoolean("muted", false).apply(); EarService.paused = true; sr = SpeechRecognizer.createSpeechRecognizer(this);
         sr.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle b) { send(id, "audio", null); }
@@ -105,6 +105,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void hello() { runOnUiThread(() -> { String u = web.getUrl(); if (u != null && u.startsWith(HOME)) js("window.__mapKey&&__mapKey('" + token + "')"); }); }
         @JavascriptInterface public void run(String key, int id, String name, String args) { runOnUiThread(() -> work(key, id, name, args)); }
         @JavascriptInterface public void busy(String key, boolean on) { runOnUiThread(() -> { if (token.equals(key)) MainActivity.this.busy(on); }); }
+        /** 다른 앱을 보다가 불렀고 그 자리에서 끝나는 일(음량 · 타이머 등)이었으면 보던 앱으로 돌려보낸다. */
+        @JavascriptInterface public void leave(String key) { runOnUiThread(() -> { if (token.equals(key) && over && front) moveTaskToBack(true); }); }
+        @JavascriptInterface public boolean locked() { return getSystemService(KeyguardManager.class).isDeviceLocked(); }
         @JavascriptInterface public int version() { return 2; }
         @JavascriptInterface public void setup() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, SetupActivity.class))); }
     }
