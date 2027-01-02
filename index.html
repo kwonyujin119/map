@@ -92,6 +92,9 @@ html[data-ver="fire"][data-sec="home"] #fire-bg{opacity:1}
 /* V. Utopia: 캐릭터 없이 2500년 미래도시만. 그리기 전에는 하늘과 들판 색만 보인다 */
 #utopia-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(#7fb4e2,#b9d8ec 40%,#cfe0e6 52%,#5d7f45 62%,#66792f)}
 html[data-ver="utopia"][data-sec="home"] #utopia-bg{opacity:1}
+#utopia-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
+html[data-ver="utopia"][data-sec="home"] #utopia-film.on{opacity:1}
+@media (orientation:landscape){#utopia-film{display:none}}
 html[data-ver="utopia"][data-sec="home"] .veil{display:none}
 html[data-ver="utopia"] #home .hero{background:none;box-shadow:none}
 /* 배경이 쉬지 않고 바뀌므로 흐림과 반짝임을 끈다(화면을 매번 다시 섞지 않게) */
@@ -435,7 +438,7 @@ canvas.think{display:block;width:72px;height:28px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="11" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><canvas id="fire-bg" aria-hidden="true"></canvas><canvas id="cyber-bg" aria-hidden="true"></canvas><canvas id="utopia-bg" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas><div id="orbit-bg" aria-hidden="true"></div><canvas id="fire-bg" aria-hidden="true"></canvas><canvas id="cyber-bg" aria-hidden="true"></canvas><canvas id="utopia-bg" aria-hidden="true"></canvas><video id="utopia-film" aria-hidden="true" tabindex="-1" muted playsinline loop disablepictureinpicture disableremoteplayback></video><div class="veil" aria-hidden="true"></div>
 <div class="page">
 <div class="lockdlg" id="lockdlg" role="dialog" aria-modal="true" aria-labelledby="lock-t" hidden>
   <form class="glass" id="lock-form" autocomplete="off">
@@ -1112,11 +1115,16 @@ void main(){vec2 p=gl_FragCoord.xy/R;float asp=R.x/R.y;
   const still = () => { if(root.dataset.ver !== "utopia") return; const u = `assets/bg/utopia/${innerWidth < innerHeight ? "p" : "w"}${TOD}.webp`; if(u !== pic){ pic = u; cv.style.background = `#6f93b4 url(${u}) center/cover no-repeat`; } };
   const pace = dt => { slow = dt > 44 ? slow + 1 : Math.max(0, slow - .5); if(slow > 20 && q > .5){ q *= .82; slow = fast = 0; U.quality(q); } fast = dt < 36 ? fast + 1 : Math.max(0, fast - 4); if(q < 1 && ups && fast > 900){ ups--; q = Math.min(1, q / .82); fast = slow = 0; U.quality(q); } };
   const tick = now => { if(!on() || lost || !U || st !== "ok"){ run = false; return; } requestAnimationFrame(tick); const ec = eco(); if(now - lt < 30 * ec) return; const d = lt ? now - lt : 33; if(d < 500) pace(d / ec); lt = now; U.frame(Math.min(d, 1000) / 1000); cv._n = (cv._n || 0) + 1; };
+  // 세로 화면 휴대폰: 같은 장면을 미리 찍은 35초 영상. 앱이 다 열린 뒤에 받고(한 번 받으면 보관), 안 보이면 멈춘다. 데이터 절약 · 움직임 줄이기 · 켜다 꺼진 다음에는 그림만 쓴다
+  const film = $("utopia-film"), FILM = PIC && !SAFE && !reduce && !navigator.connection?.saveData; let fs = "";
+  const roll = async () => { if(!FILM) return; const go = on() && innerWidth < innerHeight; if(!go){ film.pause(); return; } if(fs === "ok"){ film.play().then(() => { film.classList.add("on"); if(!on()) film.pause(); }, () => {}); return; } if(fs) return; fs = "load";
+    try{ if(document.readyState !== "complete") await new Promise(f => addEventListener("load", f, {once: true})); await new Promise(f => setTimeout(f, 1500)); if(!on()){ fs = ""; return; } const res = await fetch(`assets/utopia/film/m${TOD}.mp4?v=1`); if(!res.ok) throw 0; film.src = URL.createObjectURL(new Blob([await res.arrayBuffer()], {type: "video/mp4"})); film.muted = true; fs = "ok"; roll(); }catch(_){ fs = ""; } };
+  film.addEventListener("error", () => { film.classList.remove("on"); fs = "bad"; }); addEventListener("online", roll);
   // no = 만들기 차례. 만드는 중에 그래픽이 끊기면 번호가 바뀌어 낡은 장면은 스스로 버려진다
   const make = () => { if(st) return; st = "load"; lockToast("유토피아로 가는 중…"); const me = ++no, was = busy; busy = Promise.race([was, new Promise(f => setTimeout(f, 4000))]).then(() => build(me)); };
   const build = async me => { const old = () => me !== no; if(old()) return; let u = null; try{ const m = await import("./vendor/utopia2.js"); await new Promise(f => setTimeout(f, 60)); if(old()) return; if(on() && !lost) u = await m.create(cv, {stop: () => !on() || lost || old()}); if(old()){ u?.dispose(); return; } if(!u){ st = ""; start(); return; } u.quality(q); await u.ready(); if(old()){ u.dispose(); return; } U = u; st = "ok"; start(); }catch(e){ try{ u?.dispose(); }catch(_){} if(old()) return; console.warn(e); st = ""; lockToast(navigator.onLine === false ? "유토피아는 인터넷에 한 번 연결해야 열립니다" : "이 기기에서는 유토피아를 그리지 못했습니다"); } };
-  const start = () => { still(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
-  addEventListener("resize", () => { still(); if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
+  const start = () => { still(); roll(); if(PIC || !on() || lost) return; if(!U || st !== "ok"){ make(); return; } if(reduce){ U.frame(.03); return; } if(!run){ run = true; lt = 0; requestAnimationFrame(tick); } };
+  addEventListener("resize", () => { still(); roll(); if(U){ U.size(); if(reduce && on()) U.frame(.03); } });
   addEventListener("pointermove", e => { if(U && on() && !reduce) U.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   addEventListener("deviceorientation", e => { if(!U || !on() || reduce || e.gamma == null || !matchMedia("(hover: none)").matches) return; if(b0 === null) b0 = e.beta; b0 += (e.beta - b0) * .01; U.look(e.gamma / 28, (e.beta - b0) / 24); }, {passive: true});
   hero.addEventListener("pointerdown", e => { dn = e.target.closest(".ci,a,button") ? null : [e.clientX, e.clientY]; }, true);
