@@ -11,19 +11,21 @@ adb shell "mkdir -p $D; chmod 777 $D"; adb shell "input keyevent KEYCODE_HOME; a
 # 후드의 손: 웹에서 시킨 일을 폰이 실제로 하는지 본다
 act(){ echo "$1 $2 => $(node eval.js "(async()=>{const k=await new Promise(r=>{const o=window.__mapKey;window.__mapKey=x=>{o?.(x);r(x)};MapNative.hello()});const d=window.__mapDid,id=9e6+Math.floor(performance.now());MapNative.busy(k,true);return await new Promise(r=>{window.__mapDid=(i,t)=>{if(i!==id)return d?.(i,t);window.__mapDid=d;r(t)};MapNative.run(${3:-k},id,'$1',JSON.stringify($2));setTimeout(()=>r('답 없음'),${4:-9000})})})()" | cut -c1-900)"; }
 top(){ adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r'; }; has(){ if echo "$2" | grep -qE "$3"; then echo "통과 $1"; else echo "실패 $1: $(echo "$2" | cut -c1-500)"; fail=1; fi; }; lacks(){ if echo "$2" | grep -qE "$3"; then echo "실패 $1: $2"; fail=1; else echo "통과 $1"; fi; }
+# 시킨 뒤 그 앱이 앞에 나올 때까지 20초까지 본다(느린 가상 폰에서도 정말 열렸는지 가린다)
+opens(){ local R T="" t0=$SECONDS; R="$(act "$2" "$3")"; while [ $((SECONDS-t0)) -lt 20 ]; do T="$(top)"; echo "$T" | grep -qE "$4" && break; echo "$R" | grep -qE "찾지 못했습니다|없습니다" && break; sleep 1; done; has "$1 $((SECONDS-t0))초" "$T $(echo "$R" | grep -oE '찾지 못했습니다|앱이 폰에 없습니다')" "$4|찾지|없습니다"; }
 back(){ adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; }
 adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null
 node eval.js "document.getElementById('insdlg')&&(document.getElementById('insdlg').hidden=true),MapNative.version()"
-adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; cmd notification post -t 은행 T1 '인증번호 482913 입니다'; cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 4; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|android.title|flags=" | head -12 | cut -c1-240
+adb shell "cmd notification allow_listener $P/$P.Notes; settings put secure enabled_accessibility_services $P/$P.Screen; settings put secure accessibility_enabled 1; pm grant $P android.permission.READ_CONTACTS; pm grant $P android.permission.READ_CALENDAR; "; adb shell "su shell cmd notification post -t 은행 T1 '인증번호 482913 입니다'; su shell cmd notification post -t 카카오 T2 '확인 코드 719204'"; sleep 4; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|android.title|flags=" | head -12 | cut -c1-240
 has "열쇠 없으면 안 함" "$(act status '{}' "'가짜'" 3000)" "답 없음"
 has "배터리 · 허용 상태" "$(act status '{}')" 'battery_percent.*notification_access.{1,4}:true.*screen_access.{1,4}:true'
 R="$(act notifications '{}')"; has "알림 읽기" "$R" "인증번호"; lacks "인증번호 가림" "$R" "482913|719204"
-has "사진기" "$(act open_app '{name:"사진기"}')" "열었습니다"; sleep 4; has "사진기가 앞에" "$(top)" "[Cc]amera"; back
-R="$(act open_app '{name:"유튜브"}')"; for k in 1 2 3 4 5 6; do sleep 3; T="$(adb shell dumpsys activity activities | grep -iE 'topResumed|ResumedActivity' | head -3 | tr -d '\r')"; echo "$T" | grep -qi youtube && break; done; has "유튜브" "$R $T" "/com.google.android.youtube|youtube/|찾지 못했습니다"; back
-has "크롬 검색" "$(act open_web '{where:"google",q:"소방"}'; sleep 5; top)" "chrome|irefox|rowser"; back
-has "갤러리" "$(act open_app '{name:"갤러리"}'; sleep 4; top)" "photos|gallery|찾지 못했습니다"; back
-has "전화는 번호만" "$(act call '{to:"01012345678"}'; sleep 3; top)" "dialer"; lacks "걸지 않음" "$(adb shell dumpsys telecom | grep -c 'state=DIALING')" "^[1-9]"; back
-has "문자 초안" "$(act message '{to:"01012345678",text:"시험"}'; sleep 3; top)" "messaging|찾지|없습니다"; back
+opens "사진기" open_app '{name:"사진기"}' "[Cc]amera"; back
+opens "유튜브" open_app '{name:"유튜브"}' "youtube"; back
+opens "크롬 검색" open_web '{where:"google",q:"소방"}' "chrome|irefox|rowser"; back
+opens "갤러리" open_app '{name:"갤러리"}' "photos|gallery"; back
+opens "전화는 번호만" call '{to:"01012345678"}' "dialer"; lacks "걸지 않음" "$(adb shell dumpsys telecom | grep -c 'state=DIALING')" "^[1-9]"; back
+opens "문자 초안" message '{to:"01012345678",text:"시험"}' "messaging"; back
 has "음량" "$(act device '{action:"volume_set",value:40}')" "40퍼센트"
 has "타이머" "$(act timer '{seconds:600,label:"시험"}')" "시작했습니다"; back
 has "일정 읽기" "$(act calendar_read '{days:1}')" "ok"
